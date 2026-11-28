@@ -6849,7 +6849,7 @@ if(localYear) merged.anneeCourante=localYear;
                     if (!r.ok || !j || !j.ok) throw { code: (j && j.code) || 'error', message: (j && j.error) || ('Erè sèvè (' + r.status + ').') };
                     return j;
                 });
-            }, function () { throw { code: 'offline', message: 'Pa gen koneksyon entènèt. Eseye ankò lè koneksyon an tounen.' }; });
+            }, function () { if (typeof navigator !== 'undefined' && navigator.onLine === false) throw { code: 'offline', message: 'Pa gen koneksyon entènèt. Eseye ankò lè koneksyon an tounen.' }; throw { code: 'unreachable', message: 'Entènèt ou bon, men sèvè IA a (fonksyon « enss-doc-ai ») pa reponn: li pa deplwaye, kle IA a manke, oswa CORS bloke l. Pa gen pwoblèm entènèt. Itilize 📥 Enpòte rezilta an lot (nan Direksyon) pou mete nòt yo san IA.' }; });
         }
         // ---------- fichiers ----------
         function enssAIReadB64(blob) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1] || ''); }; fr.onerror = function () { rej(fr.error); }; fr.readAsDataURL(blob); }); }
@@ -24199,10 +24199,10 @@ function refreshViews(){['renderPersonnel','renderDashboard','renderDirectionDat
 function boot(){try{installWrappers();var n=cleanNow();if(n>0&&typeof window.saveState==='function')window.saveState();
  if(n>0)refreshViews();else{try{if(typeof window.renderPersonnel==='function')window.renderPersonnel();}catch(e){}}
  addCleanButton();addBadge();}catch(e){console.warn('ENSS V158 boot',e);}}
-window.ENSS_BUILD='V159';
+window.ENSS_BUILD='V160';
 function addBadge(){
  if(document.getElementById('enssBuildBadge')||!document.body)return;
- var b=document.createElement('div');b.id='enssBuildBadge';b.textContent='V159';
+ var b=document.createElement('div');b.id='enssBuildBadge';b.textContent='V160';
  b.setAttribute('style','position:fixed;left:6px;bottom:4px;font:10px/1 Arial,sans-serif;color:#94a3b8;opacity:.7;z-index:5;pointer-events:none;');
  document.body.appendChild(b);
 }
@@ -24227,5 +24227,267 @@ function addCleanButton(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,900);});else setTimeout(boot,900);
 setTimeout(boot,3000);setTimeout(boot,8000);
+})();
+</script>
+
+<script id="enss-v160-bulk-results-import">
+/* V160 — « Enpòte rezilta an lot » : mete nòt kontwòl (1-4) nan plas yo dirèkteman, SAN entènèt, SAN IA ekstèn.
+   Sous : (1) Rezilta ofisyèl MENFP 9e AF 2025-2026 deja entegre ; (2) fichye CSV/Excel ; (3) tablo kole.
+   Chak enpòtasyon fè yon kopi sekirite epi ka defèt (« Defè »). */
+(function(){
+'use strict';
+if(window.__ENSS_V160_BULK__)return;window.__ENSS_V160_BULK__=true;
+var OFFICIAL={"year": "2025-2026", "classe": "CLASSE 9eme", "period": "4", "label": "Rezilta ofisyèl MENFP — 9e AF 2025-2026 (65 kandida, desizyon ofisyèl)", "rows": [{"nom": "ALCENAR", "prenom": "Ronald", "sexe": "M", "dec": "Admis", "g": {"CRE": 224, "FRC": 180, "SC SOC": 150, "SC EXP": 158, "MAT": 186, "ANG": 126, "ESP": 120, "EEA": 156, "EPS": 156, "ETAP": 140, "EDAC": 130}, "total": 1726, "moy": 63.9}, {"nom": "ALCIUS", "prenom": "Fethner", "sexe": "M", "dec": "Incomplet"}, {"nom": "ALOUIDOR", "prenom": "Carl-henry", "sexe": "M", "dec": "Admis", "g": {"CRE": 194, "FRC": 120, "SC SOC": 204, "SC EXP": 130, "MAT": 172, "ANG": 136, "ESP": 132, "EEA": 164, "EPS": 122, "ETAP": 116, "EDAC": 132}, "total": 1622, "moy": 60.1}, {"nom": "ALTIDOR", "prenom": "Adeline", "sexe": "F", "dec": "Admis", "g": {"CRE": 200, "FRC": 165, "SC SOC": 150, "SC EXP": 80, "MAT": 183, "ANG": 112, "ESP": 105, "EEA": 146, "EPS": 146, "ETAP": 132, "EDAC": 140}, "total": 1559, "moy": 57.7}, {"nom": "ARISTILDE", "prenom": "Dabenson", "sexe": "M", "dec": "Admis", "g": {"CRE": 150, "FRC": 150, "SC SOC": 170, "SC EXP": 112, "MAT": 168, "ANG": 126, "ESP": 120, "EEA": 152, "EPS": 124, "ETAP": 150, "EDAC": 130}, "total": 1552, "moy": 57.5}, {"nom": "ARISTILDE", "prenom": "Rose-kertyne", "sexe": "F", "dec": "Admis", "g": {"CRE": 180, "FRC": 150, "SC SOC": 154, "SC EXP": 118, "MAT": 183, "ANG": 155, "ESP": 105, "EEA": 140, "EPS": 152, "ETAP": 140, "EDAC": 150}, "total": 1627, "moy": 60.3}, {"nom": "BAPTISTE", "prenom": "Shenaylove", "sexe": "F", "dec": "Admis", "g": {"CRE": 198, "FRC": 150, "SC SOC": 150, "SC EXP": 118, "MAT": 185, "ANG": 168, "ESP": 112, "EEA": 176, "EPS": 152, "ETAP": 124, "EDAC": 140}, "total": 1673, "moy": 62.0}, {"nom": "BRUTUS", "prenom": "Rodulson", "sexe": "M", "dec": "Admis", "g": {"CRE": 158, "FRC": 135, "SC SOC": 178, "SC EXP": 95, "MAT": 120, "ANG": 80, "ESP": 104, "EEA": 164, "EPS": 115, "ETAP": 140, "EDAC": 120}, "total": 1409, "moy": 52.2}, {"nom": "CASSEIDE", "prenom": "Maylove", "sexe": "F", "dec": "Admis", "g": {"CRE": 196, "FRC": 180, "SC SOC": 160, "SC EXP": 216, "MAT": 124, "ANG": 120, "ESP": 124, "EEA": 182, "EPS": 172, "ETAP": 164, "EDAC": 130}, "total": 1768, "moy": 65.5}, {"nom": "CHERIVIERE", "prenom": "Andiesta", "sexe": "F", "dec": "Admis", "g": {"CRE": 166, "FRC": 150, "SC SOC": 160, "SC EXP": 224, "MAT": 108, "ANG": 123, "ESP": 125, "EEA": 180, "EPS": 164, "ETAP": 160, "EDAC": 124}, "total": 1684, "moy": 62.4}, {"nom": "CIMEON", "prenom": "Gentilair", "sexe": "M", "dec": "Admis", "g": {"CRE": 206, "FRC": 90, "SC SOC": 170, "SC EXP": 162, "MAT": 150, "ANG": 100, "ESP": 110, "EEA": 170, "EPS": 180, "ETAP": 140, "EDAC": 120}, "total": 1598, "moy": 59.2}, {"nom": "CLERVAIN", "prenom": "Marvens", "sexe": "M", "dec": "Admis", "g": {"CRE": 130, "FRC": 195, "SC SOC": 150, "SC EXP": 150, "MAT": 90, "ANG": 118, "ESP": 100, "EEA": 190, "EPS": 104, "ETAP": 150, "EDAC": 100}, "total": 1477, "moy": 54.7}, {"nom": "DESTINE", "prenom": "Lulianne", "sexe": "F", "dec": "Admis", "g": {"CRE": 210, "FRC": 120, "SC SOC": 130, "SC EXP": 112, "MAT": 132, "ANG": 100, "ESP": 112, "EEA": 132, "EPS": 108, "ETAP": 156, "EDAC": 120}, "total": 1432, "moy": 53.0}, {"nom": "ESTHEPHAN", "prenom": "Edwesly", "sexe": "M", "dec": "Admis", "g": {"CRE": 150, "FRC": 195, "SC SOC": 158, "SC EXP": 194, "MAT": 130, "ANG": 100, "ESP": 80, "EEA": 186, "EPS": 140, "ETAP": 116, "EDAC": 110}, "total": 1559, "moy": 57.7}, {"nom": "EUGENE", "prenom": "Anouse", "sexe": "F", "dec": "Admis", "g": {"CRE": 198, "FRC": 120, "SC SOC": 160, "SC EXP": 132, "MAT": 132, "ANG": 96, "ESP": 110, "EEA": 122, "EPS": 124, "ETAP": 152, "EDAC": 104}, "total": 1450, "moy": 53.7}, {"nom": "FILERMONT", "prenom": "Fedia", "sexe": "F", "dec": "Admis", "g": {"CRE": 246, "FRC": 210, "SC SOC": 144, "SC EXP": 100, "MAT": 114, "ANG": 140, "ESP": 140, "EEA": 152, "EPS": 128, "ETAP": 160, "EDAC": 116}, "total": 1650, "moy": 61.1}, {"nom": "GARCON", "prenom": "Jean Lovenie", "sexe": "F", "dec": "Admis", "g": {"CRE": 202, "FRC": 139, "SC SOC": 139, "SC EXP": 139, "MAT": 139, "ANG": 93, "ESP": 93, "EEA": 130, "EPS": 108, "ETAP": 116, "EDAC": 110}, "total": 1408, "moy": 52.1}, {"nom": "GARCONVIL", "prenom": "Sandrine", "sexe": "F", "dec": "Admis", "g": {"CRE": 182, "FRC": 80, "SC SOC": 110, "SC EXP": 190, "MAT": 102, "ANG": 80, "ESP": 130, "EEA": 162, "EPS": 122, "ETAP": 116, "EDAC": 110}, "total": 1384, "moy": 51.3}, {"nom": "HERALUS", "prenom": "Rosaline", "sexe": "F", "dec": "Admis", "g": {"CRE": 186, "FRC": 180, "SC SOC": 110, "SC EXP": 120, "MAT": 144, "ANG": 148, "ESP": 132, "EEA": 158, "EPS": 176, "ETAP": 146, "EDAC": 100}, "total": 1600, "moy": 59.3}, {"nom": "HERALUS", "prenom": "Rosena", "sexe": "F", "dec": "Admis", "g": {"CRE": 178, "FRC": 150, "SC SOC": 150, "SC EXP": 126, "MAT": 114, "ANG": 112, "ESP": 132, "EEA": 150, "EPS": 120, "ETAP": 152, "EDAC": 120}, "total": 1504, "moy": 55.7}, {"nom": "JEAN", "prenom": "Bendjy", "sexe": "M", "dec": "Échec", "g": {"CRE": 190, "FRC": 80, "SC SOC": 110, "SC EXP": 78, "MAT": 114, "ANG": 69, "ESP": 70, "EEA": 146, "EPS": 124, "ETAP": 104, "EDAC": 115}, "total": 1200, "moy": 44.4}, {"nom": "JEAN", "prenom": "Josephina", "sexe": "F", "dec": "Admis", "g": {"CRE": 224, "FRC": 180, "SC SOC": 144, "SC EXP": 123, "MAT": 114, "ANG": 120, "ESP": 120, "EEA": 168, "EPS": 140, "ETAP": 140, "EDAC": 116}, "total": 1589, "moy": 58.9}, {"nom": "JEAN", "prenom": "Nicole", "sexe": "F", "dec": "Admis", "g": {"CRE": 198, "FRC": 120, "SC SOC": 120, "SC EXP": 111, "MAT": 160, "ANG": 64, "ESP": 96, "EEA": 124, "EPS": 124, "ETAP": 128, "EDAC": 122}, "total": 1367, "moy": 50.6}, {"nom": "JEAN", "prenom": "Santia-love", "sexe": "F", "dec": "Admis", "g": {"CRE": 174, "FRC": 127, "SC SOC": 126, "SC EXP": 126, "MAT": 127, "ANG": 106, "ESP": 85, "EEA": 126, "EPS": 132, "ETAP": 152, "EDAC": 120}, "total": 1401, "moy": 51.9}, {"nom": "JEAN", "prenom": "Willy Keval", "sexe": "M", "dec": "Admis", "g": {"CRE": 180, "FRC": 135, "SC SOC": 120, "SC EXP": 90, "MAT": 114, "ANG": 102, "ESP": 120, "EEA": 134, "EPS": 132, "ETAP": 116, "EDAC": 118}, "total": 1361, "moy": 50.4}, {"nom": "JEAN-JACQUES", "prenom": "Médashca", "sexe": "F", "dec": "Admis", "g": {"CRE": 190, "FRC": 160, "SC SOC": 170, "SC EXP": 156, "MAT": 162, "ANG": 100, "ESP": 114, "EEA": 152, "EPS": 140, "ETAP": 116, "EDAC": 124}, "total": 1584, "moy": 58.7}, {"nom": "JEAN-LOUIS", "prenom": "Lourdes-gina", "sexe": "F", "dec": "Admis", "g": {"CRE": 182, "FRC": 185, "SC SOC": 124, "SC EXP": 243, "MAT": 150, "ANG": 140, "ESP": 110, "EEA": 170, "EPS": 168, "ETAP": 116, "EDAC": 128}, "total": 1716, "moy": 63.6}, {"nom": "JEAN-LOUIS", "prenom": "Wislande", "sexe": "F", "dec": "Admis", "g": {"CRE": 160, "FRC": 165, "SC SOC": 170, "SC EXP": 180, "MAT": 150, "ANG": 157, "ESP": 150, "EEA": 164, "EPS": 140, "ETAP": 112, "EDAC": 134}, "total": 1682, "moy": 62.3}, {"nom": "JONAS", "prenom": "Jodius", "sexe": "M", "dec": "Admis", "g": {"CRE": 192, "FRC": 135, "SC SOC": 158, "SC EXP": 177, "MAT": 148, "ANG": 85, "ESP": 126, "EEA": 152, "EPS": 152, "ETAP": 116, "EDAC": 134}, "total": 1575, "moy": 58.3}, {"nom": "JONAS", "prenom": "Mikenson", "sexe": "M", "dec": "Admis", "g": {"CRE": 184, "FRC": 135, "SC SOC": 218, "SC EXP": 198, "MAT": 150, "ANG": 76, "ESP": 120, "EEA": 132, "EPS": 154, "ETAP": 100, "EDAC": 140}, "total": 1607, "moy": 59.5}, {"nom": "JOSEPH", "prenom": "Judeline", "sexe": "F", "dec": "Admis", "g": {"CRE": 210, "FRC": 150, "SC SOC": 234, "SC EXP": 168, "MAT": 135, "ANG": 110, "ESP": 140, "EEA": 128, "EPS": 168, "ETAP": 140, "EDAC": 140}, "total": 1723, "moy": 63.8}, {"nom": "JOSEPH", "prenom": "Loudia", "sexe": "F", "dec": "Admis", "g": {"CRE": 224, "FRC": 220, "SC SOC": 170, "SC EXP": 282, "MAT": 195, "ANG": 130, "ESP": 150, "EEA": 182, "EPS": 162, "ETAP": 164, "EDAC": 130}, "total": 2009, "moy": 74.4}, {"nom": "JOSEPH", "prenom": "Théonel", "sexe": "M", "dec": "Admis", "g": {"CRE": 188, "FRC": 180, "SC SOC": 240, "SC EXP": 165, "MAT": 150, "ANG": 100, "ESP": 120, "EEA": 170, "EPS": 180, "ETAP": 116, "EDAC": 150}, "total": 1759, "moy": 65.1}, {"nom": "LOUIS", "prenom": "Alexis", "sexe": "M", "dec": "Admis", "g": {"CRE": 198, "FRC": 180, "SC SOC": 170, "SC EXP": 144, "MAT": 152, "ANG": 126, "ESP": 120, "EEA": 134, "EPS": 160, "ETAP": 130, "EDAC": 140}, "total": 1654, "moy": 61.3}, {"nom": "LOUIS", "prenom": "Djoubenson", "sexe": "M", "dec": "Admis", "g": {"CRE": 190, "FRC": 120, "SC SOC": 160, "SC EXP": 147, "MAT": 162, "ANG": 86, "ESP": 120, "EEA": 158, "EPS": 136, "ETAP": 100, "EDAC": 116}, "total": 1495, "moy": 55.4}, {"nom": "LOUIS-CHARLES", "prenom": "Marceline", "sexe": "F", "dec": "Admis", "g": {"CRE": 200, "FRC": 240, "SC SOC": 170, "SC EXP": 215, "MAT": 90, "ANG": 128, "ESP": 105, "EEA": 136, "EPS": 65, "ETAP": 128, "EDAC": 140}, "total": 1617, "moy": 59.9}, {"nom": "LOUISSAINT", "prenom": "Roselande", "sexe": "F", "dec": "Admis", "g": {"CRE": 210, "FRC": 165, "SC SOC": 164, "SC EXP": 90, "MAT": 130, "ANG": 90, "ESP": 100, "EEA": 176, "EPS": 148, "ETAP": 116, "EDAC": 130}, "total": 1519, "moy": 56.3}, {"nom": "LUCAS", "prenom": "Jemmy", "sexe": "M", "dec": "Admis", "g": {"CRE": 154, "FRC": 135, "SC SOC": 170, "SC EXP": 114, "MAT": 132, "ANG": 114, "ESP": 114, "EEA": 100, "EPS": 120, "ETAP": 116, "EDAC": 120}, "total": 1389, "moy": 51.4}, {"nom": "MARCELLUS", "prenom": "Johnsly", "sexe": "M", "dec": "Admis", "g": {"CRE": 178, "FRC": 107, "SC SOC": 218, "SC EXP": 142, "MAT": 84, "ANG": 98, "ESP": 105, "EEA": 120, "EPS": 132, "ETAP": 138, "EDAC": 140}, "total": 1462, "moy": 54.1}, {"nom": "MENARD", "prenom": "Louidje", "sexe": "M", "dec": "Admis", "g": {"CRE": 178, "FRC": 180, "SC SOC": 150, "SC EXP": 180, "MAT": 138, "ANG": 102, "ESP": 105, "EEA": 144, "EPS": 120, "ETAP": 136, "EDAC": 130}, "total": 1563, "moy": 57.9}, {"nom": "MONCHER", "prenom": "Rose-carmène", "sexe": "F", "dec": "Admis", "g": {"CRE": 190, "FRC": 210, "SC SOC": 164, "SC EXP": 132, "MAT": 100, "ANG": 120, "ESP": 134, "EEA": 122, "EPS": 132, "ETAP": 128, "EDAC": 140}, "total": 1572, "moy": 58.2}, {"nom": "MONESTIME", "prenom": "Guevensly", "sexe": "M", "dec": "Admis", "g": {"CRE": 150, "FRC": 180, "SC SOC": 150, "SC EXP": 162, "MAT": 96, "ANG": 112, "ESP": 108, "EEA": 134, "EPS": 168, "ETAP": 116, "EDAC": 140}, "total": 1516, "moy": 56.1}, {"nom": "MONESTIME", "prenom": "Wislin", "sexe": "M", "dec": "Admis", "g": {"CRE": 162, "FRC": 165, "SC SOC": 148, "SC EXP": 125, "MAT": 138, "ANG": 100, "ESP": 120, "EEA": 160, "EPS": 168, "ETAP": 140, "EDAC": 110}, "total": 1536, "moy": 56.9}, {"nom": "NAVARD", "prenom": "Jésula", "sexe": "F", "dec": "Admis", "g": {"CRE": 180, "FRC": 150, "SC SOC": 148, "SC EXP": 155, "MAT": 132, "ANG": 55, "ESP": 140, "EEA": 122, "EPS": 124, "ETAP": 116, "EDAC": 140}, "total": 1462, "moy": 54.1}, {"nom": "NOEL", "prenom": "Djouveline", "sexe": "F", "dec": "Admis", "g": {"CRE": 154, "FRC": 137, "SC SOC": 136, "SC EXP": 136, "MAT": 150, "ANG": 91, "ESP": 110, "EEA": 106, "EPS": 118, "ETAP": 128, "EDAC": 120}, "total": 1386, "moy": 51.3}, {"nom": "OCEANT", "prenom": "Chedelin", "sexe": "M", "dec": "Incomplet"}, {"nom": "PETIT-FRERE", "prenom": "Cedelyn", "sexe": "M", "dec": "Admis", "g": {"CRE": 200, "FRC": 133, "SC SOC": 158, "SC EXP": 133, "MAT": 133, "ANG": 89, "ESP": 110, "EEA": 120, "EPS": 124, "ETAP": 128, "EDAC": 110}, "total": 1438, "moy": 53.3}, {"nom": "PHILISTIN", "prenom": "Daly", "sexe": "M", "dec": "Admis", "g": {"CRE": 144, "FRC": 165, "SC SOC": 150, "SC EXP": 174, "MAT": 126, "ANG": 100, "ESP": 105, "EEA": 142, "EPS": 104, "ETAP": 140, "EDAC": 120}, "total": 1470, "moy": 54.4}, {"nom": "PIERRE", "prenom": "Geny-flore", "sexe": "F", "dec": "Admis", "g": {"CRE": 164, "FRC": 105, "SC SOC": 195, "SC EXP": 150, "MAT": 153, "ANG": 80, "ESP": 100, "EEA": 100, "EPS": 132, "ETAP": 152, "EDAC": 110}, "total": 1441, "moy": 53.4}, {"nom": "PIERRE", "prenom": "Lovincy", "sexe": "M", "dec": "Admis", "g": {"CRE": 196, "FRC": 105, "SC SOC": 220, "SC EXP": 156, "MAT": 141, "ANG": 80, "ESP": 90, "EEA": 146, "EPS": 140, "ETAP": 136, "EDAC": 80}, "total": 1490, "moy": 55.2}, {"nom": "PIERRE", "prenom": "Misléno", "sexe": "M", "dec": "Admis", "g": {"CRE": 152, "FRC": 90, "SC SOC": 270, "SC EXP": 96, "MAT": 123, "ANG": 60, "ESP": 80, "EEA": 118, "EPS": 136, "ETAP": 136, "EDAC": 140}, "total": 1401, "moy": 51.9}, {"nom": "PREDESTIN", "prenom": "Wisnel", "sexe": "M", "dec": "Admis", "g": {"CRE": 150, "FRC": 135, "SC SOC": 196, "SC EXP": 102, "MAT": 174, "ANG": 78, "ESP": 70, "EEA": 114, "EPS": 148, "ETAP": 138, "EDAC": 90}, "total": 1395, "moy": 51.7}, {"nom": "PREVILUS", "prenom": "Magdaline", "sexe": "F", "dec": "Admis", "g": {"CRE": 132, "FRC": 195, "SC SOC": 206, "SC EXP": 102, "MAT": 171, "ANG": 74, "ESP": 70, "EEA": 118, "EPS": 126, "ETAP": 152, "EDAC": 125}, "total": 1471, "moy": 54.5}, {"nom": "PROPHETE", "prenom": "Judenel", "sexe": "M", "dec": "Admis", "g": {"CRE": 120, "FRC": 150, "SC SOC": 194, "SC EXP": 204, "MAT": 114, "ANG": 70, "ESP": 160, "EEA": 146, "EPS": 176, "ETAP": 136, "EDAC": 120}, "total": 1590, "moy": 58.9}, {"nom": "PROSPER", "prenom": "Samie-love", "sexe": "F", "dec": "Admis", "g": {"CRE": 124, "FRC": 80, "SC SOC": 204, "SC EXP": 159, "MAT": 129, "ANG": 86, "ESP": 100, "EEA": 160, "EPS": 136, "ETAP": 150, "EDAC": 110}, "total": 1438, "moy": 53.3}, {"nom": "ROSIER", "prenom": "Djelky", "sexe": "M", "dec": "Admis", "g": {"CRE": 178, "FRC": 240, "SC SOC": 188, "SC EXP": 154, "MAT": 130, "ANG": 80, "ESP": 146, "EEA": 124, "EPS": 152, "ETAP": 152, "EDAC": 140}, "total": 1684, "moy": 62.4}, {"nom": "SAINT-FORT", "prenom": "Adeline", "sexe": "F", "dec": "Admis", "g": {"CRE": 154, "FRC": 240, "SC SOC": 190, "SC EXP": 126, "MAT": 104, "ANG": 75, "ESP": 156, "EEA": 132, "EPS": 124, "ETAP": 152, "EDAC": 130}, "total": 1583, "moy": 58.6}, {"nom": "SAINT-HILLAIRE", "prenom": "Love Dianie", "sexe": "F", "dec": "Admis", "g": {"CRE": 150, "FRC": 150, "SC SOC": 194, "SC EXP": 124, "MAT": 125, "ANG": 80, "ESP": 172, "EEA": 120, "EPS": 156, "ETAP": 164, "EDAC": 110}, "total": 1545, "moy": 57.2}, {"nom": "SEIDE", "prenom": "Arold", "sexe": "M", "dec": "Admis", "g": {"CRE": 190, "FRC": 240, "SC SOC": 210, "SC EXP": 190, "MAT": 150, "ANG": 120, "ESP": 158, "EEA": 130, "EPS": 164, "ETAP": 150, "EDAC": 90}, "total": 1792, "moy": 66.4}, {"nom": "SEIDE", "prenom": "Edner", "sexe": "M", "dec": "Admis", "g": {"CRE": 162, "FRC": 240, "SC SOC": 172, "SC EXP": 130, "MAT": 132, "ANG": 80, "ESP": 124, "EEA": 160, "EPS": 132, "ETAP": 152, "EDAC": 110}, "total": 1594, "moy": 59.0}, {"nom": "SIFFRA", "prenom": "Love-bendjy", "sexe": "M", "dec": "Admis", "g": {"CRE": 204, "FRC": 210, "SC SOC": 180, "SC EXP": 156, "MAT": 130, "ANG": 100, "ESP": 158, "EEA": 166, "EPS": 156, "ETAP": 152, "EDAC": 110}, "total": 1722, "moy": 63.8}, {"nom": "SINOIS", "prenom": "Florbensta", "sexe": "F", "dec": "Admis", "g": {"CRE": 150, "FRC": 180, "SC SOC": 160, "SC EXP": 160, "MAT": 162, "ANG": 90, "ESP": 146, "EEA": 124, "EPS": 138, "ETAP": 134, "EDAC": 130}, "total": 1574, "moy": 58.3}, {"nom": "TANIS", "prenom": "Maylove", "sexe": "F", "dec": "Admis", "g": {"CRE": 150, "FRC": 195, "SC SOC": 146, "SC EXP": 165, "MAT": 100, "ANG": 120, "ESP": 140, "EEA": 120, "EPS": 124, "ETAP": 162, "EDAC": 100}, "total": 1522, "moy": 56.4}, {"nom": "TATAILLE", "prenom": "Jean-clington", "sexe": "M", "dec": "Admis", "g": {"CRE": 130, "FRC": 270, "SC SOC": 186, "SC EXP": 170, "MAT": 180, "ANG": 73, "ESP": 146, "EEA": 166, "EPS": 136, "ETAP": 160, "EDAC": 190}, "total": 1807, "moy": 66.9}, {"nom": "TELFORT", "prenom": "Midelove", "sexe": "F", "dec": "Admis", "g": {"CRE": 210, "FRC": 135, "SC SOC": 220, "SC EXP": 100, "MAT": 60, "ANG": 92, "ESP": 105, "EEA": 110, "EPS": 142, "ETAP": 138, "EDAC": 140}, "total": 1452, "moy": 53.8}]};
+var UNDO_KEY='ENSS_BULK_IMPORT_UNDO_V1';
+var SUBJ=[['CRE','Créole'],['FRC','Français'],['SC SOC','Sc-Soc'],['SC EXP','Sc-Exp'],['MAT','Maths'],['ANG','Anglais'],['ESP','Espagnol'],['EEA','EEA'],['EPS','EPS'],['ETAP','ETAP'],['EDAC','EC']];
+var ALIAS={'cre':'CRE','creole':'CRE','kreyol':'CRE','kreyol':'CRE','frc':'FRC','francais':'FRC','fr':'FRC','sc soc':'SC SOC','scsoc':'SC SOC','sc soc':'SC SOC','sciences sociales':'SC SOC','ss':'SC SOC','sc exp':'SC EXP','scexp':'SC EXP','sciences experimentales':'SC EXP','se':'SC EXP','mat':'MAT','maths':'MAT','math':'MAT','mathematiques':'MAT','ang':'ANG','anglais':'ANG','esp':'ESP','espagnol':'ESP','eea':'EEA','eps':'EPS','etap':'ETAP','ec':'EDAC','edac':'EDAC','education civique':'EDAC','citoyennete':'EDAC'};
+var ctx=null;
+function S(){return window.STATE;}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function nz(s){var t=String(s==null?'':s);try{t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}catch(e){}return t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function lev(a,b){var m=a.length,n=b.length,i,j,d=[],p,c;if(!m)return n;if(!n)return m;for(j=0;j<=n;j++)d[j]=j;for(i=1;i<=m;i++){p=d[0];d[0]=i;for(j=1;j<=n;j++){c=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a.charAt(i-1)===b.charAt(j-1)?0:1));p=c;}}return d[n];}
+function sim(a,b){a=nz(a).replace(/ /g,'');b=nz(b).replace(/ /g,'');if(!a&&!b)return 1;if(!a||!b)return 0;return 1-lev(a,b)/Math.max(a.length,b.length);}
+function pairScore(r,st){
+ var s1=(sim(r.nom,st.nom)+sim(r.prenom,st.prenom))/2,s2=((sim(r.nom,st.prenom)+sim(r.prenom,st.nom))/2)*0.9,s=Math.max(s1,s2);
+ if(r.sexe&&st.sexe&&String(r.sexe).toUpperCase().charAt(0)!==String(st.sexe).toUpperCase().charAt(0))s-=0.15;
+ return s;
+}
+function isAdmin(){try{return typeof window.getRole==='function'&&window.getRole()==='admin';}catch(e){return false;}}
+function classStudents(year,classe){return (S().students||[]).filter(function(s){return s&&String(s._YEAR)===String(year)&&s.classe===classe&&!s.legacyArchive;});}
+function allYears(){var y={};(S().students||[]).forEach(function(s){if(s&&s._YEAR)y[s._YEAR]=1;});if(S().anneeCourante)y[S().anneeCourante]=1;for(var a=2017;a<=2027;a++)y[a+'-'+(a+1)]=1;return Object.keys(y).sort();}
+function allClasses(){var c={};(S().students||[]).forEach(function(s){if(s&&s.classe)c[s.classe]=1;});if(Array.isArray(window.ALL_CLASSES))window.ALL_CLASSES.forEach(function(x){c[x]=1;});return Object.keys(c).sort();}
+function maxFor(code,classe){try{var m=window.getMatieresForClasse(classe).filter(function(x){return x.code===code;})[0];return m?(m.maxPoints||m.max):null;}catch(e){return null;}}
+function validCodes(classe){try{return window.getMatieresForClasse(classe).map(function(m){return m.code;});}catch(e){return SUBJ.map(function(x){return x[0];});}}
+/* ---------- Parsing (CSV / TSV / tablo kole) ---------- */
+function splitLine(line,sep){var out=[],cur='',q=false,i,ch;for(i=0;i<line.length;i++){ch=line.charAt(i);if(ch==='"'){if(q&&line.charAt(i+1)==='"'){cur+='"';i++;}else q=!q;}else if(ch===sep&&!q){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out.map(function(x){return x.trim();});}
+function num(v){var t=String(v==null?'':v).trim().replace(',','.');if(t===''||/^[-–—]$/.test(t))return undefined;var n=parseFloat(t);return isFinite(n)?n:undefined;}
+function parseTable(text){
+ text=String(text||'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ var lines=text.split('\n').filter(function(l){return l.trim()!=='';});
+ if(lines.length<2)return {err:'Tablo a vid oswa li pa gen liy antèt + done.'};
+ var best=';',bc=-1;['\t',';',','].forEach(function(s){var c=splitLine(lines[0],s).length;if(c>bc){bc=c;best=s;}});
+ var head=splitLine(lines[0],best).map(nz),col={nom:-1,prenom:-1,nisu:-1,sexe:-1,dec:-1,ctrl:-1,subj:{}};
+ head.forEach(function(h,i){
+  if(h==='nom'||h==='non'||h==='lastname'||h==='nom de famille')col.nom=i;
+  else if(h==='prenom'||h==='prenon'||h==='firstname')col.prenom=i;
+  else if(h==='nisu'||h==='nisu eleve')col.nisu=i;
+  else if(h==='sexe'||h==='s')col.sexe=i;
+  else if(h==='decision')col.dec=i;
+  else if(h==='controle'||h==='kontwol'||h==='periode'||h==='control')col.ctrl=i;
+  else if(ALIAS[h])col.subj[ALIAS[h]]=i;
+ });
+ if(col.nom<0&&col.nisu<0)return {err:'Pa jwenn kolòn « Nom » (oswa « NISU ») nan antèt la.'};
+ if(!Object.keys(col.subj).length)return {err:'Pa jwenn okenn kolòn matyè nan antèt la (Créole, Français, Sc-Soc, Sc-Exp, Maths, Anglais, Espagnol, EEA, EPS, ETAP, EC).'};
+ var rows=[];
+ for(var i=1;i<lines.length;i++){
+  var c=splitLine(lines[i],best),r={nom:col.nom>=0?c[col.nom]:'',prenom:col.prenom>=0?c[col.prenom]:'',nisu:col.nisu>=0?c[col.nisu]:'',sexe:col.sexe>=0?c[col.sexe]:'',dec:col.dec>=0?c[col.dec]:'',period:col.ctrl>=0?String(c[col.ctrl]||'').replace(/\D/g,''):'',g:{}};
+  var any=false;Object.keys(col.subj).forEach(function(code){var v=num(c[col.subj[code]]);if(v!==undefined){r.g[code]=v;any=true;}});
+  if(!r.nom&&!r.nisu)continue;
+  if(!any)r.g=null;
+  rows.push(r);
+ }
+ return {rows:rows};
+}
+/* ---------- Matching ---------- */
+function matchRows(rows,year,classe){
+ var studs=classStudents(year,classe),used={},pairs=[];
+ rows.forEach(function(r){r.stIdx=-1;r.score=0;r.how='';});
+ rows.forEach(function(r,ri){
+  if(r.nisu){var k=String(r.nisu).trim().toUpperCase();studs.forEach(function(st,si){if(String(st.nisu||'').toUpperCase()===k&&!used['s'+si]){r.stIdx=si;r.score=1;r.how='NISU';used['s'+si]=1;}});}
+ });
+ rows.forEach(function(r,ri){if(r.stIdx>=0)return;studs.forEach(function(st,si){if(used['s'+si])return;pairs.push({ri:ri,si:si,sc:pairScore(r,st)});});});
+ pairs.sort(function(a,b){return b.sc-a.sc;});
+ var doneR={};pairs.forEach(function(p){var r=rows[p.ri];if(r.stIdx>=0||doneR[p.ri]||used['s'+p.si])return;if(p.sc<0.72)return;r.stIdx=p.si;r.score=p.sc;r.how=p.sc>=0.97?'non egzak':'non apwoksimatif';used['s'+p.si]=1;doneR[p.ri]=1;});
+ rows.forEach(function(r){r.keep=!!r.g&&(r.stIdx>=0||!!(ctx&&ctx.create));});
+ return studs;
+}
+function mapDecision(raw,st){
+ var t=nz(raw),f=String(st&&st.sexe||'').toUpperCase().charAt(0)==='F';
+ if(!t||/incomplet/.test(t))return null;
+ if(/remediation|remedyasyon/.test(t))return f?'ADMISE ET REMEDIATION':'ADMIS ET REMEDIATION';
+ if(/^admis|^admise|^pase/.test(t))return f?'ADMISE':'ADMIS';
+ if(/^echec|^echoue|^reprise|^redouble/.test(t))return f?'ECHOUEE':'ECHOUÉ';
+ return null;
+}
+function currentVal(st,period,code){var c=st&&st.controles&&st.controles[period];var v=c?c[code]:undefined;return (v===undefined||v===null||v==='')?undefined:v;}
+function planRow(r,studs){
+ var st=r.stIdx>=0?studs[r.stIdx]:null,per=r.period||ctx.period,cells=[],valid=validCodes(ctx.classe);
+ if(r.g){Object.keys(r.g).forEach(function(code){
+  if(valid.indexOf(code)<0)return;
+  var nv=r.g[code],ov=st?currentVal(st,per,code):undefined,mx=maxFor(code,ctx.classe);
+  var change=ctx.mode==='replace'?(ov===undefined||Number(ov)!==nv):(ov===undefined);
+  cells.push({code:code,nv:nv,ov:ov,change:change,over:mx!=null&&nv>mx,max:mx});});}
+ return {st:st,per:per,cells:cells,changes:cells.filter(function(c){return c.change;}).length,over:cells.filter(function(c){return c.over;}).length};
+}
+/* ---------- UI ---------- */
+function ovEl(){var o=document.getElementById('enssBulkOverlay');if(!o){o=document.createElement('div');o.id='enssBulkOverlay';o.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;overflow:auto;padding:10px;';document.body.appendChild(o);o.addEventListener('click',onClick);o.addEventListener('change',onChange);}return o;}
+function close(){var o=document.getElementById('enssBulkOverlay');if(o&&o.parentNode)o.parentNode.removeChild(o);}
+function opt(list,sel){return list.map(function(v){return '<option value="'+esc(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+esc(v)+'</option>';}).join('');}
+function summary(studs){
+ var tot=ctx.rows.length,ok=0,apx=0,no=0,chg=0,over=0,keep=0;
+ ctx.rows.forEach(function(r){if(r.stIdx>=0){ok++;if(r.how!=='NISU'&&r.how!=='non egzak')apx++;}else no++;if(r.keep){keep++;var p=planRow(r,studs);chg+=p.changes;over+=p.over;}});
+ return {tot:tot,ok:ok,apx:apx,no:no,chg:chg,over:over,keep:keep};
+}
+function render(){
+ var o=ovEl(),studs=ctx.studs||(ctx.studs=classStudents(ctx.year,ctx.classe)),sm=ctx.rows?summary(studs):null;
+ var undo=null;try{undo=JSON.parse(localStorage.getItem(UNDO_KEY)||'null');}catch(e){}
+ var h='<div style="max-width:1150px;margin:0 auto;background:#fff;border-radius:14px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:.8rem;">';
+ h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;"><h3 style="margin:0;">📥 Enpòte rezilta an lot <span style="font-size:.65rem;color:#64748b;font-weight:400;">(mache san entènèt)</span></h3><button type="button" class="btn" data-act="close">✖ Fèmen</button></div>';
+ h+='<p style="color:#475569;margin:.4rem 0;">Mete nòt kontwòl yo nan plas yo dirèkteman. Chwazi sous la, verifye aperçu a, epi konfime. Yon kopi sekirite fèt anvan, epi ou ka defèt.</p>';
+ h+='<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0;">'+
+  '<button type="button" class="btn btn-primary" data-act="useOfficial">🏛️ Rezilta ofisyèl MENFP · 9e AF 2025-2026 (entegre)</button>'+
+  '<label class="btn" style="cursor:pointer;">📄 Chaje fichye CSV<input type="file" id="enssBulkFile" accept=".csv,.txt,.tsv" style="display:none;"></label>'+
+  '<button type="button" class="btn" data-act="pasteBox">📋 Kole tablo (Excel/Sheets)</button>'+
+  '<button type="button" class="btn" data-act="template">⬇️ Modèl CSV (klas chwazi a)</button>'+
+  (undo&&undo.cells?'<button type="button" class="btn btn-danger" data-act="undo">↩ Defè dènye enpòtasyon ('+esc(undo.year)+' · '+esc(undo.classe)+' · C'+esc(undo.period)+')</button>':'')+'</div>';
+ h+='<div id="enssBulkPasteWrap" style="display:'+(ctx.showPaste?'block':'none')+';margin:.3rem 0;"><textarea id="enssBulkPaste" rows="6" style="width:100%;font-family:monospace;font-size:.7rem;" placeholder="Kole isit tablo a (premye liy = antèt: Nom, Prénom, Créole, Français, Sc-Soc, Sc-Exp, Maths, Anglais, Espagnol, EEA, EPS, ETAP, EC, Décision)">'+esc(ctx.pasteText||'')+'</textarea><button type="button" class="btn btn-primary" data-act="parsePaste">Li tablo a</button></div>';
+ h+='<div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin:.5rem 0;padding:.5rem;background:#f8fafc;border-radius:10px;">'+
+  '<div><label style="font-size:.65rem;">Ane</label><br><select id="enssBulkYear">'+opt(allYears(),ctx.year)+'</select></div>'+
+  '<div><label style="font-size:.65rem;">Klas</label><br><select id="enssBulkClasse">'+opt(allClasses(),ctx.classe)+'</select></div>'+
+  '<div><label style="font-size:.65rem;">Kontwòl</label><br><select id="enssBulkPeriod">'+opt(['1','2','3','4'],ctx.period)+'</select></div>'+
+  '<div><label style="font-size:.65rem;">Mòd</label><br><select id="enssBulkMode"><option value="replace"'+(ctx.mode==='replace'?' selected':'')+'>Ranplase valè ki deja la</option><option value="fill"'+(ctx.mode==='fill'?' selected':'')+'>Ranpli sèlman kote vid</option></select></div>'+
+  '<label style="font-size:.7rem;"><input type="checkbox" id="enssBulkDec"'+(ctx.setDec?' checked':'')+'> Mete desizyon an tou (si li nan sous la)</label>'+
+  '<label style="font-size:.7rem;"><input type="checkbox" id="enssBulkCreate"'+(ctx.create?' checked':'')+'> Kreye elèv ki pa jwenn nan ane/klas sa a</label></div>';
+ if(ctx.msg)h+='<div style="padding:.4rem .6rem;border-radius:8px;background:#fef3c7;color:#92400e;margin:.3rem 0;">'+esc(ctx.msg)+'</div>';
+ if(ctx.rows){
+  h+='<div style="margin:.4rem 0;"><b>'+esc(ctx.label||'Sous')+'</b> — '+sm.tot+' liy · <span style="color:#166534;">'+sm.ok+' asosye</span>'+(sm.apx?' (<span style="color:#b45309;">'+sm.apx+' non apwoksimatif — verifye</span>)':'')+' · <span style="color:#b91c1c;">'+sm.no+' pa jwenn</span> · <b>'+sm.keep+'</b> pou enpòte · <b>'+sm.chg+'</b> nòt ap chanje'+(sm.over?' · <span style="color:#b91c1c;">⚠ '+sm.over+' nòt depase maksimòm</span>':'')+'</div>';
+  h+='<div style="overflow:auto;max-height:52vh;border:1px solid #e2e8f0;border-radius:8px;"><table style="width:100%;border-collapse:collapse;font-size:.72rem;"><thead style="position:sticky;top:0;background:#1e3a5f;color:#fff;"><tr><th></th><th>#</th><th>Non (sous)</th><th>Elèv nan sistèm nan</th><th>Matche</th><th>Nòt ki chanje</th><th>Desizyon</th></tr></thead><tbody>';
+  var sOpts='<option value="-1">— pa asosye —</option>'+studs.map(function(st,i){return '<option value="'+i+'">'+esc(st.nom+' '+st.prenom)+'</option>';}).join('');
+  ctx.rows.forEach(function(r,i){
+   var p=planRow(r,studs),col=r.stIdx<0?'#fee2e2':(r.how==='non apwoksimatif'?'#fef9c3':'#fff');
+   var det='';if(p.cells.length){det='<details><summary style="cursor:pointer;">'+p.changes+' / '+p.cells.length+'</summary><table style="font-size:.65rem;border-collapse:collapse;">'+p.cells.map(function(c){return '<tr><td style="padding:1px 5px;">'+esc(c.code)+'</td><td style="padding:1px 5px;color:#64748b;">'+(c.ov===undefined?'—':esc(c.ov))+'</td><td style="padding:1px 5px;">→</td><td style="padding:1px 5px;font-weight:'+(c.change?'700':'400')+';color:'+(c.over?'#b91c1c':(c.change?'#166534':'#64748b'))+';">'+esc(c.nv)+(c.over?' (>'+c.max+')':'')+'</td></tr>';}).join('')+'</table></details>';}
+   else det='<span style="color:#94a3b8;">'+(r.g?'—':'pa gen nòt')+'</span>';
+   var dnew=p.st&&r.dec?mapDecision(r.dec,p.st):null;
+   h+='<tr style="background:'+col+';border-top:1px solid #e2e8f0;"><td style="text-align:center;"><input type="checkbox" data-keep="'+i+'"'+(r.keep?' checked':'')+(r.stIdx<0&&!ctx.create?' disabled':'')+'></td><td>'+(i+1)+'</td><td>'+esc((r.nom||'')+' '+(r.prenom||''))+'</td><td><select data-pick="'+i+'" style="max-width:210px;font-size:.7rem;">'+sOpts.replace('value="'+r.stIdx+'"','value="'+r.stIdx+'" selected')+'</select></td><td>'+(r.stIdx>=0?esc(r.how)+' '+Math.round(r.score*100)+'%':'—')+'</td><td>'+det+'</td><td>'+(r.dec?esc(r.dec)+(dnew?' → '+esc(dnew):''):'')+(p.st&&p.st.decision?'<br><span style="color:#94a3b8;">avan: '+esc(p.st.decision)+'</span>':'')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;"><button type="button" class="btn btn-primary" data-act="apply">✅ Konfime ak enpòte '+sm.keep+' elèv nan Kontwòl '+esc(ctx.period)+'</button><button type="button" class="btn" data-act="close">Anile</button></div>';
+ }else{
+  h+='<p style="color:#64748b;">Chwazi yon sous anlè a. Pou foto/PDF: voye yo ban mwen (Claude) nan chat la, mwen konvèti yo an tablo ou ka chaje isit la.</p>';
+ }
+ h+='</div>';
+ var top=o.scrollTop;o.innerHTML=h;o.scrollTop=top;
+ var f=document.getElementById('enssBulkFile');if(f)f.addEventListener('change',onFile);
+}
+function readSettings(){
+ var y=document.getElementById('enssBulkYear'),c=document.getElementById('enssBulkClasse'),p=document.getElementById('enssBulkPeriod'),m=document.getElementById('enssBulkMode'),d=document.getElementById('enssBulkDec'),cr=document.getElementById('enssBulkCreate'),ta=document.getElementById('enssBulkPaste');
+ if(y)ctx.year=y.value;if(c)ctx.classe=c.value;if(p)ctx.period=p.value;if(m)ctx.mode=m.value;if(d)ctx.setDec=d.checked;if(cr)ctx.create=cr.checked;if(ta)ctx.pasteText=ta.value;
+}
+function rematch(){if(ctx.rows)matchRows(ctx.rows,ctx.year,ctx.classe);ctx.studs=classStudents(ctx.year,ctx.classe);}
+function onChange(e){
+ var t=e.target;if(!ctx)return;
+ if(t.id==='enssBulkYear'||t.id==='enssBulkClasse'){readSettings();rematch();render();return;}
+ if(t.id==='enssBulkCreate'){readSettings();if(ctx.rows)ctx.rows.forEach(function(r){if(r.stIdx<0)r.keep=!!ctx.create&&!!r.g;});render();return;}
+ if(t.id==='enssBulkPeriod'||t.id==='enssBulkMode'||t.id==='enssBulkDec'){readSettings();render();return;}
+ if(t.hasAttribute&&t.hasAttribute('data-keep')){ctx.rows[+t.getAttribute('data-keep')].keep=t.checked;render();return;}
+ if(t.hasAttribute&&t.hasAttribute('data-pick')){var r=ctx.rows[+t.getAttribute('data-pick')];r.stIdx=parseInt(t.value,10);r.how=r.stIdx>=0?'chwazi men':'';r.score=r.stIdx>=0?1:0;r.keep=r.stIdx>=0&&!!r.g;render();return;}
+}
+function onFile(e){
+ var f=e.target.files&&e.target.files[0];if(!f)return;readSettings();
+ var rd=new FileReader();rd.onload=function(){loadText(String(rd.result||''),'Fichye: '+f.name);};
+ rd.onerror=function(){ctx.msg='Pa ka li fichye a.';render();};
+ rd.readAsText(f,'UTF-8');
+}
+function loadText(text,label){
+ var res=parseTable(text);
+ if(res.err){ctx.msg=res.err;ctx.rows=null;render();return;}
+ ctx.msg='';ctx.rows=res.rows;ctx.label=label;
+ if(res.rows.some(function(r){return r.period;})){ctx.msg='Fichye a gen yon kolòn kontwòl: chak liy ap itilize kontwòl pa li.';}
+ rematch();matchRows(ctx.rows,ctx.year,ctx.classe);ctx.studs=classStudents(ctx.year,ctx.classe);render();
+}
+function onClick(e){
+ var b=e.target.closest?e.target.closest('[data-act]'):null;if(!b)return;var act=b.getAttribute('data-act');
+ if(act==='close'){close();return;}
+ readSettings();
+ if(act==='useOfficial'){
+  ctx.year=OFFICIAL.year;ctx.classe=OFFICIAL.classe;ctx.period=OFFICIAL.period;ctx.mode='replace';ctx.setDec=true;ctx.create=false;ctx.msg='';
+  ctx.rows=OFFICIAL.rows.map(function(r){return {nom:r.nom,prenom:r.prenom,sexe:r.sexe,nisu:'',dec:r.dec,period:'',g:r.g?JSON.parse(JSON.stringify(r.g)):null,total:r.total};});
+  ctx.label=OFFICIAL.label;matchRows(ctx.rows,ctx.year,ctx.classe);ctx.studs=classStudents(ctx.year,ctx.classe);render();return;
+ }
+ if(act==='pasteBox'){ctx.showPaste=!ctx.showPaste;render();return;}
+ if(act==='parsePaste'){loadText(ctx.pasteText||'','Tablo kole');return;}
+ if(act==='template'){downloadTemplate();return;}
+ if(act==='apply'){applyImport();return;}
+ if(act==='undo'){undoImport();return;}
+}
+function downloadTemplate(){
+ var studs=classStudents(ctx.year,ctx.classe),head=['NISU','Nom','Prénom','Sexe'].concat(SUBJ.map(function(x){return x[1];})).concat(['Décision']);
+ var lines=[head.join(';')];
+ studs.forEach(function(s){lines.push([s.nisu||'',s.nom||'',s.prenom||'',s.sexe||''].concat(SUBJ.map(function(){return '';})).concat(['']).join(';'));});
+ if(!studs.length)lines.push(['','','','M'].concat(SUBJ.map(function(){return '';})).concat(['']).join(';'));
+ var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='Modele_notes_'+String(ctx.classe).replace(/[^a-z0-9]+/gi,'_')+'_'+ctx.year+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+function newStudentFrom(r,year,classe){
+ var base=null,best=0;
+ (S().students||[]).forEach(function(s){if(!s||String(s._YEAR)===String(year))return;var sc=pairScore(r,s);if(sc>best){best=sc;base=s;}});
+ var st;
+ if(base&&best>=0.85){st=JSON.parse(JSON.stringify(base));delete st.controles;delete st.decision;delete st.moyennes;delete st.abd;delete st.decisionAbandon;}
+ else{var n='ENSS'+String(Math.floor(10000+Math.random()*89999));st={nisu:String(r.nisu||n),nom:String(r.nom||'').toUpperCase(),prenom:r.prenom||'',sexe:r.sexe||'',dateNaissance:'',lieuNaissance:'',responsable:'',telephone:''};}
+ st._YEAR=year;st.classe=classe;st.controles={'1':{},'2':{},'3':{},'4':{}};
+ return st;
+}
+function refreshViews(){['renderStudents','renderResultats','renderResults','renderDecisionList','renderClasses','renderDashboard','renderDirectionData','renderDirectionSummary'].forEach(function(f){try{if(typeof window[f]==='function')window[f]();}catch(e){}});}
+function applyImport(){
+ if(!isAdmin()){alert('🔒 Se administratè a sèlman ki ka enpòte nòt an lot.');return;}
+ var studs=classStudents(ctx.year,ctx.classe),keep=ctx.rows.filter(function(r){return r.keep;});
+ if(!keep.length){alert('Pa gen liy chwazi pou enpòte.');return;}
+ var sm=summary(studs);
+ if(sm.over&&!confirm('⚠ '+sm.over+' nòt depase maksimòm matyè a. Kontinye kanmenm?'))return;
+ if(!confirm('Enpòte '+keep.length+' elèv nan Kontwòl '+ctx.period+' ('+ctx.year+' · '+ctx.classe+') ?\n'+sm.chg+' nòt ap chanje. Yon kopi sekirite fèt anvan.'))return;
+ try{if(typeof window.saveStateBackup==='function')window.saveStateBackup(JSON.stringify(S()));}catch(e){}
+ var undo={when:new Date().toISOString(),year:ctx.year,classe:ctx.classe,period:ctx.period,cells:[],created:[],decisions:[]},touched=[],created=0,written=0;
+ keep.forEach(function(r){
+  var st=r.stIdx>=0?studs[r.stIdx]:null;
+  if(!st&&ctx.create){st=newStudentFrom(r,ctx.year,ctx.classe);S().students.push(st);undo.created.push(String(st.nisu));created++;}
+  if(!st)return;
+  var per=r.period||ctx.period,valid=validCodes(ctx.classe);
+  if(!st.controles)st.controles={};if(!st.controles[per])st.controles[per]={};
+  if(r.g){Object.keys(r.g).forEach(function(code){
+   if(valid.indexOf(code)<0)return;
+   var ov=st.controles[per][code],hasOld=!(ov===undefined||ov===null||ov==='');
+   if(ctx.mode==='fill'&&hasOld)return;
+   if(hasOld&&Number(ov)===r.g[code])return;
+   undo.cells.push([String(st.nisu),code,hasOld?ov:null,per]);
+   st.controles[per][code]=r.g[code];written++;});}
+  var oldDec=st.decision,oldMoy=st.moyennes?JSON.parse(JSON.stringify(st.moyennes)):null;
+  try{if(typeof window.recalcStudentDecision==='function')window.recalcStudentDecision(st);}catch(e){}
+  if(ctx.setDec&&r.dec){var d=mapDecision(r.dec,st);if(d){st.decision=d;}}
+  undo.decisions.push([String(st.nisu),oldDec===undefined?null:oldDec,oldMoy]);
+  touched.push(st);
+ });
+ try{localStorage.setItem(UNDO_KEY,JSON.stringify(undo));}catch(e){}
+ try{if(typeof window.saveState==='function')window.saveState();}catch(e){}
+ refreshViews();
+ ctx.msg='✅ Fini: '+written+' nòt ekri pou '+touched.length+' elèv'+(created?(' ('+created+' elèv kreye)'):'')+'. Ou ka defèt ak bouton « Defè » a.';
+ ctx.rows=null;render();
+ try{alert(ctx.msg);}catch(e){}
+}
+function undoImport(){
+ if(!isAdmin()){alert('🔒 Se administratè a sèlman.');return;}
+ var u=null;try{u=JSON.parse(localStorage.getItem(UNDO_KEY)||'null');}catch(e){}
+ if(!u||!u.cells){alert('Pa gen anyen pou defèt.');return;}
+ if(!confirm('Defè dènye enpòtasyon an ('+u.year+' · '+u.classe+' · Kontwòl '+u.period+') ?'))return;
+ var byNisu={};(S().students||[]).forEach(function(s){if(s&&String(s._YEAR)===String(u.year)&&s.classe===u.classe)byNisu[String(s.nisu)]=s;});
+ u.cells.forEach(function(c){var s=byNisu[c[0]];if(!s||!s.controles||!s.controles[c[3]])return;if(c[2]===null)delete s.controles[c[3]][c[1]];else s.controles[c[3]][c[1]]=c[2];});
+ u.decisions.forEach(function(d){var s=byNisu[d[0]];if(!s)return;if(d[1]===null)delete s.decision;else s.decision=d[1];if(d[2])s.moyennes=d[2];});
+ if(u.created&&u.created.length){S().students=S().students.filter(function(s){return !(s&&String(s._YEAR)===String(u.year)&&s.classe===u.classe&&u.created.indexOf(String(s.nisu))>=0);});}
+ try{localStorage.removeItem(UNDO_KEY);}catch(e){}
+ try{if(typeof window.saveState==='function')window.saveState();}catch(e){}
+ refreshViews();ctx.msg='↩ Dènye enpòtasyon an defèt.';ctx.rows=null;render();
+}
+window.enssBulkImportOpen=function(){
+ if(!isAdmin()){alert('🔒 Se administratè a sèlman ki ka enpòte nòt an lot. Konekte kòm administratè.');return;}
+ ctx={year:OFFICIAL.year,classe:OFFICIAL.classe,period:'4',mode:'replace',setDec:true,create:false,rows:null,msg:'',label:'',showPaste:false,pasteText:''};
+ render();
+};
+function installCard(){
+ var page=document.getElementById('page-direction');if(!page||document.getElementById('enssBulkLauncher'))return;
+ var box=document.createElement('div');box.id='enssBulkLauncher';box.className='card';box.style.cssText='padding:.8rem;margin-bottom:.7rem;border-left:4px solid #0f766e;';
+ box.innerHTML='<h4 style="margin:0;font-size:.9rem;">📥 Enpòte rezilta an lot</h4><p style="font-size:.72rem;color:#475569;margin:.35rem 0;">Mete nòt kontwòl yo nan plas yo vit (rezilta ofisyèl MENFP, CSV, Excel kole). Mache san entènèt. Ou ka defèt.</p><button type="button" class="btn btn-primary" onclick="enssBulkImportOpen()">📥 Louvri enpòtasyon an lot</button>';
+ var ai=document.getElementById('enssAILauncher');
+ if(ai&&ai.parentNode===page)page.insertBefore(box,ai.nextSibling);else page.insertBefore(box,page.firstChild);
+}
+setInterval(installCard,2500);setTimeout(installCard,1200);
 })();
 </script>
