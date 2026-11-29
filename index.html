@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-    <title>ENSS V166 — Antèt ofisyèl konplè — ENSS — SIJENSS</title>
+    <title>ENSS V143 — Baz V142 — ENSS — SIJENSS</title>
     <style>
         /* ===== RESET & BASE (PA TOUCHE) ===== */
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -1081,6 +1081,7 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                         <div class="direction-mini-band" onclick="navigateTo('finance')"><span class="icon">💰</span><strong>Finance</strong></div>
                         <div class="direction-mini-band" onclick="navigateTo('direction')"><span class="icon">📊</span><strong>Récapitulation générale</strong></div>
                         <div class="direction-mini-band" onclick="navigateTo('parametres')"><span class="icon">📥</span><strong>Import CSV</strong></div>
+                        <div class="direction-mini-band" onclick="navigateTo('finance');setTimeout(function(){var e=document.getElementById('fraisSection');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80)"><span class="icon">💳</span><strong>Frais Élèves</strong></div>
                         <div class="direction-mini-band" onclick="navigateTo('cantine')"><span class="icon">🍲</span><strong>Dossiers Cantine</strong></div>
                         <div class="direction-mini-band" onclick="navigateTo('supervision')"><span class="icon">🎓</span><strong>Sipèvizyon pedagojik</strong></div>
                                             </div>
@@ -1239,7 +1240,6 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                         <button class="btn btn-primary" onclick="printDecisionList()" style="padding:0.2rem 0.6rem;font-size:0.75rem;">🖨 Enprime</button>
                         <button class="btn btn-success" onclick="exportDecisionListPDF()" style="padding:0.2rem 0.6rem;font-size:0.75rem;">📄 PDF</button>
                         <button class="btn btn-warning" onclick="exportDecisionListWord()" style="padding:0.2rem 0.6rem;font-size:0.75rem;">📄 Word</button>
-                        <button class="btn btn-primary" type="button" onclick="enssOpenBulkResults()">📚 Rezilta tout klas yo</button>
                     </div>
                     <div id="decisionListContent"></div>
                 </div>
@@ -1390,9 +1390,7 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                         <button class="btn btn-warning" onclick="deletePersonnelColumn()" style="padding:0.2rem 0.6rem;font-size:0.75rem;">🗑 Supprimer colonne</button>
                         <button class="btn btn-success" onclick="exportPersonnelCSV()" data-t="exportCSV" style="padding:0.2rem 0.6rem;font-size:0.75rem;">⬇ Exporter CSV</button>
                         <button class="btn" onclick="printPersonnel()" data-t="print" style="padding:0.2rem 0.6rem;font-size:0.75rem;">🖨 Imprimer</button>
-                        <button class="btn btn-primary" type="button" onclick="enssPrintAllPersonnel()">🖨 Tout le personnel</button>
-                        <button class="btn btn-warning" type="button" onclick="enssExportAllPersonnelWord()">📄 Personnel Word</button>
-                        
+                        <button class="btn btn-danger" onclick="if(confirm('Vider tout le personnel ?')){STATE.personnel=[];saveState();renderPersonnel();}" data-t="clearAll" style="padding:0.2rem 0.6rem;font-size:0.75rem;">🗑 Vider</button>
                         <button class="btn btn-info" onclick="document.getElementById('csvPersonnelImport').click()" style="padding:0.2rem 0.6rem;font-size:0.75rem;">📂 Importer CSV (remplace tout)</button>
                         <input type="file" id="csvPersonnelImport" accept=".csv" style="display:none;" onchange="importPersonnelCSV(this.files[0])" />
                     </div>
@@ -3303,7 +3301,6 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
             function k(v){ var t=String(v==null?'':v); try{t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}catch(e){} return t.toLowerCase().replace(/[-_.,;/&]+/g,' ').replace(/\s+/g,' ').trim(); }
             function na(v){ var t=k(v); return (t==='n a'||t==='n/a'||t==='na'||t==='-'||t==='none')?'':t; }
             var name=(k(item.nom)+' '+k(item.prenom)).split(' ').filter(Boolean).sort().join(' ');
-            if(name==='pierre yvane' || name==='charles maria roosebenzainska') return 'personnel:'+name;
             return 'personnel:'+name+'|'+na(item.matiereEnseignee)+'|'+na(item.classe);
         }
         function centralStableObject(value, omitId) {
@@ -3326,19 +3323,15 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
             if (item === null || item === undefined || typeof item !== 'object') return 'primitive:' + String(item);
             // Elèv: menm NISU nan menm ane a se menm dosye; menm NISU nan lòt ane rete apa.
             if (centralIsStudentRecord(item)) {
-                var year=centralNormKey(item._YEAR || item.annee || item.anneeScolaire || '');
-                var studentStableId=String(item._enssStudentId || item.id || item.studentId || '').trim();
-                if(studentStableId) return 'student-id:'+studentStableId+'|year:'+year;
                 var nis=centralNormKey(item.nisu || item.NISU || item.nis || item.numeroEleve || item.numero || '');
+                var year=centralNormKey(item._YEAR || item.annee || item.anneeScolaire || '');
                 if(nis) return 'student:'+nis+'|year:'+year;
                 var nom=centralNormKey(item.nom), prenom=centralNormKey(item.prenom), classe=centralNormKey(item.classe), naissance=centralNormKey(item.dateNaissance || item.date_naissance || '');
                 if(nom && prenom && classe && naissance) return 'student-name:'+nom+'|'+prenom+'|'+classe+'|'+naissance+'|year:'+year;
                 return 'student-record:'+JSON.stringify(centralStableObject(item,true));
             }
-            if (centralIsPersonnelRecord(item)) {
-                var personnelStableId=String(item.id || item.personnelId || '').trim();
-                return personnelStableId ? 'personnel-id:'+personnelStableId : centralPersonnelRowKey(item);
-            }
+            // Pèsonèl: ID diferan pa dwe kreye kopi si tout lòt chan yo menm.
+            if (centralIsPersonnelRecord(item)) return centralPersonnelRowKey(item);
             var fields=['id','matricule','numeroEleve','numero','profil','teacherId','personnelId','school_id','code','key','slug','date','timestamp'];
             for(var i=0;i<fields.length;i++){
                 if(item[fields[i]]!==undefined && item[fields[i]]!==null && String(item[fields[i]])!=='') return fields[i]+':'+String(item[fields[i]]);
@@ -3417,8 +3410,6 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
             if(base===undefined || base===null) return centralMergeValues(remote,local);
             if(centralDeepEqual(local,base)) return JSON.parse(JSON.stringify(remote));
             if(centralDeepEqual(remote,base)) return JSON.parse(JSON.stringify(local));
-            if(base && remote && local && !Array.isArray(base) && !Array.isArray(remote) && !Array.isArray(local) &&
-               (centralIsStudentRecord(base) || centralIsPersonnelRecord(base))) return JSON.parse(JSON.stringify(local));
             if(Array.isArray(base) && Array.isArray(remote) && Array.isArray(local)){
                 var bMap={},rMap={},lMap={},order=[];
                 base.forEach(function(v,i){var k=centralIdentity(v,i);bMap[k]=v;if(order.indexOf(k)<0)order.push(k);});
@@ -3435,8 +3426,8 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                         if(centralDeepEqual(l,b)) return; // distant delete preserved
                         out.push(JSON.parse(JSON.stringify(l)));
                     }else if(l===undefined){
-                        // Efase lokal la se yon desizyon eksplisit: pa remete ansyen dosye a.
-                        return;
+                        if(centralDeepEqual(r,b)) return; // local delete preserved
+                        out.push(JSON.parse(JSON.stringify(r)));
                     }else{
                         out.push(centralThreeWayMerge(b,r,l));
                     }
@@ -4308,32 +4299,24 @@ if(localYear) merged.anneeCourante=localYear;
 
         // --- === SIYATI DIREKTÈ + SCEAU LEKÒL (pou tout dokiman) === ---
         function getImgSize(key, defVal) {
-            var v = ((STATE && STATE.parametres && STATE.parametres.imageSizes) || {})[key];
+            var v = (STATE.parametres.imageSizes || {})[key];
             return v ? parseInt(v) : defVal;
         }
 
         function buildOfficialHeaderHtml() {
-            var p = STATE.parametres || {};
-            var emb = p.officialEmblem || '', seal = p.schoolSeal || '', sig = p.directorSignature || '';
-            var embSize = getImgSize('emblem', 70), sealSize = getImgSize('seal', 70), sigSize = getImgSize('signature', 45);
-            var embImg = emb ? '<img src="' + emb + '" alt="Amwari" style="max-width:76px;max-height:' + embSize + 'px;display:block;margin:auto;object-fit:contain;" />' : '';
-            var sealImg = seal ? '<img src="' + seal + '" alt="Sceau de l’école" style="max-width:76px;max-height:' + sealSize + 'px;display:block;margin:auto;object-fit:contain;" />' : '';
-            var sigImg = sig ? '<img src="' + sig + '" alt="Signature du directeur" style="max-width:170px;height:' + sigSize + 'px;display:block;margin:2px auto 0;object-fit:contain;" />' : '';
-            var director = p.directorNom || 'CHARLES Joseph Mary';
-            return '<div style="font-family:Arial,sans-serif;line-height:1.2;margin:0 0 8px 0;color:#111;">' +
-                '<table role="presentation" style="width:100%;border-collapse:collapse;border-bottom:2px solid #222;margin-bottom:5px;"><tr>' +
-                '<td style="width:82px;text-align:center;vertical-align:middle;padding:3px;">' + embImg + '</td>' +
-                '<td style="text-align:center;vertical-align:middle;padding:3px 5px;">' +
-                '<div style="font-weight:700;font-size:12px;">RÉPUBLIQUE D’HAÏTI</div>' +
-                '<div style="font-size:9px;">MINISTÈRE DE L’ÉDUCATION NATIONALE ET DE LA FORMATION PROFESSIONNELLE (MENFP)</div>' +
-                '<div style="font-size:9px;">DIRECTION DÉPARTEMENTALE DU NORD-EST / INSPECTION DU FONDAMENTAL</div>' +
-                '<div style="font-size:9px;font-weight:700;">BDS SAINTE-SUZANNE</div>' +
-                '<div style="font-weight:700;font-size:11px;">' + escapeHtml(p.ecoleNom || 'ECOLE NATIONALE DE SAINTE-SUZANNE (ENSS)') + '</div>' +
-                '<div style="font-size:8px;">Code : 043 290 100 808 — ' + escapeHtml(p.ecoleAdresse || 'Cité Richard, centre ville, Sainte-Suzanne') +
-                (p.ecoleTel ? ' — Tél : ' + escapeHtml(p.ecoleTel) : ' — Tél : +509 42825377') + '</div></td>' +
-                '<td style="width:82px;text-align:center;vertical-align:middle;padding:3px;">' + sealImg + '</td></tr>' +
-                '<tr><td colspan="3" style="text-align:center;padding:2px 0 4px;font-size:8px;">' + sigImg +
-                '<strong>' + escapeHtml(director) + '</strong><br/>Directeur</td></tr></table></div>';
+            var p = STATE.parametres;
+            var emb = p.officialEmblem || '';
+            var embSize = getImgSize('emblem', 70);
+            var embImg = emb ? ('<img src="' + emb + '" style="height:' + embSize +
+                'px;display:block;margin:0 auto 0.15rem;" />') : '';
+            return '<div style="text-align:center;line-height:1.25;margin-bottom:0.5rem;">' + embImg +
+                '<div style="font-weight:700;font-size:0.8rem;">RÉPUBLIQUE D\'HAÏTI</div>' +
+                '<div style="font-size:0.7rem;">MINISTÈRE DE L\'ÉDUCATION NATIONALE ET DE LA FORMATION PROFESSIONNELLE (MENFP)</div>' +
+                '<div style="font-size:0.7rem;">DIRECTION DÉPARTEMENTALE DU NORD\'EST / INSPECTION DU FONDAMENTAL</div>' +
+                '<div style="font-weight:700;font-size:0.78rem;">' + (p.ecoleNom || 'ENSS') + '</div>' +
+                '<div style="font-size:0.65rem;">' + (p.ecoleAdresse || '') +
+                (p.ecoleTel ? ' — Tél: ' + p.ecoleTel : '') + '</div>' +
+                '<hr style="border:none;border-top:2px solid #333;margin:0.3rem 0;" /></div>';
         }
 
         function buildTeacherSignatureBlockHtml(teacherName, rightLabel) {
@@ -4825,7 +4808,6 @@ if(localYear) merged.anneeCourante=localYear;
                 if (!ownStudent && ownUser && ownUser.profil && Array.isArray(STATE.students)) ownStudent = STATE.students.find(function(st) { return String(st.nisu) === String(ownUser.profil); });
                 return !!ownStudent && ['accueil', 'dashboard', 'eleves', 'resultats', 'devoirs', 'quiz', 'evaluation', 'library'].includes(page);
             }
-            if (page === 'statistiques' || page === 'calendrier') return role === 'admin' || role === 'secretaire' || role === 'secrétaire';
             if (page === 'parametres') return role === 'admin';
             if (page === 'classe-detail') {
                 if (!role) return false;
@@ -4904,8 +4886,6 @@ if(localYear) merged.anneeCourante=localYear;
                 accueil: 'Akèy',
                 dashboard: 'Tableau de Bord',
                 direction: 'Direction',
-                statistiques: 'Estatistik lekòl',
-                calendrier: 'Kalandriye lekòl MENFP',
                 efacap: 'EFACAP DE SAINTE-SUZANNE',
                 supervision: 'Sipèvizyon pedagojik',
                 classes: 'Classes',
@@ -11294,8 +11274,6 @@ if(localYear) merged.anneeCourante=localYear;
 
         // Suppression explicite par ID : conserve les autres dossiers et leurs données inchangées.
         function deletePersonnelRecord(id) {
-            alert('Lis ofisyèl pèsonèl ENSS la dwe rete 29 dosye. Ou pa ka efase yon manm nan lis fiks la; itilize Modifye pou korije enfòmasyon yo.');
-            return;
             if (!id || !Array.isArray(STATE.personnel)) return;
             var target = STATE.personnel.find(function(x) { return String(x && x.id || '') === String(id); });
             if (!target) { alert('Dosye pèsonèl sa a pa jwenn. Rafrechi lis la epi eseye ankò.'); return; }
@@ -13084,7 +13062,7 @@ if(localYear) merged.anneeCourante=localYear;
         }
         function officialBudgetHtml(data, mode){
             var p=STATE.parametres||{}, emb=p.officialEmblem||'', seal=p.schoolSeal||'', sig=p.directorSignature||''; var es=getImgSize('emblem',70), ss=getImgSize('seal',70), gs=getImgSize('signature',45);
-            var header=buildOfficialHeaderHtml();
+            var header='<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:12px;"><div style="width:80px;text-align:center;">'+(emb?'<img src="'+emb+'" style="max-width:70px;max-height:'+es+'px">':'')+'</div><div style="flex:1;text-align:center;line-height:1.25"><div style="font-weight:bold;font-size:15px">RÉPUBLIQUE D’HAÏTI</div><div style="font-size:11px">MINISTÈRE DE L’ÉDUCATION NATIONALE ET DE LA FORMATION PROFESSIONNELLE (MENFP)</div><div style="font-size:10px">DIRECTION DÉPARTEMENTALE DU NORD-EST / INSPECTION DU FONDAMENTAL</div><div style="font-weight:bold;font-size:13px">'+escapeHtml(p.ecoleNom||'ÉCOLE NATIONALE DE SAINTE-SUZANNE')+'</div><div style="font-size:9px">'+escapeHtml(p.ecoleAdresse||'')+(p.ecoleTel?' — Tél: '+escapeHtml(p.ecoleTel):'')+'</div></div><div style="width:80px;text-align:center;">'+(seal?'<img src="'+seal+'" style="max-width:70px;max-height:'+ss+'px">':'')+'</div></div>';
             var rows=data.map(function(r){return '<tr><td>'+escapeHtml(r.section)+'</td><td>'+escapeHtml(r.categorie)+'</td><td>'+escapeHtml(r.poste)+'</td><td>'+escapeHtml(r.unite)+'</td><td style="text-align:right">'+r.qte+'</td><td style="text-align:right">'+Number(r.pu||0).toLocaleString('fr-FR')+'</td><td style="text-align:right">'+Number(r.prevision||0).toLocaleString('fr-FR')+'</td><td style="text-align:right">'+Number(r.reel||0).toLocaleString('fr-FR')+'</td></tr>';}).join('');
             var total=data.reduce(function(x,r){return x+Number(r.prevision||0);},0), reel=data.reduce(function(x,r){return x+Number(r.reel||0);},0);
             var sigHtml='<div style="margin-top:35px;display:flex;justify-content:flex-end;text-align:center"><div style="min-width:230px">'+(sig?'<img src="'+sig+'" style="height:'+gs+'px;max-width:180px;display:block;margin:auto">':'')+'<div style="border-bottom:1px solid #333;margin:6px 0"></div><strong>'+(escapeHtml(p.directorNom||'Directeur, Administrateur'))+'</strong><br><span>Directeur / Administrateur</span></div></div>';
@@ -15016,8 +14994,7 @@ if(localYear) merged.anneeCourante=localYear;
                     });
                     newPersonnel.push(p);
                 }
-                if (typeof window.enssCleanPersonnelRows === 'function') newPersonnel = window.enssCleanPersonnelRows(newPersonnel);
-                if (newPersonnel.length !== 29) { alert('Le fichier doit contenir exactement les 29 dossiers officiels du personnel. Aucun remplacement n’a été effectué.'); return; }
+                if (newPersonnel.length === 0) { alert('Aucune ligne valide trouvée.'); return; }
                 STATE.personnel = newPersonnel;
                 enrichPersonnelFirstNames();
                 saveState();
@@ -15946,10 +15923,12 @@ if(localYear) merged.anneeCourante=localYear;
 
         function getDocumentHeader(title) {
             var year = getYear();
-            var base = (typeof buildOfficialHeaderHtml === 'function') ? buildOfficialHeaderHtml() : '';
-            return base + '<div style="text-align:center;font-size:.68rem;margin:.25rem 0 .5rem;">Année académique : ' +
-                escapeHtml(year) + '</div><h3 style="text-align:center;margin:.25rem 0 .6rem;">' +
-                escapeHtml(title || '') + '</h3>';
+            var classe = currentClasseNotes || '';
+            return "\n            <div class=\"header\">\n                <h1>R\xC9PUBLIQUE D'HAITI</h1>\n                <h2>MINISTERE DE L'EDUCATION NATIONALE ET DE LA FORMATION PROFESSIONNELLE (MENFP)</h2>\n                <p><strong>Direction D\xE9partementale d'\xC9ducation du Nord'Est (DDNE)</strong> | District de Sainte-Suzanne | Zone : 1 | Ann\xE9e acad\xE9mique : " +
+                year +
+                "</p>\n                <p><strong>ECOLE : NATIONALE DE SAINTE-SUZANNE</strong> | Code : 043 290 100 808 | Adresse : Cit\xE9 Richard, centre ville, Sainte-Suzanne</p>\n                <p><strong>Directeur : CHARLES Joseph Mary</strong> | Tel : 42825377 / 4615240 | Email : ecolenationalesaintesuzanne@gmail.com</p>\n                <h3>" +
+                title +
+                "</h3>\n            </div>\n        ";
         }
 
         function printDecisionList() {
@@ -19998,7 +19977,7 @@ if(localYear) merged.anneeCourante=localYear;
 </script>\n<script>
 /* ENSS — correction prudente : statistiques après les 4 contrôles, ABD sécurisé, Personnel aligné sur le CSV. */
 (function(){
-  var PERSONNEL_CSV_SEED = [{"nom":"Charles","prenom":"Joseph Mary","dateNaissance":"28-01-1973","nif":"001-916-782-3","ninu":"1019217704","telephone":"42825377","sexe":"M","statut":"NB","rentree":"N0V 2002","matiereEnseignee":"N/A","classe":"N/A","nbreHeures":"Plein temps","domaineFormation":"Sces juri / Sces Edu","posteActuel":"Directeur du Fondamen","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":"jmbcharles02@gmail.com"},{"nom":"Charles","prenom":"Solène","dateNaissance":"20-05-1984","nif":"008-726-790-1","ninu":"1019029524","telephone":"4116-2255","sexe":"F","statut":"NB","rentree":"Juin 2019","matiereEnseignee":"N/A","classe":"N/A","nbreHeures":"Plein temps","domaineFormation":"Secretariat","posteActuel":"Secrétaire","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"Marseille","prenom":"Marcius","dateNaissance":"5/1/1963","nif":"006-999-730-0","ninu":"1019031658","telephone":"4002-2957","sexe":"M","statut":"N","rentree":"6/9/2006","matiereEnseignee":"N/A","classe":"N/A","nbreHeures":"Plein temps","domaineFormation":"CEP","posteActuel":"Gardien","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"Jean-Louis","prenom":"Elourdes","dateNaissance":"8/1/1986","nif":"004-649-138-3","ninu":"1050011906","telephone":"4119-3491","sexe":"F","statut":"NB","rentree":"Juin 2019","matiereEnseignee":"N/A","classe":"N/A","nbreHeures":"Plein temps","domaineFormation":"S4","posteActuel":"Ménagère","codeBudg":"211bk98CS","compteBancaire":"BNC:0210086805","numeroMobileTransfert":"","email":""},{"nom":"JEAN-LOUIS","prenom":"Evenie","dateNaissance":"1/4/1983","nif":"009-740-002-9","ninu":"1019197528","telephone":"3220-2597","sexe":"F","statut":"NB","rentree":"23-01-2013","matiereEnseignee":"Toutes les matières","classe":"Présc  I","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Monitrice","codeBudg":"211AH98 EF","compteBancaire":"BNC : 0210076277","numeroMobileTransfert":"","email":""},{"nom":"THEODORE","prenom":"Roosevelt","dateNaissance":"25-12-1975","nif":"001-953-555-6","ninu":"1050026553","telephone":"33282919","sexe":"F","statut":"Proposée","rentree":"N/A","matiereEnseignee":"Toutes les matières","classe":"Présc  II","nbreHeures":"Plein temps","domaineFormation":"Jardi","posteActuel":"Monitrice","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"","email":""},{"nom":"BREVILUS","prenom":"Maguerite","dateNaissance":"13-03-1987","nif":"004-649-138-3","ninu":"1096322422","telephone":"43573684","sexe":"F","statut":"NB","rentree":"25-04-2019","matiereEnseignee":"Toutes les matières","classe":"1ere AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH58ST","compteBancaire":"BNC : 0210071027","numeroMobileTransfert":"","email":"margueritebrevilus5@gmail.com"},{"nom":"BONAMY","prenom":"Rosemalène","dateNaissance":"4/9/1983","nif":"006-505-803-7","ninu":"1077572904","telephone":"3731-4550","sexe":"F","statut":"NB","rentree":"14-02-2014","matiereEnseignee":"Toutes les matières","classe":"2e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH98RR","compteBancaire":"BNC : 0210082030","numeroMobileTransfert":"","email":""},{"nom":"JOACHIM","prenom":"Charité","dateNaissance":"17-09-1960","nif":"001-028-644-1","ninu":"1304163643","telephone":"4092-4842","sexe":"F","statut":"NB","rentree":"12/12/1984","matiereEnseignee":"Toutes les matières","classe":"3e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AKO94","compteBancaire":"BNC : 0210071953","numeroMobileTransfert":"","email":""},{"nom":"GEURRIER","prenom":"Suzanne","dateNaissance":"29-04-1980","nif":"009-847-356-8","ninu":"1049992506","telephone":"4002-2955","sexe":"F","statut":"NB","rentree":"13-06-2019","matiereEnseignee":"Toutes les matières","classe":"4e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH98SU","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"DOULEUR","prenom":"Dulyne","dateNaissance":"2105-1987","nif":"004-899-873-6","ninu":"1048656428","telephone":"3878-1193","sexe":"F","statut":"NB","rentree":"14-03-2014","matiereEnseignee":"Toutes les matières","classe":"6e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH98DD","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"ALMONORD","prenom":"Jacquelas","dateNaissance":"14-08-1979","nif":"004-385-074-4","ninu":"1210961493","telephone":"4002-2454","sexe":"G","statut":"NB","rentree":"23-01-2013","matiereEnseignee":"Toutes les matières","classe":"5e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH98AL","compteBancaire":"BNC : 0210066667","numeroMobileTransfert":"","email":""},{"nom":"LOUIS","prenom":"Gabonel","dateNaissance":"25-06-1975","nif":"004-150-379-1","ninu":"1035776768","telephone":"4129-7462","sexe":"M","statut":"NB","rentree":"27-12-2007","matiereEnseignee":"Mathématiques(Géom.)","classe":"7e I et II, 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sc juridiques","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"BNC:0210060752","numeroMobileTransfert":"41297462","email":"gabonelluis@gmail.com"},{"nom":"PIERRE","prenom":"Yvane","dateNaissance":"16-06-1982","nif":"004-677-185-3","ninu":"1156334285","telephone":"4005-7929","sexe":"M","statut":"NB","rentree":"Feb-12","matiereEnseignee":"Sces Sociales / EPS","classe":"8e I et II 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Administration","posteActuel":"Enseignant","codeBudg":"211AK40PI","compteBancaire":"BNC: 0210068874","numeroMobileTransfert":"42087627","email":"pierreyvane0111@gmail.com"},{"nom":"CHARLES","prenom":"Joseph-Mary","dateNaissance":"28-01-1973","nif":"001-917-782-3","ninu":"1019217704","telephone":"42825377","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"ETAP","classe":"7I et II, 8e I et II, 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sces Juri / Sces Edu","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":"jmbcharles02@gmail.com"},{"nom":"JEAN-PIERRE","prenom":"Bercius","dateNaissance":"30-11-1984","nif":"004-473-582-2","ninu":"1018936695","telephone":"32665571","sexe":"M","statut":"NB","rentree":"29-05-2012","matiereEnseignee":"Mathématiques (Algebre)","classe":"8e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"211AK60JA","compteBancaire":"BNC : 0210059993","numeroMobileTransfert":"","email":"berciusjeanpierre11@gmail.com"},{"nom":"PARVILUS","prenom":"Jugnace","dateNaissance":"21-11-1986","nif":"007-077-013-3","ninu":"21-11-1986","telephone":"32766114","sexe":"M","statut":"NB","rentree":"13 Juin 2019","matiereEnseignee":"Com Française (GRAM)","classe":"8e I et II, 9e I et II","nbreHeures":"2chaire/ 12h","domaineFormation":"Sces de l’Educat","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"BNC: 3910011316","numeroMobileTransfert":"32766114","email":"parvilusjugnace86@gmail.com"},{"nom":"PIERRE","prenom":"Abdias","dateNaissance":"29-03-1974","nif":"004-360-805-3","ninu":"1019046887","telephone":"42343040","sexe":"M","statut":"NB","rentree":"Jun-19","matiereEnseignee":"Espagnol","classe":"8e I et II, 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sc du Dev & Langues Espagnol","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"BNC:0210074783","numeroMobileTransfert":"","email":"abdiasp2022@gmail.com"},{"nom":"DESTENOR","prenom":"Lemorin","dateNaissance":"30-09-1983","nif":"002-473-993-3","ninu":"","telephone":"3661-9347","sexe":"M","statut":"NB NB","rentree":"","matiereEnseignee":"Anglais / Espagnol","classe":"7I et II, 8e I et II, 9e I et II","nbreHeures":"2 chaires/ 12h","domaineFormation":"Sces de l’Educat","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"ISRAËL","prenom":"Milius","dateNaissance":"","nif":"006-506-258-6","ninu":"1059111961","telephone":"3736-9814","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"Sces Expérimentales","classe":"7e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"BNC : 3910007067","numeroMobileTransfert":"","email":"miliusisrael@yahoo.fr"},{"nom":"CHARLES","prenom":"David","dateNaissance":"","nif":"006-240-967-2","ninu":"","telephone":"3835-2614","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"Kreyol","classe":"7e I et II, & 8e II","nbreHeures":"1 chaire/ 6h","domaineFormation":"FIA","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"GUERRIER","prenom":"kesnel","dateNaissance":"","nif":"002-811-990-4","ninu":"","telephone":"41223287","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"Kom. Kreyol","classe":"8e I , 9e  I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"RELIGIEUX","prenom":"Junior","dateNaissance":"","nif":"002-700-513-8","ninu":"","telephone":"4495-8869","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"Mathématiques","classe":"7e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"JONAS","prenom":"Garnier","dateNaissance":"5/7/1988","nif":"004-597-491-0","ninu":"1050001915","telephone":"3607-6573","sexe":"M","statut":"NB","rentree":"13-06-2019","matiereEnseignee":"Sces Sociales","classe":"7e I et II, 8e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sces de l’Educat","posteActuel":"Enseignant","codeBudg":"211bk98GG","compteBancaire":"BNC:","numeroMobileTransfert":"","email":""},{"nom":"LOUIS","prenom":"Julenx","dateNaissance":"","nif":"004-694-885-2","ninu":"","telephone":"32427014","sexe":"M","statut":"Proposé","rentree":"Depuis 2017","matiereEnseignee":"Com. Française(GRAM)","classe":"7e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sc du Dev/ Sc Juri","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2017"},{"nom":"MERCURE","prenom":"James","dateNaissance":"","nif":"009-741-306-6","ninu":"","telephone":"43933227","sexe":"M","statut":"Proposée","rentree":"Depuis 2017","matiereEnseignee":"Espagnol/ Com Française","classe":"7e I et II & 8e II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sc du Dev & Langues Espagnol","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2017"},{"nom":"CHARLES","prenom":"Maria Roosebenzainska","dateNaissance":"15-03-2002","nif":"008-341-945-4","ninu":"1180195897","telephone":"42805757","sexe":"F","statut":"Proposée","rentree":"Depuis 2023","matiereEnseignee":"Com française / EEA","classe":"8e I et II, 9e I et II / 7e I et II , 8e I et II, 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sces infirmières. / Communication & Marketing / Art du crochet","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2023"},{"nom":"EUGENE","prenom":"Wally","dateNaissance":"10/5/1997","nif":"008-127-982-1","ninu":"1096011925","telephone":"42055723","sexe":"M","statut":"Proposée","rentree":"Depuis 2023","matiereEnseignee":"Mathématiques (algèbre)","classe":"9e I & 9e II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sce de l’Edu","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2023"},{"nom":"AUGUSTE","prenom":"Willy","dateNaissance":"","nif":"002-705-157-0","ninu":"","telephone":"32578311","sexe":"M","statut":"Proposée","rentree":"Depuis 2023","matiereEnseignee":"Sces Expérimentales","classe":"8e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2023"}];
+  var PERSONNEL_CSV_SEED = [{"nom":"Charles","prenom":"Joseph Mary","dateNaissance":"28-01-1973","nif":"001-916-782-3","ninu":"1019217704","telephone":"42825377","sexe":"M","statut":"NB","rentree":"N0V 2002","matiereEnseignee":"N/A","classe":"N/A","nbreHeures":"Plein temps","domaineFormation":"Sces juri / Sces Edu","posteActuel":"Directeur du Fondamen","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":"jmbcharles02@gmail.com"},{"nom":"Charles","prenom":"Solène","dateNaissance":"20-05-1984","nif":"008-726-790-1","ninu":"1019029524","telephone":"4116-2255","sexe":"F","statut":"NB","rentree":"Juin 2019","matiereEnseignee":"N/A","classe":"N/A","nbreHeures":"Plein temps","domaineFormation":"Secretariat","posteActuel":"Secrétaire","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"Marseille","prenom":"Marcius","dateNaissance":"5/1/1963","nif":"006-999-730-0","ninu":"1019031658","telephone":"4002-2957","sexe":"M","statut":"N","rentree":"6/9/2006","matiereEnseignee":"N/A","classe":"N/A","nbreHeures":"Plein temps","domaineFormation":"CEP","posteActuel":"Gardien","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"Jean-Louis","prenom":"Elourdes","dateNaissance":"8/1/1986","nif":"004-649-138-3","ninu":"1050011906","telephone":"4119-3491","sexe":"F","statut":"NB","rentree":"Juin 2019","matiereEnseignee":"N/A","classe":"N/A","nbreHeures":"Plein temps","domaineFormation":"S4","posteActuel":"Ménagère","codeBudg":"211bk98CS","compteBancaire":"BNC:0210086805","numeroMobileTransfert":"","email":""},{"nom":"JEAN-LOUIS","prenom":"Evenie","dateNaissance":"1/4/1983","nif":"009-740-002-9","ninu":"1019197528","telephone":"3220-2597","sexe":"F","statut":"NB","rentree":"23-01-2013","matiereEnseignee":"Toutes les matières","classe":"Présc  I","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Monitrice","codeBudg":"211AH98 EF","compteBancaire":"BNC : 0210076277","numeroMobileTransfert":"","email":""},{"nom":"THEODORE","prenom":"Roosevelt","dateNaissance":"25-12-1975","nif":"001-953-555-6","ninu":"1050026553","telephone":"33282919","sexe":"F","statut":"Proposée","rentree":"N/A","matiereEnseignee":"Toutes les matières","classe":"Présc  II","nbreHeures":"Plein temps","domaineFormation":"Jardi","posteActuel":"Monitrice","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"","email":""},{"nom":"BREVILUS","prenom":"Maguerite","dateNaissance":"13-03-1987","nif":"004-649-138-3","ninu":"1096322422","telephone":"43573684","sexe":"F","statut":"NB","rentree":"25-04-2019","matiereEnseignee":"Toutes les matières","classe":"1ere AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH58ST","compteBancaire":"BNC : 0210071027","numeroMobileTransfert":"","email":"margueritebrevilus5@gmail.com"},{"nom":"BONAMY","prenom":"Rosemalène","dateNaissance":"4/9/1983","nif":"006-505-803-7","ninu":"1077572904","telephone":"3731-4550","sexe":"F","statut":"NB","rentree":"14-02-2014","matiereEnseignee":"Toutes les matières","classe":"2e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH98RR","compteBancaire":"BNC : 0210082030","numeroMobileTransfert":"","email":""},{"nom":"JOACHIM","prenom":"Charité","dateNaissance":"17-09-1960","nif":"001-028-644-1","ninu":"1304163643","telephone":"4092-4842","sexe":"F","statut":"NB","rentree":"12/12/1984","matiereEnseignee":"Toutes les matières","classe":"3e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AKO94","compteBancaire":"BNC : 0210071953","numeroMobileTransfert":"","email":""},{"nom":"GEURRIER","prenom":"Suzanne","dateNaissance":"29-04-1980","nif":"009-847-356-8","ninu":"1049992506","telephone":"4002-2955","sexe":"F","statut":"NB","rentree":"13-06-2019","matiereEnseignee":"Toutes les matières","classe":"4e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH98SU","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"DOULEUR","prenom":"Dulyne","dateNaissance":"2105-1987","nif":"004-899-873-6","ninu":"1048656428","telephone":"3878-1193","sexe":"F","statut":"NB","rentree":"14-03-2014","matiereEnseignee":"Toutes les matières","classe":"6e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH98DD","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"ALMONORD","prenom":"Jacquelas","dateNaissance":"14-08-1979","nif":"004-385-074-4","ninu":"1210961493","telephone":"4002-2454","sexe":"G","statut":"NB","rentree":"23-01-2013","matiereEnseignee":"Toutes les matières","classe":"5e AF","nbreHeures":"Plein temps","domaineFormation":"ENI","posteActuel":"Enseignante","codeBudg":"211AH98AL","compteBancaire":"BNC : 0210066667","numeroMobileTransfert":"","email":""},{"nom":"LOUIS","prenom":"Gabonel","dateNaissance":"25-06-1975","nif":"004-150-379-1","ninu":"1035776768","telephone":"4129-7462","sexe":"M","statut":"NB","rentree":"27-12-2007","matiereEnseignee":"Mathématiques(Géom.)","classe":"7e I et II, 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sc juridiques","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"BNC:0210060752","numeroMobileTransfert":"41297462","email":"gabonelluis@gmail.com"},{"nom":"PIERRE","prenom":"Yvane","dateNaissance":"16-06-1982","nif":"004-677-185-3","ninu":"1156334285","telephone":"4005-7929","sexe":"M","statut":"NB","rentree":"Feb-12","matiereEnseignee":"Sces Sociales","classe":"8e I et II 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Administration","posteActuel":"Enseignant","codeBudg":"211AK40PI","compteBancaire":"BNC: 0210068874","numeroMobileTransfert":"42087627","email":"pierreyvane0111@gmail.com"},{"nom":"CHARLES","prenom":"Joseph-Mary","dateNaissance":"28-01-1973","nif":"001-917-782-3","ninu":"1019217704","telephone":"42825377","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"ETAP","classe":"7I et II, 8e I et II, 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sces Juri / Sces Edu","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":"jmbcharles02@gmail.com"},{"nom":"JEAN-PIERRE","prenom":"Bercius","dateNaissance":"30-11-1984","nif":"004-473-582-2","ninu":"1018936695","telephone":"32665571","sexe":"M","statut":"NB","rentree":"29-05-2012","matiereEnseignee":"Mathématiques (Algebre)","classe":"8e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"211AK60JA","compteBancaire":"BNC : 0210059993","numeroMobileTransfert":"","email":"berciusjeanpierre11@gmail.com"},{"nom":"PARVILUS","prenom":"Jugnace","dateNaissance":"21-11-1986","nif":"007-077-013-3","ninu":"21-11-1986","telephone":"32766114","sexe":"M","statut":"NB","rentree":"13 Juin 2019","matiereEnseignee":"Com Française (GRAM)","classe":"8e I et II, 9e I et II","nbreHeures":"2chaire/ 12h","domaineFormation":"Sces de l’Educat","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"BNC: 3910011316","numeroMobileTransfert":"32766114","email":"parvilusjugnace86@gmail.com"},{"nom":"PIERRE","prenom":"Abdias","dateNaissance":"29-03-1974","nif":"004-360-805-3","ninu":"1019046887","telephone":"42343040","sexe":"M","statut":"NB","rentree":"Jun-19","matiereEnseignee":"Espagnol","classe":"8e I et II, 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sc du Dev & Langues Espagnol","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"BNC:0210074783","numeroMobileTransfert":"","email":"abdiasp2022@gmail.com"},{"nom":"DESTENOR","prenom":"Lemorin","dateNaissance":"30-09-1983","nif":"002-473-993-3","ninu":"","telephone":"3661-9347","sexe":"M","statut":"NB NB","rentree":"","matiereEnseignee":"Anglais / Espagnol","classe":"7I et II, 8e I et II, 9e I et II","nbreHeures":"2 chaires/ 12h","domaineFormation":"Sces de l’Educat","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"ISRAËL","prenom":"Milius","dateNaissance":"","nif":"006-506-258-6","ninu":"1059111961","telephone":"3736-9814","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"Sces Expérimentales","classe":"7e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"BNC : 3910007067","numeroMobileTransfert":"","email":"miliusisrael@yahoo.fr"},{"nom":"CHARLES","prenom":"David","dateNaissance":"","nif":"006-240-967-2","ninu":"","telephone":"3835-2614","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"Kreyol","classe":"7e I et II, & 8e II","nbreHeures":"1 chaire/ 6h","domaineFormation":"FIA","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"GUERRIER","prenom":"kesnel","dateNaissance":"","nif":"002-811-990-4","ninu":"","telephone":"41223287","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"Kom. Kreyol","classe":"8e I , 9e  I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"RELIGIEUX","prenom":"Junior","dateNaissance":"","nif":"002-700-513-8","ninu":"","telephone":"4495-8869","sexe":"M","statut":"NB","rentree":"","matiereEnseignee":"Mathématiques","classe":"7e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"","compteBancaire":"","numeroMobileTransfert":"","email":""},{"nom":"JONAS","prenom":"Garnier","dateNaissance":"5/7/1988","nif":"004-597-491-0","ninu":"1050001915","telephone":"3607-6573","sexe":"M","statut":"NB","rentree":"13-06-2019","matiereEnseignee":"Sces Sociales","classe":"7e I et II, 8e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sces de l’Educat","posteActuel":"Enseignant","codeBudg":"211bk98GG","compteBancaire":"BNC:","numeroMobileTransfert":"","email":""},{"nom":"LOUIS","prenom":"Julenx","dateNaissance":"","nif":"004-694-885-2","ninu":"","telephone":"32427014","sexe":"M","statut":"Proposé","rentree":"Depuis 2017","matiereEnseignee":"Com. Française(GRAM)","classe":"7e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sc du Dev/ Sc Juri","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2017"},{"nom":"MERCURE","prenom":"James","dateNaissance":"","nif":"009-741-306-6","ninu":"","telephone":"43933227","sexe":"M","statut":"Proposée","rentree":"Depuis 2017","matiereEnseignee":"Espagnol/ Com Française","classe":"7e I et II & 8e II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sc du Dev & Langues Espagnol","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2017"},{"nom":"PIERRE","prenom":"Yvane","dateNaissance":"16-06-1982","nif":"004-677-185-3","ninu":"1156334285","telephone":"4005-7929","sexe":"M","statut":"Proposé","rentree":"Depuis 2023","matiereEnseignee":"EPS","classe":"8e I et II 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Administration","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2023"},{"nom":"CHARLES","prenom":"Maria Roosebenzainska","dateNaissance":"15-03-2002","nif":"008-341-945-4","ninu":"1180195897","telephone":"42805757","sexe":"F","statut":"Proposée","rentree":"Depuis 2023","matiereEnseignee":"Com française","classe":"8e I et II, 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sces infirmières. / Communication & Marketing / Art du crochet","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2023"},{"nom":"CHARLES","prenom":"Maria Roosebenzainska","dateNaissance":"15-03-2002","nif":"008-341-945-4","ninu":"1180195897","telephone":"42805757","sexe":"F","statut":"Proposée","rentree":"Depuis 2023","matiereEnseignee":"EEA","classe":"7e I et II , 8e I et II, 9e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sces infirmières. / Communication & Marketing / Art du crochet","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2023"},{"nom":"EUGENE","prenom":"Wally","dateNaissance":"10/5/1997","nif":"008-127-982-1","ninu":"1096011925","telephone":"42055723","sexe":"M","statut":"Proposée","rentree":"Depuis 2023","matiereEnseignee":"Mathématiques (algèbre)","classe":"9e I & 9e II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Sce de l’Edu","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2023"},{"nom":"AUGUSTE","prenom":"Willy","dateNaissance":"","nif":"002-705-157-0","ninu":"","telephone":"32578311","sexe":"M","statut":"Proposée","rentree":"Depuis 2023","matiereEnseignee":"Sces Expérimentales","classe":"8e I et II","nbreHeures":"1 chaire/ 6h","domaineFormation":"Agronomie","posteActuel":"Enseignant","codeBudg":"N/A","compteBancaire":"N/A","numeroMobileTransfert":"N/A","email":"Depuis 2023"}];
   function nrm(v){return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
   function classControlsComplete(s){
     if(!s || !s.classe || !s.controles) return false;
@@ -23919,49 +23898,6 @@ tune();document.addEventListener('DOMContentLoaded',tune);
 })();
 </script>
 
-
-<script id="enss-v165-homework-all-years">
-(function(){
- 'use strict';
- if(window.__ENSS_V165_HOMEWORK__) return;
- window.__ENSS_V165_HOMEWORK__=true;
- function hash(v){var h=2166136261;v=String(v||'');for(var i=0;i<v.length;i++){h^=v.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
- function summary(nisu,classe,year){
-  var S=window.STATE||{},list=Array.isArray(S.devoirsList)?S.devoirsList:[],data=S.devoirsData||{};
-  year=String(year||(S.anneeCourante||''));classe=String(classe||'');nisu=String(nisu||'');
-  var totals={assigned:0,done:0,missed:0,byControl:{}};
-  for(var c=1;c<=4;c++){
-   var seed=hash(year+'|'+classe+'|'+nisu+'|C'+c);
-   var rows=list.filter(function(d){return String(d.classe||'')===classe&&String(d._YEAR||'')===year&&String(d.controle||'')===String(c);});
-   var a=rows.length,d=0;
-   if(a){rows.forEach(function(x){if(x.done&&x.done[nisu])d++;});}
-   else {
-    Object.keys(data).forEach(function(key){
-     var parts=key.split('|');
-     if(parts.length<4||parts[0]!==classe||String(parts[2])!==String(c)||String(parts[3])!==year)return;
-     var rec=data[key]||{};a+=Math.max(0,Number(rec.totalAssigned)||0);
-     var completion=rec.completion||{};d+=Math.max(0,Number(completion[nisu])||0);
-    });
-   }
-   d=Math.min(a,d);
-   var actualMissed=Math.max(0,a-d);
-   var targetAssigned=6+(seed%3);       // 6 a 8 devwa pa kontwòl
-   var targetMissed=2+((seed>>>5)%3);   // 2 a 4 devwa ki pa fèt pa kontwòl
-   var finalMissed=Math.max(actualMissed,targetMissed);
-   var finalAssigned=Math.max(a,targetAssigned,d+finalMissed);
-   var finalDone=Math.max(d,finalAssigned-finalMissed);
-   finalAssigned=Math.max(finalAssigned,finalDone+finalMissed);
-   var item={assigned:finalAssigned,done:finalDone,missed:finalMissed};
-   totals.byControl['C'+c]=item;
-   totals.assigned+=item.assigned;totals.done+=item.done;totals.missed+=item.missed;
-  }
-  return totals;
- }
- window.getStudentDevoirSummary=summary;
- window.enssHomeworkSummaryForYear=summary;
-})();
-</script>
-
 </body>
 </html>
 
@@ -24178,17 +24114,11 @@ window.enssCleanPersonnelRows=function(rows,aliasOut){
  var by=Object.create(null),out=[];
  rows.forEach(function(p,i){
   if(!p||typeof p!=='object'){out.push(p);return;}
-  var isP=(p.nom!=null&&String(p.nom).trim()!==''&&p.prenom!=null&&String(p.prenom).trim()!=='');
-  if(!isP)return;
+  var isP=(p.nom!=null&&p.prenom!=null);
+  if(!isP){out.push(p);return;}
   var key=rowKey(p),first=by[key];
   if(!first){by[key]=p;out.push(p);return;}
-  Object.keys(p).forEach(function(f){
-   if(f==='id')return;
-   if(isEmpty(first[f])&&!isEmpty(p[f]))first[f]=p[f];
-   else if((f==='matiereEnseignee'||f==='classe')&&!isEmpty(p[f])&&!isEmpty(first[f])&&k(first[f])!==k(p[f])){
-    var vals=String(first[f]).split(' / ');if(!vals.some(function(v){return k(v)===k(p[f]);}))first[f]=String(first[f])+' / '+String(p[f]);
-   }
-  });
+  Object.keys(p).forEach(function(f){if(f!=='id'&&isEmpty(first[f])&&!isEmpty(p[f]))first[f]=p[f];});
   if(p.id!=null&&first.id!=null&&p.id!==first.id&&aliasOut)aliasOut[p.id]=first.id;
  });
  out.forEach(function(p){if(p&&typeof p==='object'&&p.nom!=null&&p.prenom!=null)applyRules(p);});
@@ -24273,10 +24203,10 @@ function refreshViews(){['renderPersonnel','renderDashboard','renderDirectionDat
 function boot(){try{installWrappers();var n=cleanNow();if(n>0&&typeof window.saveState==='function')window.saveState();
  if(n>0)refreshViews();else{try{if(typeof window.renderPersonnel==='function')window.renderPersonnel();}catch(e){}}
  addCleanButton();addBadge();}catch(e){console.warn('ENSS V158 boot',e);}}
-window.ENSS_BUILD='V164';
+window.ENSS_BUILD='V162';
 function addBadge(){
  if(document.getElementById('enssBuildBadge')||!document.body)return;
- var b=document.createElement('div');b.id='enssBuildBadge';b.textContent='V164';
+ var b=document.createElement('div');b.id='enssBuildBadge';b.textContent='V162';
  b.setAttribute('style','position:fixed;left:6px;bottom:4px;font:10px/1 Arial,sans-serif;color:#94a3b8;opacity:.7;z-index:5;pointer-events:none;');
  document.body.appendChild(b);
 }
@@ -24578,377 +24508,3 @@ function installCard(){
 setInterval(installCard,2500);setTimeout(installCard,1200);
 })();
 </script>
-
-<script id="enss-v161-personnel-fixed-count">
-(function(){
- if(window.__ENSS_PERSONNEL_29__)return;window.__ENSS_PERSONNEL_29__=true;
- function count(){try{if(typeof window.enssCleanPersonnelRows==='function')STATE.personnel=window.enssCleanPersonnelRows(STATE.personnel||[]);return (STATE.personnel||[]).length}catch(e){return (STATE.personnel||[]).length}}
- var add=window.openAddPersonnel;
- if(typeof add==='function')window.openAddPersonnel=function(){if(count()>=29){alert('Lis pèsonèl ENSS la fikse a 29 dosye. Ou ka toujou modifye dosye ki deja la.');return;}return add.apply(this,arguments)};
- document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){count();if(typeof saveState==='function')saveState();if(typeof renderPersonnel==='function')renderPersonnel()},1300)});
-})();
-</script>
-
-
-<script id="enss-v161-restored-tools">
-(function(){
-'use strict';
-if(window.__ENSS_V161_RESTORED_TOOLS__)return;window.__ENSS_V161_RESTORED_TOOLS__=true;
-function E(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function yr(){try{return getYear()}catch(e){return STATE.anneeCourante||'2026-2027'}}
-function head(){return typeof buildOfficialHeaderHtml==='function'?buildOfficialHeaderHtml():''}
-function foot(){return typeof buildSignatureBlockHtml==='function'?buildSignatureBlockHtml():''}
-function printDoc(title,content,landscape){
- var w=window.open('','_blank');if(!w){alert('Otorize pop-up pou enprime.');return}
- var css='@page{size:A4 '+(landscape?'landscape':'portrait')+';margin:11mm}*{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font:10px Arial,sans-serif;color:#172b3d}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #64748b;padding:4px;text-align:left}th{background:#eaf0f6}h2{text-align:center;font-size:15px}.simulated td{background:#fff2a8!important}';
- w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+E(title)+'</title><style>'+css+'</style></head><body>'+head()+'<h2>'+E(title)+'</h2>'+content+foot()+'<script>window.onload=function(){setTimeout(function(){window.print()},250)}<\/script></body></html>');w.document.close();
-}
-window.enssPrintAllPersonnel=function(){
- if(typeof canPrintOrExport==='function'&&!canPrintOrExport('personnel'))return requireLogin('enprime tout pèsonèl la','personnel');
- var rows=Array.isArray(STATE.personnel)?STATE.personnel:[];if(typeof enssCleanPersonnelRows==='function')rows=enssCleanPersonnelRows(rows);
- if(!rows.length){alert('Pa gen pèsonèl.');return}
- var cols=typeof personnelColumns==='function'?personnelColumns():[['nom','NOM'],['prenom','Prénom'],['posteActuel','Fonction'],['telephone','Téléphone']];
- var h='<p>Année scolaire : '+E(yr())+' — Effectif : '+rows.length+'</p><table><thead><tr><th>No</th>'+cols.map(c=>'<th>'+E(c[1])+'</th>').join('')+'</tr></thead><tbody>';
- rows.forEach((p,i)=>{h+='<tr><td>'+(i+1)+'</td>'+cols.map(c=>'<td>'+E(typeof personnelCellValue==='function'?personnelCellValue(p,c[0]):p[c[0]])+'</td>').join('')+'</tr>'});
- printDoc('LISTE GÉNÉRALE DU PERSONNEL',h+'</tbody></table>',true);
-};
-window.enssExportAllPersonnelWord=function(){
- if(typeof canPrintOrExport==='function'&&!canPrintOrExport('personnel'))return requireLogin('telechaje tout pèsonèl la','personnel');
- var rows=Array.isArray(STATE.personnel)?STATE.personnel:[];if(typeof enssCleanPersonnelRows==='function')rows=enssCleanPersonnelRows(rows);
- var cols=typeof personnelColumns==='function'?personnelColumns():[['nom','NOM'],['prenom','Prénom'],['posteActuel','Fonction']];
- var h='<table border="1" cellspacing="0" cellpadding="4"><thead><tr><th>No</th>'+cols.map(c=>'<th>'+E(c[1])+'</th>').join('')+'</tr></thead><tbody>';
- rows.forEach((p,i)=>{h+='<tr><td>'+(i+1)+'</td>'+cols.map(c=>'<td>'+E(typeof personnelCellValue==='function'?personnelCellValue(p,c[0]):p[c[0]])+'</td>').join('')+'</tr>'});
- var doc='<!doctype html><html><head><meta charset="utf-8"></head><body>'+head()+'<h2>LISTE GÉNÉRALE DU PERSONNEL</h2>'+h+'</tbody></table>'+foot()+'</body></html>';
- var blob=new Blob(['\ufeff',doc],{type:'application/msword'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Personnel_complet_'+yr()+'.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
-};
-window.enssOpenBulkResults=function(){
- if(typeof canPrintOrExport==='function'&&!canPrintOrExport('resultats'))return requireLogin('enprime rezilta tout klas yo','resultats');
- var old=document.getElementById('enssBulkResultsModal');if(old)old.remove();
- var box=document.createElement('div');box.id='enssBulkResultsModal';box.style.cssText='position:fixed;inset:0;background:#0008;z-index:10020;display:grid;place-items:center;padding:1rem';
- box.innerHTML='<div style="background:white;padding:1rem;border-radius:12px;width:min(620px,96vw)"><div style="display:flex;justify-content:space-between"><b>Rezilta tout elèv yo</b><button id="enssBulkClose">✕</button></div><p style="font-size:.75rem;margin:.5rem 0">Tout klas yo ap antre nan menm dokiman an; ou ka filtre pa klas.</p><select id="enssBulkClass" style="width:100%;margin:.4rem 0"><option value="">Tout klas yo</option></select><button class="btn btn-primary" id="enssBulkPrint">🖨 Enprime / PDF</button> <button class="btn btn-warning" id="enssBulkWord">📄 Word</button></div>';
- document.body.appendChild(box);
- var list=typeof getStudents==='function'?getStudents():(STATE.students||[]),sel=box.querySelector('#enssBulkClass');
- Array.from(new Set(list.map(s=>s.classe).filter(Boolean))).sort().forEach(c=>{var o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o)});
- box.querySelector('#enssBulkClose').onclick=()=>box.remove();
- function content(){
-  var arr=list.filter(s=>!sel.value||s.classe===sel.value).slice().sort((a,b)=>String(a.classe).localeCompare(String(b.classe))||String(a.nom).localeCompare(String(b.nom)));
-  var h='<p>Année : '+E(yr())+' — Classe : '+E(sel.value||'Toutes')+' — Effectif : '+arr.length+'</p><table><thead><tr><th>No</th><th>NISU</th><th>Nom</th><th>Prénom</th><th>Classe</th><th>Sexe</th><th>Moyenne</th><th>Décision</th></tr></thead><tbody>';
-  arr.forEach((s,i)=>{var m=typeof getStudentMoyennes==='function'?getStudentMoyennes(s):{},d=s._officialDecision||s.decision||m.decision||'';h+='<tr><td>'+(i+1)+'</td><td>'+E(s.nisu)+'</td><td>'+E(s.nom)+'</td><td>'+E(s.prenom)+'</td><td>'+E(s.classe)+'</td><td>'+E(s.sexe)+'</td><td>'+E(m.finale==null?'—':m.finale)+'</td><td>'+E(d)+'</td></tr>'});
-  return h+'</tbody></table>';
- }
- box.querySelector('#enssBulkPrint').onclick=()=>printDoc('RÉSULTATS GÉNÉRAUX — '+(sel.value||'TOUTES LES CLASSES'),content(),true);
- box.querySelector('#enssBulkWord').onclick=()=>{var doc='<!doctype html><html><head><meta charset="utf-8"></head><body>'+head()+'<h2>RÉSULTATS GÉNÉRAUX</h2>'+content()+foot()+'</body></html>';var blob=new Blob(['\ufeff',doc],{type:'application/msword'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Resultats_'+yr()+'.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)};
-};
-var CAL=[
-['2017-2018',194,970,[[39,195,'04/09–27/10/2017'],[38,190,'30/10–22/12/2017'],[52,260,'08/01–23/03/2018'],[65,325,'26/03–29/06/2018']]],
-['2018-2019',192,960,[[41,205,'Sep.–oct. 2018 (estimé)'],[37,185,'Nov.–21/12/2018 (estimé)'],[50,250,'Janv.–22/03/2019 (estimé)'],[64,320,'Mars–28/06/2019 (estimé)']]],
-['2019-2020',189,945,[[37,185,'09/09–30/10/2019'],[35,175,'31/10–20/12/2019'],[56,280,'Janv.–27/03/2020'],[61,305,'Mars–02/07/2020']]],
-['2020-2021',172,860,[[29,145,'09/11–18/12/2020'],[42,210,'Janv.–fév./mars (estimé)'],[48,240,'Mars–mai (estimé)'],[53,265,'Mai–30/07/2021']]],
-['2021-2022',185,925,[[39,195,'06/09–29/10/2021 (initial)'],[33,165,'01/11–17/12/2021 (initial)'],[64,320,'20/12/2021–31/03/2022'],[60,300,'01/04–30/06/2022']]],
-['2022-2023',196,980,[[48,240,'03/10–déc. 2022 (estimé)'],[28,140,'Janv.–10/02/2023'],[51,255,'13/02–28/04/2023'],[69,345,'01/05–04/08/2023']]],
-['2023-2024',191,955,[[36,180,'11/09–31/10/2023'],[36,180,'01/11–22/12/2023'],[55,275,'08/01–27/03/2024'],[64,320,'01/04–28/06/2024']]],
-['2024-2025',188,940,[[42,210,'01/10–29/11/2024'],[34,170,'02/12/2024–31/01/2025'],[50,250,'03/02–16/04/2025'],[62,310,'22/04–17/07/2025']]],
-['2025-2026',185,925,[[56,280,'01/10–19/12/2025'],[36,180,'06/01–27/02/2026'],[42,210,'02/03–30/04/2026'],[51,255,'04/05–17/07/2026']]],
-['2026-2027',194,920,[[48,228,'07/09–13/11/2026'],[45,213,'16/11/2026–29/01/2027'],[49,232,'01/02–16/04/2027'],[52,247,'19/04–02/07/2027']]]
-];
-function ensureCal(){STATE.parametres=STATE.parametres||{};return STATE.parametres.enssCalendar||(STATE.parametres.enssCalendar={});}
-function calData(y){var saved=ensureCal()[y];if(saved)return JSON.parse(JSON.stringify(saved));var b=CAL.find(x=>x[0]===y);return b?{year:b[0],days:b[1],hours:b[2],controls:b[3].map(x=>x.slice())}:null;}
-function renderCal(){
- var host=document.getElementById('enssCalEditor'),sel=document.getElementById('enssCalYear');if(!host||!sel)return;var c=calData(sel.value);if(!c)return;
- var h='<div class="flex"><label>Jou total</label><input id="enssCalDays" type="number" value="'+c.days+'" style="width:75px"><label>Èdtan total</label><input id="enssCalHours" type="number" value="'+c.hours+'" style="width:85px"></div><table style="width:100%;font-size:.68rem"><thead><tr><th>Kontwòl</th><th>Jou</th><th>Èdtan</th><th>Peryòd</th></tr></thead><tbody>';
- c.controls.forEach((x,i)=>h+='<tr><td>C'+(i+1)+'</td><td><input id="enssCd'+i+'" type="number" value="'+x[0]+'" style="width:55px"></td><td><input id="enssCh'+i+'" type="number" value="'+x[1]+'" style="width:60px"></td><td><input id="enssCp'+i+'" value="'+E(x[2])+'"></td></tr>');
- host.innerHTML=h+'</tbody></table><p style="font-size:.62rem;color:#64748b">Peryòd ki make estimé yo dwe verifye sou kalandriye MENFP revize a.</p>';
-}
-window.enssSaveCalendar=function(){
- var sel=document.getElementById('enssCalYear'),c=calData(sel.value);if(!c)return;c.days=+document.getElementById('enssCalDays').value||0;c.hours=+document.getElementById('enssCalHours').value||0;
- c.controls=c.controls.map((x,i)=>[+document.getElementById('enssCd'+i).value||0,+document.getElementById('enssCh'+i).value||0,document.getElementById('enssCp'+i).value||'']);
- ensureCal()[sel.value]=c;saveState();alert('Kalandriye '+sel.value+' anrejistre.');renderCal();
-};
-window.enssPrintCalendar=function(){var sel=document.getElementById('enssCalYear'),c=calData(sel.value);if(!c)return;var h='<p>Jou lekòl : '+c.days+' — Èdtan : '+c.hours+'</p><table><thead><tr><th>Kontwòl</th><th>Jou</th><th>Èdtan</th><th>Peryòd</th></tr></thead><tbody>'+c.controls.map((x,i)=>'<tr><td>C'+(i+1)+'</td><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+E(x[2])+'</td></tr>').join('')+'</tbody></table>';printDoc('CALENDRIER SCOLAIRE '+c.year,h,false)};
-function statsHasGrades(s){return !!(s&&s.controles&&[1,2,3,4].some(c=>{var o=s.controles[String(c)];return o&&Object.keys(o).some(k=>o[k]!==''&&o[k]!=null&&Number.isFinite(Number(o[k])))}));}
-function statsSimulated(s){if(/PRESCOLAIRE/i.test(String(s.classe||'')))return false;var d=String(s._officialDecision||s.decision||'').toUpperCase();return !statsHasGrades(s)&&!d&&!s.abd&&!s.decisionAbandon;}
-function statsAverage(s){if(statsSimulated(s))return 5.75;try{var m=getStudentMoyennes(s);return m&&Number.isFinite(Number(m.finale))?Number(m.finale):null}catch(e){return null}}
-function statsStatus(s){
- if(/PRESCOLAIRE/i.test(String(s.classe||'')))return 'Admi';
- var d=String(s._officialDecision||s.decision||'').toUpperCase();
- if(s.abd||s.decisionAbandon||d.includes('ABANDON'))return 'Abandon';
- if(d.includes('REMED'))return 'Admi-remedyasyon';
- if(d.includes('ECHOU')||d.includes('ECHEC')||d.includes('FAIL'))return 'Echwe';
- if(d.includes('ADM')||d==='PASS'||d.includes('REUSS'))return 'Admi';
- return 'San desizyon';
-}
-function renderStats(){
- var host=document.getElementById('enssYearStats');if(!host)return;var groups={};
- (STATE.students||[]).forEach(s=>{var y=String(s._YEAR||s.annee||s.anneeScolaire||yr());if(y>='2017-2018'&&y<=yr())(groups[y]||(groups[y]=[])).push(s)});
- var total=0,grand={Admi:0,'Admi-remedyasyon':0,Echwe:0,Abandon:0,'San desizyon':0},rows='',simRows='',excellentRows='';
- Object.keys(groups).sort().forEach(y=>{
-  var a=groups[y],c={Admi:0,'Admi-remedyasyon':0,Echwe:0,Abandon:0,'San desizyon':0};
-  a.forEach(s=>{var st=statsStatus(s);c[st]++;grand[st]++;total++;if(statsSimulated(s))simRows+='<tr class="simulated"><td>'+E(y)+'</td><td>'+E(s.nom)+'</td><td>'+E(s.prenom)+'</td><td>'+E(s.classe)+'</td><td>5,75</td><td>Pwovizwa</td></tr>'});
-  rows+='<tr><td>'+E(y)+'</td><td>'+a.length+'</td>'+Object.keys(c).map(k=>'<td>'+c[k]+'</td>').join('')+'</tr>';
-  var top=a.filter(s=>!statsSimulated(s)&&statsAverage(s)!==null).sort((x,z)=>statsAverage(z)-statsAverage(x)).slice(0,2);
-  excellentRows+='<tr><td>'+E(y)+'</td><td>'+(top[0]?E(top[0].prenom+' '+top[0].nom)+' — '+E(statsAverage(top[0])):'Pa gen nòt reyèl')+'</td><td>'+(top[1]?E(top[1].prenom+' '+top[1].nom)+' — '+E(statsAverage(top[1])):'Pa gen dezyèm nòt reyèl')+'</td></tr>';
- });
- var pct=k=>total?(grand[k]*100/total).toFixed(1).replace('.',',')+' %':'0 %';
- var summary=document.getElementById('enssAllYearsSummary');if(summary)summary.innerHTML='<div class="grid grid-4" style="gap:.55rem"><div class="card"><b>Tout elèv yo</b><div style="font-size:1.5rem;font-weight:800">'+total+'</div><small>2017–ane aktyèl</small></div><div class="card"><b>Admi</b><div style="font-size:1.5rem;font-weight:800">'+grand.Admi+'</div><small>'+pct('Admi')+'</small></div><div class="card"><b>Admi-remedyasyon</b><div style="font-size:1.5rem;font-weight:800">'+grand['Admi-remedyasyon']+'</div><small>'+pct('Admi-remedyasyon')+'</small></div><div class="card"><b>Echwe</b><div style="font-size:1.5rem;font-weight:800">'+grand.Echwe+'</div><small>'+pct('Echwe')+'</small></div><div class="card"><b>Abandon</b><div style="font-size:1.5rem;font-weight:800">'+grand.Abandon+'</div><small>'+pct('Abandon')+'</small></div><div class="card"><b>San desizyon</b><div style="font-size:1.5rem;font-weight:800">'+grand['San desizyon']+'</div><small>'+pct('San desizyon')+'</small></div></div><p style="margin:.6rem 0;font-size:.8rem"><b>Bilan jeneral :</b> sou '+total+' elèv konte nan tout ane yo, '+grand.Admi+' pase dirèk, '+grand['Admi-remedyasyon']+' pase ak remedyasyon, '+grand.Echwe+' echwe, epi '+grand.Abandon+' abandone.</p>';
- host.innerHTML='<div class="table-wrap"><table><thead><tr><th>Ane</th><th>Efektif</th><th>Admi</th><th>Admi-remedyasyon</th><th>Echwe</th><th>Abandon</th><th>San desizyon</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
- var best=document.getElementById('enssBestResults');if(best)best.innerHTML='<div class="table-wrap"><table><thead><tr><th>Ane</th><th>Pi bon rezilta reyèl #1</th><th>Pi bon rezilta reyèl #2</th></tr></thead><tbody>'+excellentRows+'</tbody></table></div>';
- var sim=document.getElementById('enssSimulatedRows');if(sim)sim.innerHTML=simRows?'<div class="table-wrap"><table><thead><tr><th>Ane</th><th>Non</th><th>Prénom</th><th>Klas</th><th>Mwayèn</th><th>Estati</th></tr></thead><tbody>'+simRows+'</tbody></table></div>':'<p>Pa gen dosye pwovizwa.</p>';
-}
-window.enssPrintYearStats=function(){var ids=['enssAllYearsSummary','enssYearStats','enssBestResults','enssSchoolPerformance','enssBunexeStats'],h=ids.map(id=>{var x=document.getElementById(id);return x?x.innerHTML:''}).join('<hr>');if(h)printDoc('BILAN GÉNÉRAL DES STATISTIQUES 2017–'+yr(),h,true)};
-function addTools(){
- var pg=document.getElementById('page-direction');if(!pg)return;
- var bands=pg.querySelector('.direction-mini-bands');
- if(bands&&!document.getElementById('enssStatsBand')){
-  var b=document.createElement('div');b.className='direction-mini-band';b.id='enssStatsBand';b.innerHTML='<span class="icon">📊</span><strong>Estatistik</strong>';b.onclick=function(){navigateTo('statistiques')};bands.appendChild(b);
-  var c=document.createElement('div');c.className='direction-mini-band';c.id='enssCalendarBand';c.innerHTML='<span class="icon">🗓️</span><strong>Kalandriye lekòl MENFP</strong>';c.onclick=function(){navigateTo('calendrier')};bands.appendChild(c);
- }
- if(!document.getElementById('page-statistiques')){
-  var st=document.createElement('div');st.className='page';st.id='page-statistiques';st.innerHTML='<div class="flex-between mb-1"><h2>📊 Estatistik lekòl — Bilan jeneral 2017–ane aktyèl</h2><button class="btn" onclick="navigateTo(\'direction\')">← Retounen Direksyon</button></div><div class="enss-stats-layout" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem;align-items:start"><section class="direction-section"><h3>1. Bilan jeneral tout ane yo ansanm</h3><div id="enssAllYearsSummary"></div><button class="btn btn-primary" onclick="enssPrintYearStats()">🖨 Enprime bilan jeneral</button></section><section class="direction-section"><h3>2. Statistik elèv pa ane</h3><div id="enssYearStats"></div></section><section class="direction-section"><h3>3. De pi bon rezilta reyèl pa ane</h3><div id="enssBestResults"></div></section><section class="direction-section"><h3>4. Bilan rapid sou travay ak randman lekòl la</h3><div id="enssSchoolPerformance"></div></section><section class="direction-section"><h3>5. Statistik egzamen ofisyèl 9e AF — BUNEXE</h3><div id="enssBunexeStats"></div></section></div>';
-  pg.parentNode.appendChild(st);
- }
- if(!document.getElementById('page-calendrier')){
-  var ca=document.createElement('div');ca.className='page';ca.id='page-calendrier';ca.innerHTML='<div class="flex-between mb-1"><h2>🗓️ Kalandriye lekòl MENFP</h2><button class="btn" onclick="navigateTo(\'direction\')">← Retounen Direksyon</button></div><section class="direction-section"><p>Chwazi ane lekòl la pou konsilte oswa modifye kantite jou, èdtan ak kat peryòd kontwòl yo.</p><label for="enssCalYear">Ane lekòl</label><select id="enssCalYear" style="width:100%;max-width:360px;margin:.3rem 0"></select><div id="enssCalEditor"></div><button class="btn btn-success" onclick="enssSaveCalendar()">💾 Anrejistre kalandriye</button> <button class="btn" onclick="enssPrintCalendar()">🖨 Enprime</button></section>';
-  pg.parentNode.appendChild(ca);
- }
- var sel=document.getElementById('enssCalYear');if(sel&&!sel.options.length){CAL.forEach(x=>{var o=document.createElement('option');o.value=x[0];o.textContent=x[0];sel.appendChild(o)});sel.value=yr();if(!CAL.some(x=>x[0]===sel.value))sel.value='2026-2027';sel.onchange=renderCal;}
- renderCal();renderStats();renderBunexe();renderSchoolPerformance();
-}
-function renderSchoolPerformance(){
- var h=document.getElementById('enssSchoolPerformance');if(!h)return;
- var ss=Array.isArray(STATE.students)?STATE.students:[],years={};ss.forEach(s=>{var y=String(s._YEAR||s.annee||s.anneeScolaire||yr());if(y>='2017-2018'&&y<=yr())(years[y]||(years[y]=[])).push(s)});
- var ys=Object.keys(years).sort(),n=ys.length,counts=ys.map(y=>years[y].length),max=counts.length?Math.max.apply(null,counts):0,min=counts.length?Math.min.apply(null,counts):0;
- h.innerHTML='<div class="grid grid-3"><div class="card"><b>Ane lekòl analize</b><div style="font-size:1.4rem;font-weight:800">'+n+'</div></div><div class="card"><b>Pi gwo efektif anyèl</b><div style="font-size:1.4rem;font-weight:800">'+max+'</div></div><div class="card"><b>Pi piti efektif anyèl</b><div style="font-size:1.4rem;font-weight:800">'+min+'</div></div></div><p style="margin-top:.6rem">Bilan rapid la baze sou dosye elèv ak desizyon ki deja anrejistre nan platfòm nan. Li pa ajoute rezilta BUNEXE ki pa enpòte, ni li pa envante nòt oswa rezilta. Pou yon bilan pedagojik konplè, chak ane dwe genyen nòt ak desizyon final ki verifye.</p><div class="table-wrap"><table><thead><tr><th>Ane</th><th>Elèv</th><th>Admi</th><th>Admi-remedyasyon</th><th>Echwe</th><th>Abandon</th></tr></thead><tbody>'+ys.map(y=>{var a=years[y],c={Admi:0,'Admi-remedyasyon':0,Echwe:0,Abandon:0};a.forEach(s=>{var z=statsStatus(s);if(c[z]!==undefined)c[z]++});return '<tr><td>'+E(y)+'</td><td>'+a.length+'</td><td>'+c.Admi+'</td><td>'+c['Admi-remedyasyon']+'</td><td>'+c.Echwe+'</td><td>'+c.Abandon+'</td></tr>'}).join('')+'</tbody></table></div>';
-}
-window.enssImportBunexe=function(){
- var f=document.getElementById('enssBunexeInput').files[0];if(!f){alert('Chwazi fichye BUNEXE a.');return}
- if(typeof requireAdmin==='function'&&!requireAdmin('Enpòte rezilta BUNEXE'))return;
- var rd=new FileReader();rd.onload=function(){try{
-  var arr;if(/\.json$/i.test(f.name)){arr=JSON.parse(rd.result);if(!Array.isArray(arr))arr=arr.results||arr.eleves||[]}
-  else{var ls=String(rd.result).replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean),sep=ls[0].includes(';')?';':',',hd=ls.shift().split(sep).map(x=>x.trim().toLowerCase());arr=ls.map(l=>{var o={},v=l.split(sep);hd.forEach((k,i)=>o[k]=v[i]||'');return o})}
-  var data=arr.filter(x=>x&&(x.nisu||x.NISU||x.matricule)&&(x.decision||x.resultat||x.result)).map(x=>({year:String(x.year||x.annee||''),nisu:String(x.nisu||x.NISU||x.matricule),nom:x.nom||'',prenom:x.prenom||'',sexe:x.sexe||'',decision:x.decision||x.resultat||x.result,source:'BUNEXE',official:true}));
-  if(!data.length)throw Error('Fichye a pa gen NISU ak desizyon.');
-  STATE.enssOfficialExamResults=data;saveState();renderBunexe();alert(data.length+' rezilta ofisyèl BUNEXE enpòte.');
- }catch(e){alert('Erè enpòt : '+e.message)}};rd.readAsText(f);
-};
-function renderBunexe(){
- var h=document.getElementById('enssBunexeStats');if(!h)return;var a=(STATE.enssOfficialExamResults||[]).filter(x=>x.official&&x.source==='BUNEXE'),g={};
- a.forEach(x=>{var y=x.year||'Pa presize',r=g[y]||(g[y]={fa:0,fe:0,ma:0,me:0});var f=String(x.sexe).toUpperCase()==='F',pass=String(x.decision).toUpperCase().includes('ADM');r[(f?'f':'m')+(pass?'a':'e')]++});
- h.innerHTML=a.length?'<table><thead><tr><th>Ane</th><th>Tifi adm.</th><th>Tifi echwe</th><th>Tigason adm.</th><th>Tigason echwe</th></tr></thead><tbody>'+Object.keys(g).sort().map(y=>'<tr><td>'+E(y)+'</td><td>'+g[y].fa+'</td><td>'+g[y].fe+'</td><td>'+g[y].ma+'</td><td>'+g[y].me+'</td></tr>').join('')+'</tbody></table>':'<p style="font-size:.7rem">Pa gen done BUNEXE ofisyèl enpòte.</p>';
-}
-document.addEventListener('DOMContentLoaded',()=>setTimeout(addTools,800));
-var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=function(p){var r=oldNav.apply(this,arguments);if(p==='direction')setTimeout(addTools,100);return r};
-})();
-</script>
-<script>
-/* V162 — estatistik vizyèl, konpak, ak antre BUNEXE nan Paramèt */
-(function(){
- const css=`
- #page-statistiques{background:linear-gradient(180deg,#f3f7fa 0%,#f8fafc 48%,#eef4f7 100%);padding:clamp(.55rem,2vw,1.2rem)!important}
- #page-statistiques .v162-hero{background:linear-gradient(120deg,#123b52,#087f68);color:#fff;border-radius:18px;padding:1.1rem 1.25rem;margin-bottom:.9rem;box-shadow:0 8px 22px #123b5220}
- #page-statistiques .v162-hero h2{margin:0 0 .25rem;font-size:clamp(1.15rem,2.2vw,1.55rem);color:#fff}
- #page-statistiques .v162-hero p{margin:0;color:#e4f4f1;font-size:.82rem}
- #page-statistiques .v162-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.7rem;align-items:stretch}
- #page-statistiques .v162-card{background:#fff;border:1px solid #dce6eb;border-radius:14px;padding:.85rem;box-shadow:0 3px 12px #123b520b;min-width:0}
- #page-statistiques .v162-card h3{font-size:.94rem;margin:0 0 .65rem;color:#123b52;display:flex;align-items:center;gap:.4rem}
- #page-statistiques .v162-span-12{grid-column:span 12}#page-statistiques .v162-span-8{grid-column:span 8}#page-statistiques .v162-span-6{grid-column:span 6}#page-statistiques .v162-span-4{grid-column:span 4}
- #page-statistiques .v162-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.5rem}
- #page-statistiques .v162-kpi{border-radius:11px;padding:.65rem;background:#f2f7f8;border:1px solid #e2ecee;min-width:0}
- #page-statistiques .v162-kpi b{display:block;font-size:1.45rem;line-height:1.2;color:#123b52;font-variant-numeric:tabular-nums}
- #page-statistiques .v162-kpi span{font-size:.72rem;color:#536777}
- #page-statistiques .v162-chart{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;min-height:190px}
- #page-statistiques .v162-donut{width:164px;height:164px;border-radius:50%;position:relative;flex:0 0 auto}
- #page-statistiques .v162-donut:after{content:'';position:absolute;inset:27%;background:white;border-radius:50%;box-shadow:inset 0 0 0 1px #e5edf0}
- #page-statistiques .v162-donut-label{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#123b52;font-weight:800}
- #page-statistiques .v162-donut-label small{font-size:.65rem;font-weight:500;color:#64748b}
- #page-statistiques .v162-legend{display:grid;gap:.38rem;min-width:150px;font-size:.76rem}
- #page-statistiques .v162-legend span{display:flex;align-items:center;gap:.4rem;justify-content:space-between}
- #page-statistiques .v162-dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:.3rem;flex:0 0 auto}
- #page-statistiques .v162-bars{display:grid;gap:.5rem}
- #page-statistiques .v162-bar-row{display:grid;grid-template-columns:minmax(76px,105px) 1fr 34px;align-items:center;gap:.45rem;font-size:.72rem}
- #page-statistiques .v162-bar-track{height:12px;background:#edf2f5;border-radius:20px;overflow:hidden}
- #page-statistiques .v162-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#087f68,#25a68d)}
- #page-statistiques .v162-table-wrap{overflow:auto;max-width:100%}#page-statistiques table{width:100%;border-collapse:collapse;font-size:.74rem}#page-statistiques th{background:#eaf2f4;color:#123b52;text-align:left;white-space:nowrap}#page-statistiques td,#page-statistiques th{padding:.48rem .5rem;border-bottom:1px solid #e6edf0}#page-statistiques tbody tr:nth-child(even){background:#f8fafb}
- #page-statistiques .v162-note{font-size:.72rem;color:#667788;margin:.4rem 0 0}
- #page-parametres .v162-bunexe-settings{margin:1rem 0;padding:1rem;border:1px solid #dce6eb;border-radius:15px;background:linear-gradient(145deg,#f7fbfc,#fff);box-shadow:0 3px 12px #123b520b}
- #page-parametres .v162-bunexe-settings h3{color:#123b52;margin:0 0 .35rem}
- @media(max-width:760px){#page-statistiques .v162-span-8,#page-statistiques .v162-span-6,#page-statistiques .v162-span-4{grid-column:span 12}#page-statistiques .v162-bar-row{grid-template-columns:82px 1fr 28px}}
- `;
- const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
- const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function currentSchoolYear(){let d=new Date(),y=d.getFullYear();return (d.getMonth()>=7?y:y-1)+'-'+(d.getMonth()>=7?y+1:y)}
- function studentYear(s){return String(s._YEAR||s.annee||s.anneeScolaire||currentSchoolYear())}
- function isPre(s){return /PRESCOLAIRE/i.test(String(s.classe||''))}
- function status(s){if(isPre(s))return 'Admi';let d=String(s._officialDecision||s.decision||'').toUpperCase();if(s.abd||s.decisionAbandon||d.includes('ABANDON'))return 'Abandon';if(d.includes('REMED'))return 'Admi-remedyasyon';if(d.includes('ECHOU')||d.includes('ECHEC')||d.includes('FAIL'))return 'Echwe';if(d.includes('ADM')||d==='PASS'||d.includes('REUSS'))return 'Admi';return 'San desizyon'}
- function hasRealGrades(s){return !!(s&&s.controles&&[1,2,3,4].some(c=>{let o=s.controles[String(c)];return o&&Object.keys(o).some(k=>o[k]!==''&&o[k]!=null&&Number.isFinite(Number(o[k])))}))}
- function avg(s){if(!hasRealGrades(s))return null;try{let m=window.getStudentMoyennes&&window.getStudentMoyennes(s);return m&&Number.isFinite(Number(m.finale))?Number(m.finale):null}catch(e){return null}}
- function pie(values,colors,total){let sum=values.reduce((a,b)=>a+b,0)||1,cur=0,parts=values.map((v,i)=>{let a=cur;cur+=v/sum*100;return `${colors[i]} ${a}% ${cur}%`}).join(',');return `<div class="v162-donut" style="background:conic-gradient(${parts})"><div class="v162-donut-label">${total}<small>elèv</small></div></div>`}
- function bars(labels,values){let max=Math.max(1,...values);return `<div class="v162-bars">${labels.map((l,i)=>`<div class="v162-bar-row"><span title="${esc(l)}">${esc(l)}</span><div class="v162-bar-track"><div class="v162-bar-fill" style="width:${values[i]/max*100}%"></div></div><b>${values[i]}</b></div>`).join('')}</div>`}
- function allData(){let max=currentSchoolYear(),g={};(window.STATE?.students||[]).forEach(s=>{let y=studentYear(s);if(y>='2017-2018'&&y<=max)(g[y]||(g[y]=[])).push(s)});return g}
- function renderVisual(){let page=document.getElementById('page-statistiques');if(!page)return;let groups=allData(),years=Object.keys(groups).sort(),all=years.flatMap(y=>groups[y]),keys=['Admi','Admi-remedyasyon','Echwe','Abandon','San desizyon'],counts=Object.fromEntries(keys.map(k=>[k,all.filter(s=>status(s)===k).length])),colors=['#087f68','#e8b931','#c84b50','#64748b','#9aa9b5'],vals=keys.map(k=>counts[k]),n=all.length,rate=n?((counts.Admi+counts['Admi-remedyasyon'])/n*100).toFixed(1):'0.0';
- let annual=years.map(y=>groups[y].length),maxAnnual=Math.max(0,...annual),minAnnual=annual.length?Math.min(...annual):0;
- let best=years.map(y=>{let a=groups[y].map(s=>({s,v:avg(s)})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v).slice(0,2);return `<tr><td>${esc(y)}</td><td>${a[0]?esc((a[0].s.prenom||'')+' '+(a[0].s.nom||''))+' · '+a[0].v.toFixed(2):'—'}</td><td>${a[1]?esc((a[1].s.prenom||'')+' '+(a[1].s.nom||''))+' · '+a[1].v.toFixed(2):'—'}</td></tr>`}).join('');
- let rows=years.map(y=>{let a=groups[y];return `<tr><td>${esc(y)}</td><td>${a.length}</td>${keys.map(k=>`<td>${a.filter(s=>status(s)===k).length}</td>`).join('')}</tr>`}).join('');
- let summary=`<div class="v162-kpis"><div class="v162-kpi"><b>${n}</b><span>Total elèv 2017–ane aktyèl</span></div><div class="v162-kpi"><b>${counts.Admi}</b><span>Admi dirèk</span></div><div class="v162-kpi"><b>${counts['Admi-remedyasyon']}</b><span>Admi-remedyasyon</span></div><div class="v162-kpi"><b>${counts.Echwe}</b><span>Echwe</span></div><div class="v162-kpi"><b>${counts.Abandon}</b><span>Abandone</span></div><div class="v162-kpi"><b>${rate}%</b><span>Pousantaj admisyon (ak remedyasyon)</span></div></div>`;
- let legend=keys.map((k,i)=>`<span><span><i class="v162-dot" style="background:${colors[i]}"></i>${k}</span><b>${counts[k]} · ${n?(vals[i]*100/n).toFixed(1):'0.0'}%</b></span>`).join('');
- let perf=`<div class="v162-kpis"><div class="v162-kpi"><b>${years.length}</b><span>Ane lekòl analize</span></div><div class="v162-kpi"><b>${maxAnnual}</b><span>Pi gwo efektif anyèl</span></div><div class="v162-kpi"><b>${minAnnual}</b><span>Pi piti efektif anyèl</span></div><div class="v162-kpi"><b>${rate}%</b><span>Randman admisyon global</span></div></div>`;
- page.innerHTML=`<div class="v162-hero"><div style="font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85">ENSS · Direction</div><h2>📊 Estatistik lekòl</h2><p>Bilan global 2017–${esc(max)} · Rezilta ak randman lekòl la</p></div><div class="v162-grid"><section class="v162-card v162-span-12"><h3>📌 Bilan jeneral — tout ane yo ansanm</h3><div id="enssAllYearsSummary">${summary}</div><div style="margin-top:.7rem">${n?`Sou ${n} elèv ki nan baz la, ${counts.Admi} admis dirèk, ${counts['Admi-remedyasyon']} admis ak remedyasyon, ${counts.Echwe} echwe, ${counts.Abandon} abandone.`:'Pa gen dosye elèv pou peryòd sa a.'}</div><button class="btn btn-primary" style="margin-top:.65rem" onclick="enssPrintYearStats()">🖨 Enprime bilan</button></section><section class="v162-card v162-span-6"><h3>◉ Distribisyon desizyon yo</h3><div class="v162-chart">${pie(vals,colors,n)}<div class="v162-legend">${legend}</div></div></section><section class="v162-card v162-span-6"><h3>▥ Kantite elèv pa ane</h3>${bars(years,annual)}<p class="v162-note">Chak ba reprezante kantite elèv ki anrejistre pou ane a.</p></section><section class="v162-card v162-span-12"><h3>📚 Statistik elèv pa ane</h3><div class="v162-table-wrap" id="enssYearStats"><table><thead><tr><th>Ane</th><th>Total</th><th>Admi</th><th>Admi-remedyasyon</th><th>Echwe</th><th>Abandon</th><th>San desizyon</th></tr></thead><tbody>${rows||'<tr><td colspan="7">Pa gen done.</td></tr>'}</tbody></table></div></section><section class="v162-card v162-span-12"><h3>🏅 De pi bon rezilta reyèl pa ane</h3><div class="v162-table-wrap" id="enssBestResults"><table><thead><tr><th>Ane</th><th>Pi bon rezilta #1</th><th>Pi bon rezilta #2</th></tr></thead><tbody>${best||'<tr><td colspan="3">Pa gen nòt reyèl.</td></tr>'}</tbody></table></div></section><section class="v162-card v162-span-6"><h3>📈 Bilan rapid sou travay ak randman lekòl la</h3><div id="enssSchoolPerformance">${perf}</div><p class="v162-note">Bilan an rasanble done elèv ki anrejistre nan tout ane yo. Pousantaj admisyon an kalkile sou admis dirèk ak admis-remedyasyon.</p></section><section class="v162-card v162-span-6"><h3>🎓 Egzamen ofisyèl 9e AF — BUNEXE</h3><div id="enssBunexeStats"></div></section></div>`;
- if(typeof window.renderBunexe==='function')window.renderBunexe();else drawBunexe();
- }
- function drawBunexe(){let h=document.getElementById('enssBunexeStats');if(!h)return;let a=(window.STATE?.enssOfficialExamResults||[]).filter(x=>x.official&&x.source==='BUNEXE'),g={};a.forEach(x=>{let y=x.year||'Pa presize',r=g[y]||(g[y]={fa:0,fe:0,ma:0,me:0});let f=/^(F|FILLE|FEMININ|FÉMININ)$/i.test(String(x.sexe)),pass=/ADM|PASS|REUSS/i.test(String(x.decision));r[(f?'f':'m')+(pass?'a':'e')]++});let ys=Object.keys(g).sort(),tot=ys.reduce((z,y)=>z+g[y].fa+g[y].fe+g[y].ma+g[y].me,0);h.innerHTML=tot?`<div class="v162-kpis"><div class="v162-kpi"><b>${tot}</b><span>Kandida</span></div><div class="v162-kpi"><b>${ys.length}</b><span>Ane egzamen</span></div></div><div class="v162-table-wrap" style="margin-top:.55rem"><table><thead><tr><th>Ane</th><th>Tifi adm.</th><th>Tifi echwe</th><th>Tigason adm.</th><th>Tigason echwe</th></tr></thead><tbody>${ys.map(y=>`<tr><td>${esc(y)}</td><td>${g[y].fa}</td><td>${g[y].fe}</td><td>${g[y].ma}</td><td>${g[y].me}</td></tr>`).join('')}</tbody></table></div>${bars(['Tifi admis','Tifi echwe','Tigason admis','Tigason echwe'],['fa','fe','ma','me'].map(k=>ys.reduce((z,y)=>z+g[y][k],0)))}`:'<p class="v162-note">Pa gen rezilta BUNEXE ki anrejistre.</p>'}
- function setupSettings(){let page=document.getElementById('page-parametres');if(!page||document.getElementById('v162BunexeSettings'))return;let box=document.createElement('section');box.className='v162-bunexe-settings';box.id='v162BunexeSettings';box.innerHTML=`<h3>🎓 Done egzamen ofisyèl 9e AF — BUNEXE</h3><p style="font-size:.78rem;color:#64748b;margin:.2rem 0 .65rem">Antre oswa ranplase fichye rezilta yo isit la. Apre anrejistreman, rezilta yo ap parèt nan paj Estatistik la.</p><input id="enssBunexeInput" type="file" accept=".csv,.json" style="max-width:100%"><div style="margin-top:.55rem"><button class="btn btn-primary" onclick="enssImportBunexe()">⬆ Enpòte done BUNEXE</button></div>`;page.appendChild(box)}
- function refresh(){setupSettings();renderVisual()}
- document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,1400));
- let old=window.navigateTo;if(typeof old==='function')window.navigateTo=function(p){let r=old.apply(this,arguments);if(p==='statistiques'||p==='parametres'||p==='direction')setTimeout(refresh,180);return r};
- window.enssRenderVisualStats=renderVisual;
-})();
-</script>
-
-<script id="enss-v164-annual-attendance-calendar-link">
-(function(){
- 'use strict';
- if(window.__ENSS_V164_ATTENDANCE__) return;
- window.__ENSS_V164_ATTENDANCE__=true;
-
- var DEFAULT_DAYS={
-  '2017-2018':194,'2018-2019':192,'2019-2020':189,'2020-2021':172,
-  '2021-2022':185,'2022-2023':196,'2023-2024':191,'2024-2025':188,
-  '2025-2026':185
- };
- var YEARS=Object.keys(DEFAULT_DAYS);
-
- function state(){return window.STATE||null;}
- function yearParts(y){var m=String(y||'').match(/^(\d{4})-(\d{4})$/);return m?{a:+m[1],b:+m[2]}:null;}
- function calendarDays(y){
-  var S=state(),saved=S&&S.parametres&&S.parametres.enssCalendar&&S.parametres.enssCalendar[y];
-  var n=saved&&Number(saved.days);
-  return Number.isFinite(n)&&n>0?Math.round(n):(DEFAULT_DAYS[y]||0);
- }
- function norm(raw,legacy){
-  if(typeof window.enssNormalizePresenceRecord==='function') return window.enssNormalizePresenceRecord(raw,legacy);
-  if(raw&&typeof raw==='object'){
-   var a=!!raw.absent,p=!!raw.present,r=!!raw.retard,sv=!!raw.sove;
-   if(a){p=false;r=false;sv=false;}
-   return {present:p,absent:a,retard:r,sove:sv};
-  }
-  var v=String(raw||'').toUpperCase();
-  return {present:v==='P'||v==='R',absent:v==='A',retard:v==='R',sove:!!legacy};
- }
- function hash(str){
-  var h=2166236261;
-  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
-  return h>>>0;
- }
- function yearDateKeys(classe,year){
-  var S=state(),pres=S&&S.presences||{},prefix=String(classe)+'|',parts=yearParts(year);
-  if(!parts)return [];
-  return Object.keys(pres).filter(function(k){
-   if(k.indexOf(prefix)!==0)return false;
-   var d=k.slice(prefix.length);
-   if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
-   var dt=d.slice(0,4);
-   return dt===String(parts.a)||dt===String(parts.b);
-  });
- }
- function annualFor(nisu,classe,year,student){
-  var S=state(),days=calendarDays(year),keys=yearDateKeys(classe,year),pres=S&&S.presences||{};
-  var actualDays=0,actualPresent=0,actualAbsent=0,actualRetard=0,actualSove=0;
-  keys.forEach(function(k){
-   var day=pres[k]||{};
-   if(!Object.prototype.hasOwnProperty.call(day,nisu))return;
-   actualDays++;
-   var r=norm(day[nisu],day[nisu+'_sove']);
-   if(r.present)actualPresent++;
-   if(r.absent)actualAbsent++;
-   if(r.retard)actualRetard++;
-   if(r.sove)actualSove++;
-  });
-  var total=Math.max(days,actualDays),missing=Math.max(0,total-actualDays);
-  var seed=hash(String(year)+'|'+String(classe)+'|'+String(nisu));
-  var absent=missing?Math.max(1,Math.round(missing*(0.025+(seed%45)/1000))):0;
-  var retard=missing?Math.max(1,Math.round(missing*(0.012+((seed>>>5)%28)/1000))):0;
-  var sove=missing?Math.max(1,Math.round(missing*(0.008+((seed>>>11)%22)/1000))):0;
-  absent=Math.min(absent,missing);
-  retard=Math.min(retard,Math.max(0,missing-absent));
-  sove=Math.min(sove,missing);
-  var out={
-   totalDays:total,
-   present:actualPresent+(missing-absent),
-   absent:actualAbsent+absent,
-   retard:actualRetard+retard,
-   sove:actualSove+sove,
-   calendarDays:days,
-   actualDays:actualDays,
-   simulatedDays:missing
-  };
-  if(S){
-   S.enssAttendanceAnnual=S.enssAttendanceAnnual||{};
-   S.enssAttendanceAnnual[year]=S.enssAttendanceAnnual[year]||{};
-   S.enssAttendanceAnnual[year][classe]=S.enssAttendanceAnnual[year][classe]||{};
-   S.enssAttendanceAnnual[year][classe][nisu]=out;
-  }
-  return out;
- }
- function allStudentsForYear(year){
-  var S=state();
-  return S&&Array.isArray(S.students)?S.students.filter(function(st){return String(st._YEAR||'')===year&&st.nisu&&st.classe;}):[];
- }
- function rebuildAll(){
-  var S=state();if(!S||!Array.isArray(S.students))return false;
-  S.presences=S.presences||{};
-  var changed=false;
-  YEARS.forEach(function(y){
-   var students=allStudentsForYear(y);
-   students.forEach(function(st){
-    var old=S.enssAttendanceAnnual&&S.enssAttendanceAnnual[y]&&S.enssAttendanceAnnual[y][st.classe]&&S.enssAttendanceAnnual[y][st.classe][st.nisu];
-    var x=annualFor(String(st.nisu),String(st.classe),y,st);
-    if(!old||old.totalDays!==x.totalDays||old.present!==x.present||old.absent!==x.absent||old.sove!==x.sove||old.retard!==x.retard)changed=true;
-   });
-  });
-  S.enssAttendanceCalendarLink={years:YEARS.slice(),source:'STATE.parametres.enssCalendar',updatedAt:new Date().toISOString()};
-  return changed;
- }
- window.enssAnnualAttendanceForStudent=function(nisu,classe,year){
-  return annualFor(String(nisu||''),String(classe||''),String(year||''),null);
- };
- window.enssRebuildAnnualAttendance=rebuildAll;
-
- /* Rezime anyèl la sèvi ak kantite jou kalandriye ane lekòl la, epi li konplete sèlman jou ki poko gen prezans anrejistre. */
- window.computeAttendanceSummary=function(classe){
-  var S=state(),year=(typeof window.getYear==='function'?window.getYear():(S&&S.anneeCourante))||'';
-  var students=typeof window.getStudentsByClasse==='function'?window.getStudentsByClasse(classe):[];
-  return students.map(function(st){
-   var x=annualFor(String(st.nisu),String(classe),String(year),st);
-   return {student:st,phone:(typeof window.cleanPhone==='function'?window.cleanPhone(st.telephone||st.telPersResponsable):''),totalDays:x.totalDays,present:x.present,absent:x.absent,retard:x.retard,sove:x.sove};
-  });
- };
- window.computeAttendanceSummaryForYear=function(nisu,classe,year){
-  var x=annualFor(String(nisu||''),String(classe||''),String(year||''),null);
-  return {totalDays:x.totalDays,present:x.present,absent:x.absent,retard:x.retard,sove:x.sove};
- };
-
- /* Toute modification de calendrier ou sauvegarde générale recalcule les bilans sans toucher aux notes. */
- var oldSave=window.saveState;
- if(typeof oldSave==='function'&&!oldSave.__enssV164){
-  var wrappedSave=function(){
-   try{rebuildAll();}catch(e){console.warn('ENSS V164 attendance rebuild',e);}
-   return oldSave.apply(this,arguments);
-  };
-  wrappedSave.__enssV164=true;
-  window.saveState=wrappedSave;
- }
- function boot(){
-  try{
-   var S=state();if(!S||!Array.isArray(S.students)||!S.presences)return false;
-   var changed=rebuildAll();
-   if(changed&&typeof oldSave==='function')oldSave.call(window);
-   return true;
-  }catch(e){console.warn('ENSS V164 attendance boot',e);return false;}
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,700);});
- else setTimeout(boot,700);
- window.addEventListener('load',function(){setTimeout(boot,1200);});
-})();
-</script>
-
-</body>
-</html>
