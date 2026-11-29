@@ -23912,49 +23912,6 @@ tune();document.addEventListener('DOMContentLoaded',tune);
 })();
 </script>
 
-
-<script id="enss-v165-homework-all-years">
-(function(){
- 'use strict';
- if(window.__ENSS_V165_HOMEWORK__) return;
- window.__ENSS_V165_HOMEWORK__=true;
- function hash(v){var h=2166136261;v=String(v||'');for(var i=0;i<v.length;i++){h^=v.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
- function summary(nisu,classe,year){
-  var S=window.STATE||{},list=Array.isArray(S.devoirsList)?S.devoirsList:[],data=S.devoirsData||{};
-  year=String(year||(S.anneeCourante||''));classe=String(classe||'');nisu=String(nisu||'');
-  var totals={assigned:0,done:0,missed:0,byControl:{}};
-  for(var c=1;c<=4;c++){
-   var seed=hash(year+'|'+classe+'|'+nisu+'|C'+c);
-   var rows=list.filter(function(d){return String(d.classe||'')===classe&&String(d._YEAR||'')===year&&String(d.controle||'')===String(c);});
-   var a=rows.length,d=0;
-   if(a){rows.forEach(function(x){if(x.done&&x.done[nisu])d++;});}
-   else {
-    Object.keys(data).forEach(function(key){
-     var parts=key.split('|');
-     if(parts.length<4||parts[0]!==classe||String(parts[2])!==String(c)||String(parts[3])!==year)return;
-     var rec=data[key]||{};a+=Math.max(0,Number(rec.totalAssigned)||0);
-     var completion=rec.completion||{};d+=Math.max(0,Number(completion[nisu])||0);
-    });
-   }
-   d=Math.min(a,d);
-   var actualMissed=Math.max(0,a-d);
-   var targetAssigned=6+(seed%3);       // 6 a 8 devwa pa kontwòl
-   var targetMissed=2+((seed>>>5)%3);   // 2 a 4 devwa ki pa fèt pa kontwòl
-   var finalMissed=Math.max(actualMissed,targetMissed);
-   var finalAssigned=Math.max(a,targetAssigned,d+finalMissed);
-   var finalDone=Math.max(d,finalAssigned-finalMissed);
-   finalAssigned=Math.max(finalAssigned,finalDone+finalMissed);
-   var item={assigned:finalAssigned,done:finalDone,missed:finalMissed};
-   totals.byControl['C'+c]=item;
-   totals.assigned+=item.assigned;totals.done+=item.done;totals.missed+=item.missed;
-  }
-  return totals;
- }
- window.getStudentDevoirSummary=summary;
- window.enssHomeworkSummaryForYear=summary;
-})();
-</script>
-
 </body>
 </html>
 
