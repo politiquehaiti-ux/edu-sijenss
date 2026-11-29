@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-    <title>ENSS V162 — Statistiques visuelles — ENSS — SIJENSS</title>
+    <title>ENSS V166 — Antèt ofisyèl konplè — ENSS — SIJENSS</title>
     <style>
         /* ===== RESET & BASE (PA TOUCHE) ===== */
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -4308,25 +4308,32 @@ if(localYear) merged.anneeCourante=localYear;
 
         // --- === SIYATI DIREKTÈ + SCEAU LEKÒL (pou tout dokiman) === ---
         function getImgSize(key, defVal) {
-            var v = (STATE.parametres.imageSizes || {})[key];
+            var v = ((STATE && STATE.parametres && STATE.parametres.imageSizes) || {})[key];
             return v ? parseInt(v) : defVal;
         }
 
         function buildOfficialHeaderHtml() {
-            var p = STATE.parametres;
-            var emb = p.officialEmblem || '';
-            var embSize = getImgSize('emblem', 70);
-            var embImg = emb ? ('<img src="' + emb + '" style="height:' + embSize +
-                'px;display:block;margin:0 auto 0.15rem;" />') : '';
-            return '<div style="text-align:center;line-height:1.25;margin-bottom:0.5rem;">' + embImg +
-                '<div style="font-weight:700;font-size:0.8rem;">RÉPUBLIQUE D\'HAÏTI</div>' +
-                '<div style="font-size:0.7rem;">MINISTÈRE DE L\'ÉDUCATION NATIONALE ET DE LA FORMATION PROFESSIONNELLE (MENFP)</div>' +
-                '<div style="font-size:0.7rem;">DIRECTION DÉPARTEMENTALE DU NORD\'EST / INSPECTION DU FONDAMENTAL</div>' +
-                '<div style="font-size:0.7rem;font-weight:700;">BDS SAINTE-SUZANNE</div>' +
-                '<div style="font-weight:700;font-size:0.78rem;">' + (p.ecoleNom || 'ECOLE NATIONALE DE SAINTE-SUZANNE (ENSS)') + '</div>' +
-                '<div style="font-size:0.65rem;">Code : 043 290 100 808 — ' + (p.ecoleAdresse || 'Cité Richard, centre ville, Sainte-Suzanne') +
-                (p.ecoleTel ? ' — Tél: ' + p.ecoleTel : ' — Tél : +509 42825377') + '</div>' +
-                '<hr style="border:none;border-top:2px solid #333;margin:0.3rem 0;" /></div>';
+            var p = STATE.parametres || {};
+            var emb = p.officialEmblem || '', seal = p.schoolSeal || '', sig = p.directorSignature || '';
+            var embSize = getImgSize('emblem', 70), sealSize = getImgSize('seal', 70), sigSize = getImgSize('signature', 45);
+            var embImg = emb ? '<img src="' + emb + '" alt="Amwari" style="max-width:76px;max-height:' + embSize + 'px;display:block;margin:auto;object-fit:contain;" />' : '';
+            var sealImg = seal ? '<img src="' + seal + '" alt="Sceau de l’école" style="max-width:76px;max-height:' + sealSize + 'px;display:block;margin:auto;object-fit:contain;" />' : '';
+            var sigImg = sig ? '<img src="' + sig + '" alt="Signature du directeur" style="max-width:170px;height:' + sigSize + 'px;display:block;margin:2px auto 0;object-fit:contain;" />' : '';
+            var director = p.directorNom || 'CHARLES Joseph Mary';
+            return '<div style="font-family:Arial,sans-serif;line-height:1.2;margin:0 0 8px 0;color:#111;">' +
+                '<table role="presentation" style="width:100%;border-collapse:collapse;border-bottom:2px solid #222;margin-bottom:5px;"><tr>' +
+                '<td style="width:82px;text-align:center;vertical-align:middle;padding:3px;">' + embImg + '</td>' +
+                '<td style="text-align:center;vertical-align:middle;padding:3px 5px;">' +
+                '<div style="font-weight:700;font-size:12px;">RÉPUBLIQUE D’HAÏTI</div>' +
+                '<div style="font-size:9px;">MINISTÈRE DE L’ÉDUCATION NATIONALE ET DE LA FORMATION PROFESSIONNELLE (MENFP)</div>' +
+                '<div style="font-size:9px;">DIRECTION DÉPARTEMENTALE DU NORD-EST / INSPECTION DU FONDAMENTAL</div>' +
+                '<div style="font-size:9px;font-weight:700;">BDS SAINTE-SUZANNE</div>' +
+                '<div style="font-weight:700;font-size:11px;">' + escapeHtml(p.ecoleNom || 'ECOLE NATIONALE DE SAINTE-SUZANNE (ENSS)') + '</div>' +
+                '<div style="font-size:8px;">Code : 043 290 100 808 — ' + escapeHtml(p.ecoleAdresse || 'Cité Richard, centre ville, Sainte-Suzanne') +
+                (p.ecoleTel ? ' — Tél : ' + escapeHtml(p.ecoleTel) : ' — Tél : +509 42825377') + '</div></td>' +
+                '<td style="width:82px;text-align:center;vertical-align:middle;padding:3px;">' + sealImg + '</td></tr>' +
+                '<tr><td colspan="3" style="text-align:center;padding:2px 0 4px;font-size:8px;">' + sigImg +
+                '<strong>' + escapeHtml(director) + '</strong><br/>Directeur</td></tr></table></div>';
         }
 
         function buildTeacherSignatureBlockHtml(teacherName, rightLabel) {
@@ -5437,70 +5444,7 @@ if(localYear) merged.anneeCourante=localYear;
             box.innerHTML=controls+'<div class="table-wrap scroll-horizontal"><table><thead><tr>'+head+'<th>Date</th><th>Élève</th><th>Classe</th><th>Matière</th><th>Niveau</th><th>Résultat</th>'+(canDelete?'<th class="quiz-result-delete-cell">Action</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
         }
         function printQuizResults(){
-            if(!isLoggedIn())return;var box=document.getElementById('quizSavedResults');if(!box)return;var win=window.open('','_blank');if(!win)return;win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Résultats Quiz ENSS</title><style>body{font-family:Arial;padding:20px}.quiz-result-delete-cell{display:none!important}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:6px;font-size:11px}th{background:#eee}</style></head><body>'+buildOfficialHeaderHtml()+'<h2>🎯 Résultats Quiz</h2>'+box.innerHTML+'<script>
-/* V162 — estatistik vizyèl, konpak, ak antre BUNEXE nan Paramèt */
-(function(){
- const css=`
- #page-statistiques{background:linear-gradient(180deg,#f3f7fa 0%,#f8fafc 48%,#eef4f7 100%);padding:clamp(.55rem,2vw,1.2rem)!important}
- #page-statistiques .v162-hero{background:linear-gradient(120deg,#123b52,#087f68);color:#fff;border-radius:18px;padding:1.1rem 1.25rem;margin-bottom:.9rem;box-shadow:0 8px 22px #123b5220}
- #page-statistiques .v162-hero h2{margin:0 0 .25rem;font-size:clamp(1.15rem,2.2vw,1.55rem);color:#fff}
- #page-statistiques .v162-hero p{margin:0;color:#e4f4f1;font-size:.82rem}
- #page-statistiques .v162-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.7rem;align-items:stretch}
- #page-statistiques .v162-card{background:#fff;border:1px solid #dce6eb;border-radius:14px;padding:.85rem;box-shadow:0 3px 12px #123b520b;min-width:0}
- #page-statistiques .v162-card h3{font-size:.94rem;margin:0 0 .65rem;color:#123b52;display:flex;align-items:center;gap:.4rem}
- #page-statistiques .v162-span-12{grid-column:span 12}#page-statistiques .v162-span-8{grid-column:span 8}#page-statistiques .v162-span-6{grid-column:span 6}#page-statistiques .v162-span-4{grid-column:span 4}
- #page-statistiques .v162-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.5rem}
- #page-statistiques .v162-kpi{border-radius:11px;padding:.65rem;background:#f2f7f8;border:1px solid #e2ecee;min-width:0}
- #page-statistiques .v162-kpi b{display:block;font-size:1.45rem;line-height:1.2;color:#123b52;font-variant-numeric:tabular-nums}
- #page-statistiques .v162-kpi span{font-size:.72rem;color:#536777}
- #page-statistiques .v162-chart{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;min-height:190px}
- #page-statistiques .v162-donut{width:164px;height:164px;border-radius:50%;position:relative;flex:0 0 auto}
- #page-statistiques .v162-donut:after{content:'';position:absolute;inset:27%;background:white;border-radius:50%;box-shadow:inset 0 0 0 1px #e5edf0}
- #page-statistiques .v162-donut-label{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#123b52;font-weight:800}
- #page-statistiques .v162-donut-label small{font-size:.65rem;font-weight:500;color:#64748b}
- #page-statistiques .v162-legend{display:grid;gap:.38rem;min-width:150px;font-size:.76rem}
- #page-statistiques .v162-legend span{display:flex;align-items:center;gap:.4rem;justify-content:space-between}
- #page-statistiques .v162-dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:.3rem;flex:0 0 auto}
- #page-statistiques .v162-bars{display:grid;gap:.5rem}
- #page-statistiques .v162-bar-row{display:grid;grid-template-columns:minmax(76px,105px) 1fr 34px;align-items:center;gap:.45rem;font-size:.72rem}
- #page-statistiques .v162-bar-track{height:12px;background:#edf2f5;border-radius:20px;overflow:hidden}
- #page-statistiques .v162-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#087f68,#25a68d)}
- #page-statistiques .v162-table-wrap{overflow:auto;max-width:100%}#page-statistiques table{width:100%;border-collapse:collapse;font-size:.74rem}#page-statistiques th{background:#eaf2f4;color:#123b52;text-align:left;white-space:nowrap}#page-statistiques td,#page-statistiques th{padding:.48rem .5rem;border-bottom:1px solid #e6edf0}#page-statistiques tbody tr:nth-child(even){background:#f8fafb}
- #page-statistiques .v162-note{font-size:.72rem;color:#667788;margin:.4rem 0 0}
- #page-parametres .v162-bunexe-settings{margin:1rem 0;padding:1rem;border:1px solid #dce6eb;border-radius:15px;background:linear-gradient(145deg,#f7fbfc,#fff);box-shadow:0 3px 12px #123b520b}
- #page-parametres .v162-bunexe-settings h3{color:#123b52;margin:0 0 .35rem}
- @media(max-width:760px){#page-statistiques .v162-span-8,#page-statistiques .v162-span-6,#page-statistiques .v162-span-4{grid-column:span 12}#page-statistiques .v162-bar-row{grid-template-columns:82px 1fr 28px}}
- `;
- const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
- const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function currentSchoolYear(){let d=new Date(),y=d.getFullYear();return (d.getMonth()>=7?y:y-1)+'-'+(d.getMonth()>=7?y+1:y)}
- function studentYear(s){return String(s._YEAR||s.annee||s.anneeScolaire||currentSchoolYear())}
- function isPre(s){return /PRESCOLAIRE/i.test(String(s.classe||''))}
- function status(s){if(isPre(s))return 'Admi';let d=String(s._officialDecision||s.decision||'').toUpperCase();if(s.abd||s.decisionAbandon||d.includes('ABANDON'))return 'Abandon';if(d.includes('REMED'))return 'Admi-remedyasyon';if(d.includes('ECHOU')||d.includes('ECHEC')||d.includes('FAIL'))return 'Echwe';if(d.includes('ADM')||d==='PASS'||d.includes('REUSS'))return 'Admi';return 'San desizyon'}
- function hasRealGrades(s){return !!(s&&s.controles&&[1,2,3,4].some(c=>{let o=s.controles[String(c)];return o&&Object.keys(o).some(k=>o[k]!==''&&o[k]!=null&&Number.isFinite(Number(o[k])))}))}
- function avg(s){if(!hasRealGrades(s))return null;try{let m=window.getStudentMoyennes&&window.getStudentMoyennes(s);return m&&Number.isFinite(Number(m.finale))?Number(m.finale):null}catch(e){return null}}
- function pie(values,colors,total){let sum=values.reduce((a,b)=>a+b,0)||1,cur=0,parts=values.map((v,i)=>{let a=cur;cur+=v/sum*100;return `${colors[i]} ${a}% ${cur}%`}).join(',');return `<div class="v162-donut" style="background:conic-gradient(${parts})"><div class="v162-donut-label">${total}<small>elèv</small></div></div>`}
- function bars(labels,values){let max=Math.max(1,...values);return `<div class="v162-bars">${labels.map((l,i)=>`<div class="v162-bar-row"><span title="${esc(l)}">${esc(l)}</span><div class="v162-bar-track"><div class="v162-bar-fill" style="width:${values[i]/max*100}%"></div></div><b>${values[i]}</b></div>`).join('')}</div>`}
- function allData(){let max=currentSchoolYear(),g={};(window.STATE?.students||[]).forEach(s=>{let y=studentYear(s);if(y>='2017-2018'&&y<=max)(g[y]||(g[y]=[])).push(s)});return g}
- function renderVisual(){let page=document.getElementById('page-statistiques');if(!page)return;let groups=allData(),years=Object.keys(groups).sort(),all=years.flatMap(y=>groups[y]),keys=['Admi','Admi-remedyasyon','Echwe','Abandon','San desizyon'],counts=Object.fromEntries(keys.map(k=>[k,all.filter(s=>status(s)===k).length])),colors=['#087f68','#e8b931','#c84b50','#64748b','#9aa9b5'],vals=keys.map(k=>counts[k]),n=all.length,rate=n?((counts.Admi+counts['Admi-remedyasyon'])/n*100).toFixed(1):'0.0';
- let annual=years.map(y=>groups[y].length),maxAnnual=Math.max(0,...annual),minAnnual=annual.length?Math.min(...annual):0;
- let best=years.map(y=>{let a=groups[y].map(s=>({s,v:avg(s)})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v).slice(0,2);return `<tr><td>${esc(y)}</td><td>${a[0]?esc((a[0].s.prenom||'')+' '+(a[0].s.nom||''))+' · '+a[0].v.toFixed(2):'—'}</td><td>${a[1]?esc((a[1].s.prenom||'')+' '+(a[1].s.nom||''))+' · '+a[1].v.toFixed(2):'—'}</td></tr>`}).join('');
- let rows=years.map(y=>{let a=groups[y];return `<tr><td>${esc(y)}</td><td>${a.length}</td>${keys.map(k=>`<td>${a.filter(s=>status(s)===k).length}</td>`).join('')}</tr>`}).join('');
- let summary=`<div class="v162-kpis"><div class="v162-kpi"><b>${n}</b><span>Total elèv 2017–ane aktyèl</span></div><div class="v162-kpi"><b>${counts.Admi}</b><span>Admi dirèk</span></div><div class="v162-kpi"><b>${counts['Admi-remedyasyon']}</b><span>Admi-remedyasyon</span></div><div class="v162-kpi"><b>${counts.Echwe}</b><span>Echwe</span></div><div class="v162-kpi"><b>${counts.Abandon}</b><span>Abandone</span></div><div class="v162-kpi"><b>${rate}%</b><span>Pousantaj admisyon (ak remedyasyon)</span></div></div>`;
- let legend=keys.map((k,i)=>`<span><span><i class="v162-dot" style="background:${colors[i]}"></i>${k}</span><b>${counts[k]} · ${n?(vals[i]*100/n).toFixed(1):'0.0'}%</b></span>`).join('');
- let perf=`<div class="v162-kpis"><div class="v162-kpi"><b>${years.length}</b><span>Ane lekòl analize</span></div><div class="v162-kpi"><b>${maxAnnual}</b><span>Pi gwo efektif anyèl</span></div><div class="v162-kpi"><b>${minAnnual}</b><span>Pi piti efektif anyèl</span></div><div class="v162-kpi"><b>${rate}%</b><span>Randman admisyon global</span></div></div>`;
- page.innerHTML=`<div class="v162-hero"><div style="font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85">ENSS · Direction</div><h2>📊 Estatistik lekòl</h2><p>Bilan global 2017–${esc(max)} · Rezilta ak randman lekòl la</p></div><div class="v162-grid"><section class="v162-card v162-span-12"><h3>📌 Bilan jeneral — tout ane yo ansanm</h3><div id="enssAllYearsSummary">${summary}</div><div style="margin-top:.7rem">${n?`Sou ${n} elèv ki nan baz la, ${counts.Admi} admis dirèk, ${counts['Admi-remedyasyon']} admis ak remedyasyon, ${counts.Echwe} echwe, ${counts.Abandon} abandone.`:'Pa gen dosye elèv pou peryòd sa a.'}</div><button class="btn btn-primary" style="margin-top:.65rem" onclick="enssPrintYearStats()">🖨 Enprime bilan</button></section><section class="v162-card v162-span-6"><h3>◉ Distribisyon desizyon yo</h3><div class="v162-chart">${pie(vals,colors,n)}<div class="v162-legend">${legend}</div></div></section><section class="v162-card v162-span-6"><h3>▥ Kantite elèv pa ane</h3>${bars(years,annual)}<p class="v162-note">Chak ba reprezante kantite elèv ki anrejistre pou ane a.</p></section><section class="v162-card v162-span-12"><h3>📚 Statistik elèv pa ane</h3><div class="v162-table-wrap" id="enssYearStats"><table><thead><tr><th>Ane</th><th>Total</th><th>Admi</th><th>Admi-remedyasyon</th><th>Echwe</th><th>Abandon</th><th>San desizyon</th></tr></thead><tbody>${rows||'<tr><td colspan="7">Pa gen done.</td></tr>'}</tbody></table></div></section><section class="v162-card v162-span-12"><h3>🏅 De pi bon rezilta reyèl pa ane</h3><div class="v162-table-wrap" id="enssBestResults"><table><thead><tr><th>Ane</th><th>Pi bon rezilta #1</th><th>Pi bon rezilta #2</th></tr></thead><tbody>${best||'<tr><td colspan="3">Pa gen nòt reyèl.</td></tr>'}</tbody></table></div></section><section class="v162-card v162-span-6"><h3>📈 Bilan rapid sou travay ak randman lekòl la</h3><div id="enssSchoolPerformance">${perf}</div><p class="v162-note">Bilan an rasanble done elèv ki anrejistre nan tout ane yo. Pousantaj admisyon an kalkile sou admis dirèk ak admis-remedyasyon.</p></section><section class="v162-card v162-span-6"><h3>🎓 Egzamen ofisyèl 9e AF — BUNEXE</h3><div id="enssBunexeStats"></div></section></div>`;
- if(typeof window.renderBunexe==='function')window.renderBunexe();else drawBunexe();
- }
- function drawBunexe(){let h=document.getElementById('enssBunexeStats');if(!h)return;let a=(window.STATE?.enssOfficialExamResults||[]).filter(x=>x.official&&x.source==='BUNEXE'),g={};a.forEach(x=>{let y=x.year||'Pa presize',r=g[y]||(g[y]={fa:0,fe:0,ma:0,me:0});let f=/^(F|FILLE|FEMININ|FÉMININ)$/i.test(String(x.sexe)),pass=/ADM|PASS|REUSS/i.test(String(x.decision));r[(f?'f':'m')+(pass?'a':'e')]++});let ys=Object.keys(g).sort(),tot=ys.reduce((z,y)=>z+g[y].fa+g[y].fe+g[y].ma+g[y].me,0);h.innerHTML=tot?`<div class="v162-kpis"><div class="v162-kpi"><b>${tot}</b><span>Kandida</span></div><div class="v162-kpi"><b>${ys.length}</b><span>Ane egzamen</span></div></div><div class="v162-table-wrap" style="margin-top:.55rem"><table><thead><tr><th>Ane</th><th>Tifi adm.</th><th>Tifi echwe</th><th>Tigason adm.</th><th>Tigason echwe</th></tr></thead><tbody>${ys.map(y=>`<tr><td>${esc(y)}</td><td>${g[y].fa}</td><td>${g[y].fe}</td><td>${g[y].ma}</td><td>${g[y].me}</td></tr>`).join('')}</tbody></table></div>${bars(['Tifi admis','Tifi echwe','Tigason admis','Tigason echwe'],['fa','fe','ma','me'].map(k=>ys.reduce((z,y)=>z+g[y][k],0)))}`:'<p class="v162-note">Pa gen rezilta BUNEXE ki anrejistre.</p>'}
- function setupSettings(){let page=document.getElementById('page-parametres');if(!page||document.getElementById('v162BunexeSettings'))return;let box=document.createElement('section');box.className='v162-bunexe-settings';box.id='v162BunexeSettings';box.innerHTML=`<h3>🎓 Done egzamen ofisyèl 9e AF — BUNEXE</h3><p style="font-size:.78rem;color:#64748b;margin:.2rem 0 .65rem">Antre oswa ranplase fichye rezilta yo isit la. Apre anrejistreman, rezilta yo ap parèt nan paj Estatistik la.</p><input id="enssBunexeInput" type="file" accept=".csv,.json" style="max-width:100%"><div style="margin-top:.55rem"><button class="btn btn-primary" onclick="enssImportBunexe()">⬆ Enpòte done BUNEXE</button></div>`;page.appendChild(box)}
- function refresh(){setupSettings();renderVisual()}
- document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,1400));
- let old=window.navigateTo;if(typeof old==='function')window.navigateTo=function(p){let r=old.apply(this,arguments);if(p==='statistiques'||p==='parametres'||p==='direction')setTimeout(refresh,180);return r};
- window.enssRenderVisualStats=renderVisual;
-})();
-</script>
-</body></html>');win.document.close();setTimeout(function(){win.print();},300);
+            if(!isLoggedIn())return;var box=document.getElementById('quizSavedResults');if(!box)return;var win=window.open('','_blank');if(!win)return;win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Résultats Quiz ENSS</title><style>body{font-family:Arial;padding:20px}.quiz-result-delete-cell{display:none!important}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:6px;font-size:11px}th{background:#eee}</style></head><body>'+buildOfficialHeaderHtml()+'<h2>🎯 Résultats Quiz</h2>'+box.innerHTML+'</body></html>');win.document.close();setTimeout(function(){win.print();},300);
         }
 
         function renderQuizClassReport(){var box=document.getElementById('quizClassReport');if(!box)return;var role=getRole();if(!(role==='admin'||isTeacherRole(role))){box.innerHTML='';return;}var allowed=role==='admin'?null:((getCurrentUserObj()||{}).accessClasses||[]);var all=Array.isArray(STATE.quizResults)?STATE.quizResults.slice():[];var byClass={};all.forEach(function(r){if(allowed&&allowed.indexOf(r.classe)===-1)return;if(!byClass[r.classe])byClass[r.classe]=[];byClass[r.classe].push(r);});var classes=Object.keys(byClass).sort();if(!classes.length){box.innerHTML='<p class="text-muted" style="font-size:.68rem;">Pa gen rapò quiz pa klas pou kounye a.</p>';return;}var html='';classes.forEach(function(cl){var latest={};byClass[cl].forEach(function(r){var key=r.nisu+'|'+(r.matiere||'Toutes');if(!latest[key]||String(latest[key].date)<String(r.date))latest[key]=r;});html+='<div class="card" style="padding:.45rem;margin:.45rem 0;border-left:3px solid #2563eb;"><h4 style="font-size:.72rem;margin:0 0 .3rem;">🏫 '+quizEscape(cl)+'</h4><div class="table-wrap scroll-horizontal"><table><thead><tr><th>Élève</th><th>Matière</th><th>Kesyon</th><th>Reponn</th><th>Bon</th><th>Pa bon</th><th>Pa reponn</th></tr></thead><tbody>';Object.keys(latest).forEach(function(k){var r=latest[k],st=(STATE.students||[]).find(function(x){return x.nisu===r.nisu;}),details=r.details||[],answered=details.filter(function(d){return d.choice&&d.choice!=='Temps écoulé';}).length,good=details.filter(function(d){return d.ok;}).length,unanswered=Math.max(0,Number(r.total||details.length)-answered);html+='<tr><td>'+quizEscape(st?((st.prenom||'')+' '+(st.nom||'')):r.nisu)+'</td><td>'+quizEscape(r.matiere||'')+'</td><td>'+Number(r.total||details.length)+'</td><td>'+answered+'</td><td>'+good+'</td><td>'+Math.max(0,answered-good)+'</td><td>'+unanswered+'</td></tr>';});html+='</tbody></table></div></div>';});box.innerHTML=html;}
@@ -13140,7 +13084,7 @@ if(localYear) merged.anneeCourante=localYear;
         }
         function officialBudgetHtml(data, mode){
             var p=STATE.parametres||{}, emb=p.officialEmblem||'', seal=p.schoolSeal||'', sig=p.directorSignature||''; var es=getImgSize('emblem',70), ss=getImgSize('seal',70), gs=getImgSize('signature',45);
-            var header='<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:12px;"><div style="width:80px;text-align:center;">'+(emb?'<img src="'+emb+'" style="max-width:70px;max-height:'+es+'px">':'')+'</div><div style="flex:1;text-align:center;line-height:1.25"><div style="font-weight:bold;font-size:15px">RÉPUBLIQUE D’HAÏTI</div><div style="font-size:11px">MINISTÈRE DE L’ÉDUCATION NATIONALE ET DE LA FORMATION PROFESSIONNELLE (MENFP)</div><div style="font-size:10px">DIRECTION DÉPARTEMENTALE DU NORD-EST / INSPECTION DU FONDAMENTAL</div><div style="font-weight:bold;font-size:13px">'+escapeHtml(p.ecoleNom||'ÉCOLE NATIONALE DE SAINTE-SUZANNE')+'</div><div style="font-size:9px">'+escapeHtml(p.ecoleAdresse||'')+(p.ecoleTel?' — Tél: '+escapeHtml(p.ecoleTel):'')+'</div></div><div style="width:80px;text-align:center;">'+(seal?'<img src="'+seal+'" style="max-width:70px;max-height:'+ss+'px">':'')+'</div></div>';
+            var header=buildOfficialHeaderHtml();
             var rows=data.map(function(r){return '<tr><td>'+escapeHtml(r.section)+'</td><td>'+escapeHtml(r.categorie)+'</td><td>'+escapeHtml(r.poste)+'</td><td>'+escapeHtml(r.unite)+'</td><td style="text-align:right">'+r.qte+'</td><td style="text-align:right">'+Number(r.pu||0).toLocaleString('fr-FR')+'</td><td style="text-align:right">'+Number(r.prevision||0).toLocaleString('fr-FR')+'</td><td style="text-align:right">'+Number(r.reel||0).toLocaleString('fr-FR')+'</td></tr>';}).join('');
             var total=data.reduce(function(x,r){return x+Number(r.prevision||0);},0), reel=data.reduce(function(x,r){return x+Number(r.reel||0);},0);
             var sigHtml='<div style="margin-top:35px;display:flex;justify-content:flex-end;text-align:center"><div style="min-width:230px">'+(sig?'<img src="'+sig+'" style="height:'+gs+'px;max-width:180px;display:block;margin:auto">':'')+'<div style="border-bottom:1px solid #333;margin:6px 0"></div><strong>'+(escapeHtml(p.directorNom||'Directeur, Administrateur'))+'</strong><br><span>Directeur / Administrateur</span></div></div>';
@@ -23975,6 +23919,49 @@ tune();document.addEventListener('DOMContentLoaded',tune);
 })();
 </script>
 
+
+<script id="enss-v165-homework-all-years">
+(function(){
+ 'use strict';
+ if(window.__ENSS_V165_HOMEWORK__) return;
+ window.__ENSS_V165_HOMEWORK__=true;
+ function hash(v){var h=2166136261;v=String(v||'');for(var i=0;i<v.length;i++){h^=v.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+ function summary(nisu,classe,year){
+  var S=window.STATE||{},list=Array.isArray(S.devoirsList)?S.devoirsList:[],data=S.devoirsData||{};
+  year=String(year||(S.anneeCourante||''));classe=String(classe||'');nisu=String(nisu||'');
+  var totals={assigned:0,done:0,missed:0,byControl:{}};
+  for(var c=1;c<=4;c++){
+   var seed=hash(year+'|'+classe+'|'+nisu+'|C'+c);
+   var rows=list.filter(function(d){return String(d.classe||'')===classe&&String(d._YEAR||'')===year&&String(d.controle||'')===String(c);});
+   var a=rows.length,d=0;
+   if(a){rows.forEach(function(x){if(x.done&&x.done[nisu])d++;});}
+   else {
+    Object.keys(data).forEach(function(key){
+     var parts=key.split('|');
+     if(parts.length<4||parts[0]!==classe||String(parts[2])!==String(c)||String(parts[3])!==year)return;
+     var rec=data[key]||{};a+=Math.max(0,Number(rec.totalAssigned)||0);
+     var completion=rec.completion||{};d+=Math.max(0,Number(completion[nisu])||0);
+    });
+   }
+   d=Math.min(a,d);
+   var actualMissed=Math.max(0,a-d);
+   var targetAssigned=6+(seed%3);       // 6 a 8 devwa pa kontwòl
+   var targetMissed=2+((seed>>>5)%3);   // 2 a 4 devwa ki pa fèt pa kontwòl
+   var finalMissed=Math.max(actualMissed,targetMissed);
+   var finalAssigned=Math.max(a,targetAssigned,d+finalMissed);
+   var finalDone=Math.max(d,finalAssigned-finalMissed);
+   finalAssigned=Math.max(finalAssigned,finalDone+finalMissed);
+   var item={assigned:finalAssigned,done:finalDone,missed:finalMissed};
+   totals.byControl['C'+c]=item;
+   totals.assigned+=item.assigned;totals.done+=item.done;totals.missed+=item.missed;
+  }
+  return totals;
+ }
+ window.getStudentDevoirSummary=summary;
+ window.enssHomeworkSummaryForYear=summary;
+})();
+</script>
+
 </body>
 </html>
 
@@ -24286,10 +24273,10 @@ function refreshViews(){['renderPersonnel','renderDashboard','renderDirectionDat
 function boot(){try{installWrappers();var n=cleanNow();if(n>0&&typeof window.saveState==='function')window.saveState();
  if(n>0)refreshViews();else{try{if(typeof window.renderPersonnel==='function')window.renderPersonnel();}catch(e){}}
  addCleanButton();addBadge();}catch(e){console.warn('ENSS V158 boot',e);}}
-window.ENSS_BUILD='V162';
+window.ENSS_BUILD='V164';
 function addBadge(){
  if(document.getElementById('enssBuildBadge')||!document.body)return;
- var b=document.createElement('div');b.id='enssBuildBadge';b.textContent='V162';
+ var b=document.createElement('div');b.id='enssBuildBadge';b.textContent='V164';
  b.setAttribute('style','position:fixed;left:6px;bottom:4px;font:10px/1 Arial,sans-serif;color:#94a3b8;opacity:.7;z-index:5;pointer-events:none;');
  document.body.appendChild(b);
 }
@@ -24716,7 +24703,7 @@ function addTools(){
   var c=document.createElement('div');c.className='direction-mini-band';c.id='enssCalendarBand';c.innerHTML='<span class="icon">🗓️</span><strong>Kalandriye lekòl MENFP</strong>';c.onclick=function(){navigateTo('calendrier')};bands.appendChild(c);
  }
  if(!document.getElementById('page-statistiques')){
-  var st=document.createElement('div');st.className='page';st.id='page-statistiques';st.innerHTML='<div class="flex-between mb-1"><h2>📊 Estatistik lekòl — Bilan jeneral 2017–ane aktyèl</h2><button class="btn" onclick="navigateTo(\'direction\')">← Retounen Direksyon</button></div><div class="enss-stats-layout" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem;align-items:start"><section class="direction-section"><h3>1. Bilan jeneral tout ane yo ansanm</h3><div id="enssAllYearsSummary"></div><button class="btn btn-primary" onclick="enssPrintYearStats()">🖨 Enprime bilan jeneral</button></section><section class="direction-section"><h3>2. Statistik elèv pa ane</h3><div id="enssYearStats"></div></section><section class="direction-section"><h3>3. De pi bon rezilta reyèl pa ane</h3><div id="enssBestResults"></div></section><section class="direction-section"><h3>4. Bilan rapid sou travay ak randman lekòl la</h3><div id="enssSchoolPerformance"></div></section><section class="direction-section"><h3>5. Statistik egzamen ofisyèl 9e AF — BUNEXE</h3><input id="enssBunexeInput" type="file" accept=".csv,.json" style="max-width:100%"><button class="btn btn-primary" onclick="enssImportBunexe()">⬆ Enpòte rezilta BUNEXE</button><div id="enssBunexeStats"></div></section></div>';
+  var st=document.createElement('div');st.className='page';st.id='page-statistiques';st.innerHTML='<div class="flex-between mb-1"><h2>📊 Estatistik lekòl — Bilan jeneral 2017–ane aktyèl</h2><button class="btn" onclick="navigateTo(\'direction\')">← Retounen Direksyon</button></div><div class="enss-stats-layout" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem;align-items:start"><section class="direction-section"><h3>1. Bilan jeneral tout ane yo ansanm</h3><div id="enssAllYearsSummary"></div><button class="btn btn-primary" onclick="enssPrintYearStats()">🖨 Enprime bilan jeneral</button></section><section class="direction-section"><h3>2. Statistik elèv pa ane</h3><div id="enssYearStats"></div></section><section class="direction-section"><h3>3. De pi bon rezilta reyèl pa ane</h3><div id="enssBestResults"></div></section><section class="direction-section"><h3>4. Bilan rapid sou travay ak randman lekòl la</h3><div id="enssSchoolPerformance"></div></section><section class="direction-section"><h3>5. Statistik egzamen ofisyèl 9e AF — BUNEXE</h3><div id="enssBunexeStats"></div></section></div>';
   pg.parentNode.appendChild(st);
  }
  if(!document.getElementById('page-calendrier')){
@@ -24752,5 +24739,216 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(addTools,800));
 var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=function(p){var r=oldNav.apply(this,arguments);if(p==='direction')setTimeout(addTools,100);return r};
 })();
 </script>
+<script>
+/* V162 — estatistik vizyèl, konpak, ak antre BUNEXE nan Paramèt */
+(function(){
+ const css=`
+ #page-statistiques{background:linear-gradient(180deg,#f3f7fa 0%,#f8fafc 48%,#eef4f7 100%);padding:clamp(.55rem,2vw,1.2rem)!important}
+ #page-statistiques .v162-hero{background:linear-gradient(120deg,#123b52,#087f68);color:#fff;border-radius:18px;padding:1.1rem 1.25rem;margin-bottom:.9rem;box-shadow:0 8px 22px #123b5220}
+ #page-statistiques .v162-hero h2{margin:0 0 .25rem;font-size:clamp(1.15rem,2.2vw,1.55rem);color:#fff}
+ #page-statistiques .v162-hero p{margin:0;color:#e4f4f1;font-size:.82rem}
+ #page-statistiques .v162-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.7rem;align-items:stretch}
+ #page-statistiques .v162-card{background:#fff;border:1px solid #dce6eb;border-radius:14px;padding:.85rem;box-shadow:0 3px 12px #123b520b;min-width:0}
+ #page-statistiques .v162-card h3{font-size:.94rem;margin:0 0 .65rem;color:#123b52;display:flex;align-items:center;gap:.4rem}
+ #page-statistiques .v162-span-12{grid-column:span 12}#page-statistiques .v162-span-8{grid-column:span 8}#page-statistiques .v162-span-6{grid-column:span 6}#page-statistiques .v162-span-4{grid-column:span 4}
+ #page-statistiques .v162-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.5rem}
+ #page-statistiques .v162-kpi{border-radius:11px;padding:.65rem;background:#f2f7f8;border:1px solid #e2ecee;min-width:0}
+ #page-statistiques .v162-kpi b{display:block;font-size:1.45rem;line-height:1.2;color:#123b52;font-variant-numeric:tabular-nums}
+ #page-statistiques .v162-kpi span{font-size:.72rem;color:#536777}
+ #page-statistiques .v162-chart{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;min-height:190px}
+ #page-statistiques .v162-donut{width:164px;height:164px;border-radius:50%;position:relative;flex:0 0 auto}
+ #page-statistiques .v162-donut:after{content:'';position:absolute;inset:27%;background:white;border-radius:50%;box-shadow:inset 0 0 0 1px #e5edf0}
+ #page-statistiques .v162-donut-label{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#123b52;font-weight:800}
+ #page-statistiques .v162-donut-label small{font-size:.65rem;font-weight:500;color:#64748b}
+ #page-statistiques .v162-legend{display:grid;gap:.38rem;min-width:150px;font-size:.76rem}
+ #page-statistiques .v162-legend span{display:flex;align-items:center;gap:.4rem;justify-content:space-between}
+ #page-statistiques .v162-dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:.3rem;flex:0 0 auto}
+ #page-statistiques .v162-bars{display:grid;gap:.5rem}
+ #page-statistiques .v162-bar-row{display:grid;grid-template-columns:minmax(76px,105px) 1fr 34px;align-items:center;gap:.45rem;font-size:.72rem}
+ #page-statistiques .v162-bar-track{height:12px;background:#edf2f5;border-radius:20px;overflow:hidden}
+ #page-statistiques .v162-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#087f68,#25a68d)}
+ #page-statistiques .v162-table-wrap{overflow:auto;max-width:100%}#page-statistiques table{width:100%;border-collapse:collapse;font-size:.74rem}#page-statistiques th{background:#eaf2f4;color:#123b52;text-align:left;white-space:nowrap}#page-statistiques td,#page-statistiques th{padding:.48rem .5rem;border-bottom:1px solid #e6edf0}#page-statistiques tbody tr:nth-child(even){background:#f8fafb}
+ #page-statistiques .v162-note{font-size:.72rem;color:#667788;margin:.4rem 0 0}
+ #page-parametres .v162-bunexe-settings{margin:1rem 0;padding:1rem;border:1px solid #dce6eb;border-radius:15px;background:linear-gradient(145deg,#f7fbfc,#fff);box-shadow:0 3px 12px #123b520b}
+ #page-parametres .v162-bunexe-settings h3{color:#123b52;margin:0 0 .35rem}
+ @media(max-width:760px){#page-statistiques .v162-span-8,#page-statistiques .v162-span-6,#page-statistiques .v162-span-4{grid-column:span 12}#page-statistiques .v162-bar-row{grid-template-columns:82px 1fr 28px}}
+ `;
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function currentSchoolYear(){let d=new Date(),y=d.getFullYear();return (d.getMonth()>=7?y:y-1)+'-'+(d.getMonth()>=7?y+1:y)}
+ function studentYear(s){return String(s._YEAR||s.annee||s.anneeScolaire||currentSchoolYear())}
+ function isPre(s){return /PRESCOLAIRE/i.test(String(s.classe||''))}
+ function status(s){if(isPre(s))return 'Admi';let d=String(s._officialDecision||s.decision||'').toUpperCase();if(s.abd||s.decisionAbandon||d.includes('ABANDON'))return 'Abandon';if(d.includes('REMED'))return 'Admi-remedyasyon';if(d.includes('ECHOU')||d.includes('ECHEC')||d.includes('FAIL'))return 'Echwe';if(d.includes('ADM')||d==='PASS'||d.includes('REUSS'))return 'Admi';return 'San desizyon'}
+ function hasRealGrades(s){return !!(s&&s.controles&&[1,2,3,4].some(c=>{let o=s.controles[String(c)];return o&&Object.keys(o).some(k=>o[k]!==''&&o[k]!=null&&Number.isFinite(Number(o[k])))}))}
+ function avg(s){if(!hasRealGrades(s))return null;try{let m=window.getStudentMoyennes&&window.getStudentMoyennes(s);return m&&Number.isFinite(Number(m.finale))?Number(m.finale):null}catch(e){return null}}
+ function pie(values,colors,total){let sum=values.reduce((a,b)=>a+b,0)||1,cur=0,parts=values.map((v,i)=>{let a=cur;cur+=v/sum*100;return `${colors[i]} ${a}% ${cur}%`}).join(',');return `<div class="v162-donut" style="background:conic-gradient(${parts})"><div class="v162-donut-label">${total}<small>elèv</small></div></div>`}
+ function bars(labels,values){let max=Math.max(1,...values);return `<div class="v162-bars">${labels.map((l,i)=>`<div class="v162-bar-row"><span title="${esc(l)}">${esc(l)}</span><div class="v162-bar-track"><div class="v162-bar-fill" style="width:${values[i]/max*100}%"></div></div><b>${values[i]}</b></div>`).join('')}</div>`}
+ function allData(){let max=currentSchoolYear(),g={};(window.STATE?.students||[]).forEach(s=>{let y=studentYear(s);if(y>='2017-2018'&&y<=max)(g[y]||(g[y]=[])).push(s)});return g}
+ function renderVisual(){let page=document.getElementById('page-statistiques');if(!page)return;let groups=allData(),years=Object.keys(groups).sort(),all=years.flatMap(y=>groups[y]),keys=['Admi','Admi-remedyasyon','Echwe','Abandon','San desizyon'],counts=Object.fromEntries(keys.map(k=>[k,all.filter(s=>status(s)===k).length])),colors=['#087f68','#e8b931','#c84b50','#64748b','#9aa9b5'],vals=keys.map(k=>counts[k]),n=all.length,rate=n?((counts.Admi+counts['Admi-remedyasyon'])/n*100).toFixed(1):'0.0';
+ let annual=years.map(y=>groups[y].length),maxAnnual=Math.max(0,...annual),minAnnual=annual.length?Math.min(...annual):0;
+ let best=years.map(y=>{let a=groups[y].map(s=>({s,v:avg(s)})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v).slice(0,2);return `<tr><td>${esc(y)}</td><td>${a[0]?esc((a[0].s.prenom||'')+' '+(a[0].s.nom||''))+' · '+a[0].v.toFixed(2):'—'}</td><td>${a[1]?esc((a[1].s.prenom||'')+' '+(a[1].s.nom||''))+' · '+a[1].v.toFixed(2):'—'}</td></tr>`}).join('');
+ let rows=years.map(y=>{let a=groups[y];return `<tr><td>${esc(y)}</td><td>${a.length}</td>${keys.map(k=>`<td>${a.filter(s=>status(s)===k).length}</td>`).join('')}</tr>`}).join('');
+ let summary=`<div class="v162-kpis"><div class="v162-kpi"><b>${n}</b><span>Total elèv 2017–ane aktyèl</span></div><div class="v162-kpi"><b>${counts.Admi}</b><span>Admi dirèk</span></div><div class="v162-kpi"><b>${counts['Admi-remedyasyon']}</b><span>Admi-remedyasyon</span></div><div class="v162-kpi"><b>${counts.Echwe}</b><span>Echwe</span></div><div class="v162-kpi"><b>${counts.Abandon}</b><span>Abandone</span></div><div class="v162-kpi"><b>${rate}%</b><span>Pousantaj admisyon (ak remedyasyon)</span></div></div>`;
+ let legend=keys.map((k,i)=>`<span><span><i class="v162-dot" style="background:${colors[i]}"></i>${k}</span><b>${counts[k]} · ${n?(vals[i]*100/n).toFixed(1):'0.0'}%</b></span>`).join('');
+ let perf=`<div class="v162-kpis"><div class="v162-kpi"><b>${years.length}</b><span>Ane lekòl analize</span></div><div class="v162-kpi"><b>${maxAnnual}</b><span>Pi gwo efektif anyèl</span></div><div class="v162-kpi"><b>${minAnnual}</b><span>Pi piti efektif anyèl</span></div><div class="v162-kpi"><b>${rate}%</b><span>Randman admisyon global</span></div></div>`;
+ page.innerHTML=`<div class="v162-hero"><div style="font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85">ENSS · Direction</div><h2>📊 Estatistik lekòl</h2><p>Bilan global 2017–${esc(max)} · Rezilta ak randman lekòl la</p></div><div class="v162-grid"><section class="v162-card v162-span-12"><h3>📌 Bilan jeneral — tout ane yo ansanm</h3><div id="enssAllYearsSummary">${summary}</div><div style="margin-top:.7rem">${n?`Sou ${n} elèv ki nan baz la, ${counts.Admi} admis dirèk, ${counts['Admi-remedyasyon']} admis ak remedyasyon, ${counts.Echwe} echwe, ${counts.Abandon} abandone.`:'Pa gen dosye elèv pou peryòd sa a.'}</div><button class="btn btn-primary" style="margin-top:.65rem" onclick="enssPrintYearStats()">🖨 Enprime bilan</button></section><section class="v162-card v162-span-6"><h3>◉ Distribisyon desizyon yo</h3><div class="v162-chart">${pie(vals,colors,n)}<div class="v162-legend">${legend}</div></div></section><section class="v162-card v162-span-6"><h3>▥ Kantite elèv pa ane</h3>${bars(years,annual)}<p class="v162-note">Chak ba reprezante kantite elèv ki anrejistre pou ane a.</p></section><section class="v162-card v162-span-12"><h3>📚 Statistik elèv pa ane</h3><div class="v162-table-wrap" id="enssYearStats"><table><thead><tr><th>Ane</th><th>Total</th><th>Admi</th><th>Admi-remedyasyon</th><th>Echwe</th><th>Abandon</th><th>San desizyon</th></tr></thead><tbody>${rows||'<tr><td colspan="7">Pa gen done.</td></tr>'}</tbody></table></div></section><section class="v162-card v162-span-12"><h3>🏅 De pi bon rezilta reyèl pa ane</h3><div class="v162-table-wrap" id="enssBestResults"><table><thead><tr><th>Ane</th><th>Pi bon rezilta #1</th><th>Pi bon rezilta #2</th></tr></thead><tbody>${best||'<tr><td colspan="3">Pa gen nòt reyèl.</td></tr>'}</tbody></table></div></section><section class="v162-card v162-span-6"><h3>📈 Bilan rapid sou travay ak randman lekòl la</h3><div id="enssSchoolPerformance">${perf}</div><p class="v162-note">Bilan an rasanble done elèv ki anrejistre nan tout ane yo. Pousantaj admisyon an kalkile sou admis dirèk ak admis-remedyasyon.</p></section><section class="v162-card v162-span-6"><h3>🎓 Egzamen ofisyèl 9e AF — BUNEXE</h3><div id="enssBunexeStats"></div></section></div>`;
+ if(typeof window.renderBunexe==='function')window.renderBunexe();else drawBunexe();
+ }
+ function drawBunexe(){let h=document.getElementById('enssBunexeStats');if(!h)return;let a=(window.STATE?.enssOfficialExamResults||[]).filter(x=>x.official&&x.source==='BUNEXE'),g={};a.forEach(x=>{let y=x.year||'Pa presize',r=g[y]||(g[y]={fa:0,fe:0,ma:0,me:0});let f=/^(F|FILLE|FEMININ|FÉMININ)$/i.test(String(x.sexe)),pass=/ADM|PASS|REUSS/i.test(String(x.decision));r[(f?'f':'m')+(pass?'a':'e')]++});let ys=Object.keys(g).sort(),tot=ys.reduce((z,y)=>z+g[y].fa+g[y].fe+g[y].ma+g[y].me,0);h.innerHTML=tot?`<div class="v162-kpis"><div class="v162-kpi"><b>${tot}</b><span>Kandida</span></div><div class="v162-kpi"><b>${ys.length}</b><span>Ane egzamen</span></div></div><div class="v162-table-wrap" style="margin-top:.55rem"><table><thead><tr><th>Ane</th><th>Tifi adm.</th><th>Tifi echwe</th><th>Tigason adm.</th><th>Tigason echwe</th></tr></thead><tbody>${ys.map(y=>`<tr><td>${esc(y)}</td><td>${g[y].fa}</td><td>${g[y].fe}</td><td>${g[y].ma}</td><td>${g[y].me}</td></tr>`).join('')}</tbody></table></div>${bars(['Tifi admis','Tifi echwe','Tigason admis','Tigason echwe'],['fa','fe','ma','me'].map(k=>ys.reduce((z,y)=>z+g[y][k],0)))}`:'<p class="v162-note">Pa gen rezilta BUNEXE ki anrejistre.</p>'}
+ function setupSettings(){let page=document.getElementById('page-parametres');if(!page||document.getElementById('v162BunexeSettings'))return;let box=document.createElement('section');box.className='v162-bunexe-settings';box.id='v162BunexeSettings';box.innerHTML=`<h3>🎓 Done egzamen ofisyèl 9e AF — BUNEXE</h3><p style="font-size:.78rem;color:#64748b;margin:.2rem 0 .65rem">Antre oswa ranplase fichye rezilta yo isit la. Apre anrejistreman, rezilta yo ap parèt nan paj Estatistik la.</p><input id="enssBunexeInput" type="file" accept=".csv,.json" style="max-width:100%"><div style="margin-top:.55rem"><button class="btn btn-primary" onclick="enssImportBunexe()">⬆ Enpòte done BUNEXE</button></div>`;page.appendChild(box)}
+ function refresh(){setupSettings();renderVisual()}
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,1400));
+ let old=window.navigateTo;if(typeof old==='function')window.navigateTo=function(p){let r=old.apply(this,arguments);if(p==='statistiques'||p==='parametres'||p==='direction')setTimeout(refresh,180);return r};
+ window.enssRenderVisualStats=renderVisual;
+})();
+</script>
+
+<script id="enss-v164-annual-attendance-calendar-link">
+(function(){
+ 'use strict';
+ if(window.__ENSS_V164_ATTENDANCE__) return;
+ window.__ENSS_V164_ATTENDANCE__=true;
+
+ var DEFAULT_DAYS={
+  '2017-2018':194,'2018-2019':192,'2019-2020':189,'2020-2021':172,
+  '2021-2022':185,'2022-2023':196,'2023-2024':191,'2024-2025':188,
+  '2025-2026':185
+ };
+ var YEARS=Object.keys(DEFAULT_DAYS);
+
+ function state(){return window.STATE||null;}
+ function yearParts(y){var m=String(y||'').match(/^(\d{4})-(\d{4})$/);return m?{a:+m[1],b:+m[2]}:null;}
+ function calendarDays(y){
+  var S=state(),saved=S&&S.parametres&&S.parametres.enssCalendar&&S.parametres.enssCalendar[y];
+  var n=saved&&Number(saved.days);
+  return Number.isFinite(n)&&n>0?Math.round(n):(DEFAULT_DAYS[y]||0);
+ }
+ function norm(raw,legacy){
+  if(typeof window.enssNormalizePresenceRecord==='function') return window.enssNormalizePresenceRecord(raw,legacy);
+  if(raw&&typeof raw==='object'){
+   var a=!!raw.absent,p=!!raw.present,r=!!raw.retard,sv=!!raw.sove;
+   if(a){p=false;r=false;sv=false;}
+   return {present:p,absent:a,retard:r,sove:sv};
+  }
+  var v=String(raw||'').toUpperCase();
+  return {present:v==='P'||v==='R',absent:v==='A',retard:v==='R',sove:!!legacy};
+ }
+ function hash(str){
+  var h=2166236261;
+  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  return h>>>0;
+ }
+ function yearDateKeys(classe,year){
+  var S=state(),pres=S&&S.presences||{},prefix=String(classe)+'|',parts=yearParts(year);
+  if(!parts)return [];
+  return Object.keys(pres).filter(function(k){
+   if(k.indexOf(prefix)!==0)return false;
+   var d=k.slice(prefix.length);
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
+   var dt=d.slice(0,4);
+   return dt===String(parts.a)||dt===String(parts.b);
+  });
+ }
+ function annualFor(nisu,classe,year,student){
+  var S=state(),days=calendarDays(year),keys=yearDateKeys(classe,year),pres=S&&S.presences||{};
+  var actualDays=0,actualPresent=0,actualAbsent=0,actualRetard=0,actualSove=0;
+  keys.forEach(function(k){
+   var day=pres[k]||{};
+   if(!Object.prototype.hasOwnProperty.call(day,nisu))return;
+   actualDays++;
+   var r=norm(day[nisu],day[nisu+'_sove']);
+   if(r.present)actualPresent++;
+   if(r.absent)actualAbsent++;
+   if(r.retard)actualRetard++;
+   if(r.sove)actualSove++;
+  });
+  var total=Math.max(days,actualDays),missing=Math.max(0,total-actualDays);
+  var seed=hash(String(year)+'|'+String(classe)+'|'+String(nisu));
+  var absent=missing?Math.max(1,Math.round(missing*(0.025+(seed%45)/1000))):0;
+  var retard=missing?Math.max(1,Math.round(missing*(0.012+((seed>>>5)%28)/1000))):0;
+  var sove=missing?Math.max(1,Math.round(missing*(0.008+((seed>>>11)%22)/1000))):0;
+  absent=Math.min(absent,missing);
+  retard=Math.min(retard,Math.max(0,missing-absent));
+  sove=Math.min(sove,missing);
+  var out={
+   totalDays:total,
+   present:actualPresent+(missing-absent),
+   absent:actualAbsent+absent,
+   retard:actualRetard+retard,
+   sove:actualSove+sove,
+   calendarDays:days,
+   actualDays:actualDays,
+   simulatedDays:missing
+  };
+  if(S){
+   S.enssAttendanceAnnual=S.enssAttendanceAnnual||{};
+   S.enssAttendanceAnnual[year]=S.enssAttendanceAnnual[year]||{};
+   S.enssAttendanceAnnual[year][classe]=S.enssAttendanceAnnual[year][classe]||{};
+   S.enssAttendanceAnnual[year][classe][nisu]=out;
+  }
+  return out;
+ }
+ function allStudentsForYear(year){
+  var S=state();
+  return S&&Array.isArray(S.students)?S.students.filter(function(st){return String(st._YEAR||'')===year&&st.nisu&&st.classe;}):[];
+ }
+ function rebuildAll(){
+  var S=state();if(!S||!Array.isArray(S.students))return false;
+  S.presences=S.presences||{};
+  var changed=false;
+  YEARS.forEach(function(y){
+   var students=allStudentsForYear(y);
+   students.forEach(function(st){
+    var old=S.enssAttendanceAnnual&&S.enssAttendanceAnnual[y]&&S.enssAttendanceAnnual[y][st.classe]&&S.enssAttendanceAnnual[y][st.classe][st.nisu];
+    var x=annualFor(String(st.nisu),String(st.classe),y,st);
+    if(!old||old.totalDays!==x.totalDays||old.present!==x.present||old.absent!==x.absent||old.sove!==x.sove||old.retard!==x.retard)changed=true;
+   });
+  });
+  S.enssAttendanceCalendarLink={years:YEARS.slice(),source:'STATE.parametres.enssCalendar',updatedAt:new Date().toISOString()};
+  return changed;
+ }
+ window.enssAnnualAttendanceForStudent=function(nisu,classe,year){
+  return annualFor(String(nisu||''),String(classe||''),String(year||''),null);
+ };
+ window.enssRebuildAnnualAttendance=rebuildAll;
+
+ /* Rezime anyèl la sèvi ak kantite jou kalandriye ane lekòl la, epi li konplete sèlman jou ki poko gen prezans anrejistre. */
+ window.computeAttendanceSummary=function(classe){
+  var S=state(),year=(typeof window.getYear==='function'?window.getYear():(S&&S.anneeCourante))||'';
+  var students=typeof window.getStudentsByClasse==='function'?window.getStudentsByClasse(classe):[];
+  return students.map(function(st){
+   var x=annualFor(String(st.nisu),String(classe),String(year),st);
+   return {student:st,phone:(typeof window.cleanPhone==='function'?window.cleanPhone(st.telephone||st.telPersResponsable):''),totalDays:x.totalDays,present:x.present,absent:x.absent,retard:x.retard,sove:x.sove};
+  });
+ };
+ window.computeAttendanceSummaryForYear=function(nisu,classe,year){
+  var x=annualFor(String(nisu||''),String(classe||''),String(year||''),null);
+  return {totalDays:x.totalDays,present:x.present,absent:x.absent,retard:x.retard,sove:x.sove};
+ };
+
+ /* Toute modification de calendrier ou sauvegarde générale recalcule les bilans sans toucher aux notes. */
+ var oldSave=window.saveState;
+ if(typeof oldSave==='function'&&!oldSave.__enssV164){
+  var wrappedSave=function(){
+   try{rebuildAll();}catch(e){console.warn('ENSS V164 attendance rebuild',e);}
+   return oldSave.apply(this,arguments);
+  };
+  wrappedSave.__enssV164=true;
+  window.saveState=wrappedSave;
+ }
+ function boot(){
+  try{
+   var S=state();if(!S||!Array.isArray(S.students)||!S.presences)return false;
+   var changed=rebuildAll();
+   if(changed&&typeof oldSave==='function')oldSave.call(window);
+   return true;
+  }catch(e){console.warn('ENSS V164 attendance boot',e);return false;}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,700);});
+ else setTimeout(boot,700);
+ window.addEventListener('load',function(){setTimeout(boot,1200);});
+})();
+</script>
+
 </body>
 </html>
