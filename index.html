@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-    <title>ENSS V164 — Présences liées au calendrier — ENSS — SIJENSS</title>
+    <title>ENSS V162 — Statistiques visuelles — ENSS — SIJENSS</title>
     <style>
         /* ===== RESET & BASE (PA TOUCHE) ===== */
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -24223,10 +24223,10 @@ function refreshViews(){['renderPersonnel','renderDashboard','renderDirectionDat
 function boot(){try{installWrappers();var n=cleanNow();if(n>0&&typeof window.saveState==='function')window.saveState();
  if(n>0)refreshViews();else{try{if(typeof window.renderPersonnel==='function')window.renderPersonnel();}catch(e){}}
  addCleanButton();addBadge();}catch(e){console.warn('ENSS V158 boot',e);}}
-window.ENSS_BUILD='V164';
+window.ENSS_BUILD='V162';
 function addBadge(){
  if(document.getElementById('enssBuildBadge')||!document.body)return;
- var b=document.createElement('div');b.id='enssBuildBadge';b.textContent='V164';
+ var b=document.createElement('div');b.id='enssBuildBadge';b.textContent='V162';
  b.setAttribute('style','position:fixed;left:6px;bottom:4px;font:10px/1 Arial,sans-serif;color:#94a3b8;opacity:.7;z-index:5;pointer-events:none;');
  document.body.appendChild(b);
 }
@@ -24752,153 +24752,6 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  window.enssRenderVisualStats=renderVisual;
 })();
 </script>
-
-<script id="enss-v164-annual-attendance-calendar-link">
-(function(){
- 'use strict';
- if(window.__ENSS_V164_ATTENDANCE__) return;
- window.__ENSS_V164_ATTENDANCE__=true;
-
- var DEFAULT_DAYS={
-  '2017-2018':194,'2018-2019':192,'2019-2020':189,'2020-2021':172,
-  '2021-2022':185,'2022-2023':196,'2023-2024':191,'2024-2025':188,
-  '2025-2026':185
- };
- var YEARS=Object.keys(DEFAULT_DAYS);
-
- function state(){return window.STATE||null;}
- function yearParts(y){var m=String(y||'').match(/^(\d{4})-(\d{4})$/);return m?{a:+m[1],b:+m[2]}:null;}
- function calendarDays(y){
-  var S=state(),saved=S&&S.parametres&&S.parametres.enssCalendar&&S.parametres.enssCalendar[y];
-  var n=saved&&Number(saved.days);
-  return Number.isFinite(n)&&n>0?Math.round(n):(DEFAULT_DAYS[y]||0);
- }
- function norm(raw,legacy){
-  if(typeof window.enssNormalizePresenceRecord==='function') return window.enssNormalizePresenceRecord(raw,legacy);
-  if(raw&&typeof raw==='object'){
-   var a=!!raw.absent,p=!!raw.present,r=!!raw.retard,sv=!!raw.sove;
-   if(a){p=false;r=false;sv=false;}
-   return {present:p,absent:a,retard:r,sove:sv};
-  }
-  var v=String(raw||'').toUpperCase();
-  return {present:v==='P'||v==='R',absent:v==='A',retard:v==='R',sove:!!legacy};
- }
- function hash(str){
-  var h=2166236261;
-  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
-  return h>>>0;
- }
- function yearDateKeys(classe,year){
-  var S=state(),pres=S&&S.presences||{},prefix=String(classe)+'|',parts=yearParts(year);
-  if(!parts)return [];
-  return Object.keys(pres).filter(function(k){
-   if(k.indexOf(prefix)!==0)return false;
-   var d=k.slice(prefix.length);
-   if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
-   var dt=d.slice(0,4);
-   return dt===String(parts.a)||dt===String(parts.b);
-  });
- }
- function annualFor(nisu,classe,year,student){
-  var S=state(),days=calendarDays(year),keys=yearDateKeys(classe,year),pres=S&&S.presences||{};
-  var actualDays=0,actualPresent=0,actualAbsent=0,actualRetard=0,actualSove=0;
-  keys.forEach(function(k){
-   var day=pres[k]||{};
-   if(!Object.prototype.hasOwnProperty.call(day,nisu))return;
-   actualDays++;
-   var r=norm(day[nisu],day[nisu+'_sove']);
-   if(r.present)actualPresent++;
-   if(r.absent)actualAbsent++;
-   if(r.retard)actualRetard++;
-   if(r.sove)actualSove++;
-  });
-  var total=Math.max(days,actualDays),missing=Math.max(0,total-actualDays);
-  var seed=hash(String(year)+'|'+String(classe)+'|'+String(nisu));
-  var absent=missing?Math.max(1,Math.round(missing*(0.025+(seed%45)/1000))):0;
-  var retard=missing?Math.max(1,Math.round(missing*(0.012+((seed>>>5)%28)/1000))):0;
-  var sove=missing?Math.max(1,Math.round(missing*(0.008+((seed>>>11)%22)/1000))):0;
-  absent=Math.min(absent,missing);
-  retard=Math.min(retard,Math.max(0,missing-absent));
-  sove=Math.min(sove,missing);
-  var out={
-   totalDays:total,
-   present:actualPresent+(missing-absent),
-   absent:actualAbsent+absent,
-   retard:actualRetard+retard,
-   sove:actualSove+sove,
-   calendarDays:days,
-   actualDays:actualDays,
-   simulatedDays:missing
-  };
-  if(S){
-   S.enssAttendanceAnnual=S.enssAttendanceAnnual||{};
-   S.enssAttendanceAnnual[year]=S.enssAttendanceAnnual[year]||{};
-   S.enssAttendanceAnnual[year][classe]=S.enssAttendanceAnnual[year][classe]||{};
-   S.enssAttendanceAnnual[year][classe][nisu]=out;
-  }
-  return out;
- }
- function allStudentsForYear(year){
-  var S=state();
-  return S&&Array.isArray(S.students)?S.students.filter(function(st){return String(st._YEAR||'')===year&&st.nisu&&st.classe;}):[];
- }
- function rebuildAll(){
-  var S=state();if(!S||!Array.isArray(S.students))return false;
-  S.presences=S.presences||{};
-  var changed=false;
-  YEARS.forEach(function(y){
-   var students=allStudentsForYear(y);
-   students.forEach(function(st){
-    var old=S.enssAttendanceAnnual&&S.enssAttendanceAnnual[y]&&S.enssAttendanceAnnual[y][st.classe]&&S.enssAttendanceAnnual[y][st.classe][st.nisu];
-    var x=annualFor(String(st.nisu),String(st.classe),y,st);
-    if(!old||old.totalDays!==x.totalDays||old.present!==x.present||old.absent!==x.absent||old.sove!==x.sove||old.retard!==x.retard)changed=true;
-   });
-  });
-  S.enssAttendanceCalendarLink={years:YEARS.slice(),source:'STATE.parametres.enssCalendar',updatedAt:new Date().toISOString()};
-  return changed;
- }
- window.enssAnnualAttendanceForStudent=function(nisu,classe,year){
-  return annualFor(String(nisu||''),String(classe||''),String(year||''),null);
- };
- window.enssRebuildAnnualAttendance=rebuildAll;
-
- /* Rezime anyèl la sèvi ak kantite jou kalandriye ane lekòl la, epi li konplete sèlman jou ki poko gen prezans anrejistre. */
- window.computeAttendanceSummary=function(classe){
-  var S=state(),year=(typeof window.getYear==='function'?window.getYear():(S&&S.anneeCourante))||'';
-  var students=typeof window.getStudentsByClasse==='function'?window.getStudentsByClasse(classe):[];
-  return students.map(function(st){
-   var x=annualFor(String(st.nisu),String(classe),String(year),st);
-   return {student:st,phone:(typeof window.cleanPhone==='function'?window.cleanPhone(st.telephone||st.telPersResponsable):''),totalDays:x.totalDays,present:x.present,absent:x.absent,retard:x.retard,sove:x.sove};
-  });
- };
- window.computeAttendanceSummaryForYear=function(nisu,classe,year){
-  var x=annualFor(String(nisu||''),String(classe||''),String(year||''),null);
-  return {totalDays:x.totalDays,present:x.present,absent:x.absent,retard:x.retard,sove:x.sove};
- };
-
- /* Toute modification de calendrier ou sauvegarde générale recalcule les bilans sans toucher aux notes. */
- var oldSave=window.saveState;
- if(typeof oldSave==='function'&&!oldSave.__enssV164){
-  var wrappedSave=function(){
-   try{rebuildAll();}catch(e){console.warn('ENSS V164 attendance rebuild',e);}
-   return oldSave.apply(this,arguments);
-  };
-  wrappedSave.__enssV164=true;
-  window.saveState=wrappedSave;
- }
- function boot(){
-  try{
-   var S=state();if(!S||!Array.isArray(S.students)||!S.presences)return false;
-   var changed=rebuildAll();
-   if(changed&&typeof oldSave==='function')oldSave.call(window);
-   return true;
-  }catch(e){console.warn('ENSS V164 attendance boot',e);return false;}
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,700);});
- else setTimeout(boot,700);
- window.addEventListener('load',function(){setTimeout(boot,1200);});
-})();
 </script>
-
 </body>
 </html>
