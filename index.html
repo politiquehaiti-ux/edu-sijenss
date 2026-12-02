@@ -894,6 +894,28 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
             <div class="page active" id="page-accueil">
                 <div id="accueilBannerContainer" class="accueil-banner-container"></div>
 
+                <section class="enss-akey-hero" style="margin:.6rem 0;padding:1rem 1.1rem;border-radius:14px;background:linear-gradient(135deg,#0b3d62,#1565c0 60%,#1e88e5);color:#fff;box-shadow:0 6px 18px rgba(11,61,98,.18);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap">
+                        <div>
+                            <div style="font-size:.72rem;letter-spacing:.08em;opacity:.85;font-weight:700">MINISTÈ DE L'ÉDUCATION NATIONALE • EFACAP DE SAINTE-SUZANNE</div>
+                            <div style="font-size:1.25rem;font-weight:900;margin:.2rem 0">École Nationale de Sainte-Suzanne (ENSS)</div>
+                            <div style="font-size:.8rem;opacity:.92">Platfòm jesyon pedagojik, administratif ak sipèvizyon — Ane lekòl 2025-2026</div>
+                        </div>
+                        <div style="text-align:right;font-size:.78rem;background:rgba(255,255,255,.14);padding:.5rem .7rem;border-radius:10px">
+                            <div><strong>Direktè:</strong> Joseph Mary CHARLES</div>
+                            <div><strong>Kòd:</strong> 043 290 100 808</div>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem;margin-top:.8rem">
+                        <div onclick="navigateTo('dashboard')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">📊 Tablo bò</div>
+                        <div onclick="navigateTo('classes')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">🏫 Klas yo</div>
+                        <div onclick="navigateTo('direction')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">🏛️ Direksyon</div>
+                        <div onclick="navigateTo('supervision')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">🎓 Sipèvizyon</div>
+                        <div onclick="navigateTo('calendrier')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">🗓️ Kalandriye</div>
+                        <div onclick="navigateTo('parametres')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">⚙️ Paramèt</div>
+                    </div>
+                </section>
+
                 <!-- KONEKSYON ANLINYE (ranplase ansyen paj koneksyon an) -->
                 <div class="card" id="inlineLoginCard" style="padding:0.5rem 0.7rem;margin-bottom:0.6rem;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
                     <span style="font-size:0.75rem;font-weight:600;">👤 Idantite:</span>
@@ -1021,6 +1043,14 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                         <span class="badge badge-primary" id="dashYearBadge"></span>
                     </div>
                     <div id="dashStats" class="grid grid-4 mb-2" style="gap:0.6rem;"></div>
+
+                    <div class="card" id="enssDirInfo2025Card" style="padding:0.8rem;margin-top:0.6rem;border-left:4px solid #1565c0;background:linear-gradient(135deg,#eef6ff,#fff);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+                            <h5 style="font-size:0.95rem;margin:0">🏛️ Direction - Enfòmasyon jeneral 2025-2026</h5>
+                            <span class="badge badge-primary">Ane 2025-2026</span>
+                        </div>
+                        <div id="enssDirInfo2025" style="margin-top:.5rem"></div>
+                    </div>
 
                     <!-- Zòn Excellence -->
                     <div class="excellence-card" id="excellenceContainer">
@@ -1805,16 +1835,11 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                         </div>
                     </div>
                     <div class="enss-supervision-stats" id="enssSupervisionStats"></div>
-                    <div class="enss-supervision-actions enss-sup-categories" aria-label="Dosye sipèvizyon" style="margin:10px 0;display:flex;flex-wrap:wrap;gap:6px">
-                        <button class="btn btn-primary" type="button" onclick="enssSupervisionNew('observation')">＋ Obsèvasyon klas</button>
-                        <button class="btn" type="button" onclick="enssSupervisionNew('planification')">📅 Planifikasyon vizit</button>
-                        <button class="btn" type="button" onclick="enssSupervisionNew('preparation')">📘 Kontwòl preparasyon</button>
-                        <button class="btn" type="button" onclick="enssSupervisionNew('evaluation')">📝 Swivi evalyasyon</button>
-                        <button class="btn" type="button" onclick="enssSupervisionNew('accompagnement')">🤝 Sipò / fòmasyon</button>
-                        <button class="btn" type="button" onclick="enssSupervisionNew('rapport')">📑 Rapò jeneral</button>
+                    <div class="enss-sup-categories-grid" id="enssSupCategoriesGrid" style="margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px"></div>
+                    <div class="enss-supervision-actions" style="margin:10px 0;display:flex;flex-wrap:wrap;gap:6px">
                         <button class="btn btn-info" type="button" onclick="enssSupervisionPrint()">🖨 Enprime rapò filtre</button>
                         <button class="btn btn-success" type="button" onclick="enssSupervisionPDF()">📄 PDF / Sove kòm PDF</button>
-                        <button class="btn btn-warning" type="button" onclick="enssSupervisionExportWord()">📝 Word</button>
+                        <button class="btn btn-warning" type="button" onclick="enssSupervisionExportWord()">📘 Word</button>
                     </div>
                     <div class="enss-supervision-filters">
                         <div><label for="enssSupFilterYear">Ane lekòl</label><select id="enssSupFilterYear" onchange="enssSupervisionRender()"></select></div>
@@ -22330,7 +22355,7 @@ body{ line-height:1.55; }
       '<div><label for="enssSupDifficulties">Difikilte / bezwen obsève</label><textarea id="enssSupDifficulties" placeholder="Obstak, bezwen elèv oswa anseyan…">'+esc(r.difficultes||'')+'</textarea></div>'+
       '<div><label for="enssSupRecommendations">Rekòmandasyon ak aksyon pou pran</label><textarea id="enssSupRecommendations" placeholder="Aksyon, moun responsab, delè…">'+esc(r.recommandations||'')+'</textarea></div>'+
       '<div class="wide"><label for="enssSupFollowup">Dat / plan swivi</label><textarea id="enssSupFollowup" placeholder="Dat pwochen vizit, sipò oswa fòmasyon ki nesesè…">'+esc(r.suivi||'')+'</textarea></div>'+
-      '<div class="wide" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn btn-success" onclick="enssSupervisionSave()">💾 Anrejistre obsèvasyon</button><button type="button" class="btn btn-secondary" onclick="enssSupervisionCancel()">Anile</button></div></div></div>';
+      '<div class="wide" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn btn-success" onclick="enssSupervisionSave()">💾 Anrejistre epi fèmen</button><button type="button" class="btn btn-info" onclick="enssSupervisionPDF()">🖨 Enprime / PDF</button><button type="button" class="btn btn-warning" onclick="enssSupervisionExportWord()">📘 Word</button><button type="button" class="btn btn-secondary" onclick="enssSupervisionCancel()">Anile</button></div></div></div>';
     wrap.scrollIntoView({behavior:'smooth',block:'start'});
   }
   window.enssSupervisionCancel=function(){editingId=null;var w=document.getElementById('enssSupervisionFormWrap');if(w){w.hidden=true;w.innerHTML='';}};
@@ -23921,7 +23946,10 @@ var css=document.createElement('style');css.id='enss-espace-ecole';css.textConte
 '#page-direction .direction-mini-band:hover{background:#eaf4fb!important;border-color:#8fb7d4!important;box-shadow:0 8px 20px #2876a622}'+
 '#directionDashStats>*{border-radius:15px!important;border:1px solid #e0e9ee!important;box-shadow:0 7px 20px #1832470a}';
 document.head.appendChild(css);
-function hero(){var pg=document.getElementById('page-direction');if(!pg)return;var h=document.getElementById('spHero');if(!h){h=document.createElement('div');h.id='spHero';h.className='sp-hero';pg.insertBefore(h,pg.firstChild);}
+function hero(){var pg=document.getElementById('page-direction');if(!pg)return;
+ document.querySelectorAll('#page-calendrier').forEach(function(el,i){if(i>0)el.remove();});
+ document.querySelectorAll('#enssCalendarBand').forEach(function(el,i){if(i>0)el.remove();});
+ document.querySelectorAll('#enssStatsBand').forEach(function(el,i){if(i>0)el.remove();});var h=document.getElementById('spHero');if(!h){h=document.createElement('div');h.id='spHero';h.className='sp-hero';pg.insertBefore(h,pg.firstChild);}
  var n=(document.getElementById('persistentSchoolName')||{}).textContent||'ECOLE NATIONALE DE SAINTE-SUZANNE (ENSS)',y='';try{y=getYear();}catch(e){}
  h.innerHTML='<div><span class="sp-kicker">ESPACE ÉCOLE · DIRECTION</span><h2>'+E(n)+'</h2><p>Pilotage administratif, financier et pédagogique de l\'établissement'+(y?' — année scolaire '+E(y):'')+'.</p></div><div class="sp-seal">ENSS<small>DIRECTION</small></div>';}
 var oN=window.navigateTo;if(typeof oN==='function')window.navigateTo=function(p){var r=oN.apply(this,arguments);if(p==='direction')setTimeout(hero,40);if(p==='parametres')setTimeout(defCtl,200);return r;};
@@ -25091,6 +25119,88 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
 })();
 </script>
 
+
+<script>
+/* ENSS V167 — Sipèvizyon pedagojik òganize, Enfòmasyon Direksyon 2025-2026, netwayaj doublon. */
+(function(){
+ 'use strict';
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ var CATS=[
+  {id:'planification',icon:'📅',title:'Planifikasyon vizit',desc:'Dat, klas, anseyan, objektif vizit la ak preparasyon Direksyon an.'},
+  {id:'preparation',icon:'📘',title:'Kontwòl preparasyon',desc:'Kaye tèks, pwogram, objektif, materyèl didaktik ak preparasyon leson an.'},
+  {id:'evaluation',icon:'📝',title:'Swivi evalyasyon',desc:'Evalyasyon, rezilta elèv yo, difikilte ak mezi korektif.'},
+  {id:'accompagnement',icon:'🤝',title:'Sipò / fòmasyon',desc:'Konsèy, demonstrasyon, fòmasyon ak sipò pedagojik bay anseyan an.'},
+  {id:'rapport',icon:'📑',title:'Rapò jeneral',desc:'Rezime vizit la, konsta, analiz, desizyon ak plan swivi a.'}
+ ];
+ var MODELS={
+  planification:{title:'MODÈL — PLANIFIKASYON VIZIT',fields:[['Dat vizit','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Objektif vizit la','________________________________'],['Preparasyon Direksyon an','________________________________'],['Moun responsab','________________'],['Delè / pwochen dat','____ / ____ / ______']]},
+  preparation:{title:'MODÈL — KONTWÒL PREPARASYON',fields:[['Dat','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Kaye tèks / pwogram','________________________________'],['Objektif leson an','________________________________'],['Materyèl didaktik','________________________________'],['Obsèvasyon / rekòmandasyon','________________________________']]},
+  evaluation:{title:'MODÈL — SWIVI EVALYASYON',fields:[['Dat','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Kalite evalyasyon an','________________________________'],['Rezilta elèv yo','________________________________'],['Difikilte obsève','________________________________'],['Mezi korektif','________________________________']]},
+  accompagnement:{title:'MODÈL — SIPÒ / FÒMASYON',fields:[['Dat','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Sipò / fòmasyon bay','________________________________'],['Resous ki itilize','________________________________'],['Rezilta / pwogrè','________________________________'],['Pwochen aksyon','________________________________']]},
+  rapport:{title:'MODÈL — RAPÒ JENERAL',fields:[['Dat vizit','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Rezime vizit la','________________________________'],['Konsta jeneral','________________________________'],['Desizyon / mezi','________________________________'],['Moun responsab ak delè','________________________________']]}
+ };
+ function list(){return (window.STATE&&Array.isArray(window.STATE.pedagogicalSupervisions))?window.STATE.pedagogicalSupervisions:[];}
+ function yearOf(r){return String(r.annee||r._YEAR||'');}
+ function is2025(r){return yearOf(r)==='2025-2026';}
+ window.enssSupViewModel=function(t){
+  var m=MODELS[t]||MODELS.planification;var w=document.getElementById('enssSupervisionFormWrap');if(!w)return;
+  w.hidden=false;
+  w.innerHTML='<div class="enss-sup-form"><div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><h4>'+esc(m.title)+'</h4><button class="btn btn-secondary" onclick="enssSupervisionCancel()">Fèmen</button></div><div class="enss-sup-form-grid">'+m.fields.map(function(f){return '<div><label>'+esc(f[0])+'</label><div style="font-size:.8rem;color:#263f52;white-space:pre-wrap">'+esc(f[1])+'</div></div>';}).join('')+'</div><div style="margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn btn-primary" onclick="enssSupNewForm(\''+t+'\')">📄 Fòm vid</button><button class="btn btn-info" onclick="enssSupViewFilled(\''+t+'\')">📋 Dosye ranpli</button></div></div>';
+  w.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ window.enssSupNewForm=function(t){if(typeof window.enssSupervisionNew==='function')window.enssSupervisionNew(t);};
+ window.enssSupViewFilled=function(t){
+  var w=document.getElementById('enssSupervisionFormWrap');if(!w)return;
+  var rows=list().filter(function(r){return (r.type||'observation')===t;}).sort(function(a,b){return String(b.dateVisite||'').localeCompare(String(a.dateVisite||''));});
+  w.hidden=false;
+  w.innerHTML='<div class="enss-sup-form"><div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><h4>📋 Dosye ranpli — '+esc((MODELS[t]||{title:''}).title.replace('MODÈL — ',''))+'</h4><button class="btn btn-secondary" onclick="enssSupervisionCancel()">Fèmen</button></div>'+(rows.length?'<div class="enss-sup-form-grid">'+rows.map(function(r){return '<div class="wide"><label>'+esc(r.dateVisite||'')+' — '+esc(r.classe||'')+' — '+esc(r.enseignant||'')+'</label><div style="font-size:.76rem;white-space:pre-wrap;color:#263f52">'+esc([r.objectif,r.pointsForts,r.difficultes,r.preparationDetails,r.evaluationDetails,r.accompagnementDetails,r.rapportDetails,r.decisions].filter(Boolean).join(' | ')||'—')+'</div><div style="margin-top:.35rem;display:flex;gap:.35rem;flex-wrap:wrap"><button class="btn btn-primary" onclick="enssSupervisionView(\''+esc(r.id)+'\')">Gade / modifye</button><button class="btn btn-info" onclick="enssSupervisionPrintOne(\''+esc(r.id)+'\')">🖨 Enprime / PDF</button><button class="btn btn-warning" onclick="enssSupervisionWordOne(\''+esc(r.id)+'\')">📘 Word</button></div></div>';}).join('')+'</div>':'<p style="font-size:.8rem;color:#64748b">Pa gen dosye ranpli pou kategori sa a. Klike « Fòm vid » pou kòmanse yon nouvo dosye.</p>')+'<div style="margin-top:.7rem"><button class="btn btn-primary" onclick="enssSupNewForm(\''+t+'\')">＋ Nouvo dosye</button></div></div>';
+  w.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ function renderCats(){
+  var host=document.getElementById('enssSupCategoriesGrid');if(!host)return;
+  host.innerHTML=CATS.map(function(c){
+   var n=list().filter(function(r){return (r.type||'observation')===c.id;}).length;
+   return '<div class="card" style="padding:.7rem;border-top:3px solid #1565c0"><div style="font-size:1.05rem">'+c.icon+' <strong>'+esc(c.title)+'</strong></div><div style="font-size:.72rem;color:#64748b;margin:.25rem 0 .5rem">'+esc(c.desc)+'</div><div style="font-size:.72rem;margin-bottom:.45rem"><strong>'+n+'</strong> dosye ranpli</div><div style="display:flex;gap:.3rem;flex-wrap:wrap"><button class="btn" style="padding:.2rem .45rem;font-size:.7rem" onclick="enssSupViewModel(\''+c.id+'\')">👁 Gade modèl</button><button class="btn btn-primary" style="padding:.2rem .45rem;font-size:.7rem" onclick="enssSupNewForm(\''+c.id+'\')">📄 Fòm vid</button><button class="btn btn-info" style="padding:.2rem .45rem;font-size:.7rem" onclick="enssSupViewFilled(\''+c.id+'\')">📋 Ranpli</button></div></div>';
+  }).join('');
+ }
+ var oldRender=window.enssSupervisionRender;
+ window.enssSupervisionRender=function(){var r=oldRender?oldRender.apply(this,arguments):undefined;renderCats();return r;};
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(renderCats,900);setTimeout(renderCats,2200);});
+
+ /* Direction - Enfòmasyon jeneral 2025-2026 sou Akèy la */
+ function renderDir2025(){
+  var host=document.getElementById('enssDirInfo2025');if(!host||!window.STATE)return;
+  var st=(Array.isArray(STATE.students)?STATE.students:[]).filter(function(x){return String(x._YEAR||x.annee||x.anneeScolaire||'')==='2025-2026';});
+  var girls=st.filter(function(x){return String(x.sexe||'').toLowerCase().indexOf('f')===0;}).length;
+  var boys=st.length-girls;
+  var classes=Array.from(new Set(st.map(function(x){return x.classe;}).filter(Boolean)));
+  var exc=st.filter(function(x){var m=Number(x.moyenne||x.moy||0);return m>74.99;}).length;
+  var sup=list().filter(is2025).length;
+  host.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem">'
+   +['Elèv 2025-2026|'+st.length,'Tifi|'+girls,'Tigason|'+boys,'Klas|'+classes.length,'Ekselans|'+exc,'Dosye sipèvizyon|'+sup].map(function(x){var p=x.split('|');return '<div style="background:#fff;border:1px solid #dbe7f3;border-radius:10px;padding:.55rem;text-align:center"><div style="font-size:1.15rem;font-weight:900;color:#1565c0">'+esc(p[1])+'</div><div style="font-size:.68rem;color:#64748b">'+esc(p[0])+'</div></div>';}).join('')
+   +'</div><p style="font-size:.7rem;color:#64748b;margin:.45rem 0 0">Done yo baze sou dosye elèv, klas ak sipèvizyon ki anrejistre pou ane 2025-2026 la.</p>';
+ }
+ var oldNav=window.navigateTo;
+ window.navigateTo=function(p){var r=oldNav?oldNav.apply(this,arguments):undefined;if(p==='accueil'||p==='direction')setTimeout(renderDir2025,250);return r;};
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(renderDir2025,1000);setTimeout(renderDir2025,2500);});
+
+ /* Netwayaj doublon ki pa sèvi — idantik ID / NISU + ane */
+ function dedupe(arr,keyFn){
+  if(!Array.isArray(arr))return 0;var seen={},out=[],n=0;
+  arr.forEach(function(x){var k=keyFn(x);if(k&&seen[k]){n++;return;}if(k)seen[k]=1;out.push(x);});
+  if(n)arr.length=0;Array.prototype.push.apply(arr,out);return n;
+ }
+ function cleanup(){
+  var S=window.STATE;if(!S)return;var changed=0;
+  changed+=dedupe(S.pedagogicalSupervisions,function(x){return x&&x.id?'sup:'+x.id:null;});
+  changed+=dedupe(S.students,function(x){return x&&x.nisu?'stu:'+String(x.nisu)+'|'+String(x._YEAR||x.annee||x.anneeScolaire||''):null;});
+  changed+=dedupe(S.personnel,function(x){return x&&x.id?'per:'+x.id:(x&&x.nom?'per:'+String(x.nom)+'|'+String(x.prenom||''):null);});
+  if(changed&&typeof window.saveState==='function'){try{window.saveState();}catch(e){}}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(cleanup,1500);});
+ else setTimeout(cleanup,1500);
+})();
+</script>
 </body>
 </html>
 
