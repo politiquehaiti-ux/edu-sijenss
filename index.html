@@ -895,9 +895,8 @@ img,video,canvas,svg{max-width:100%}
  #topbar{flex-wrap:wrap;gap:.3rem;padding-left:.5rem;padding-right:.5rem}
  #topbar .persistent-efacap-info,#topbar .persistent-school-info{font-size:.6rem;max-width:100%;flex:1 1 100%;order:5}
  #topbar .persistent-efacap-info span,#topbar .persistent-school-info span{display:none}
- .accueil-menu{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:.35rem;padding:.4rem .5rem;-webkit-overflow-scrolling:touch;scrollbar-width:none}
- .accueil-menu::-webkit-scrollbar{display:none}
- .accueil-menu .menu-item{flex:0 0 auto!important;min-height:42px;padding:.35rem .8rem!important;font-size:.76rem!important;white-space:nowrap}
+ .accueil-menu{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:.35rem;padding:.45rem .5rem}
+ .accueil-menu .menu-item{flex:1 1 calc(50% - .35rem)!important;min-width:0;min-height:42px;padding:.4rem .5rem!important;font-size:.76rem!important;white-space:normal;text-align:center;display:flex;align-items:center;justify-content:center}
  .grid-4,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .grid-2{grid-template-columns:1fr!important}
  .stat-card .stat-number{font-size:1.1rem!important}
@@ -25240,7 +25239,6 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  function readS(c){try{return JSON.parse(localStorage.getItem('emploi_'+c)||'{}');}catch(e){return {};}}
  function writeS(c,o){try{localStorage.setItem('emploi_'+c,JSON.stringify(o));}catch(e){}saveLater();}
  function opts(list,sel,ph){return '<option value="">'+esc(ph)+'</option>'+list.map(function(o){return '<option value="'+esc(o.v)+'"'+(String(o.v)===String(sel)?' selected':'')+'>'+esc(o.l)+'</option>';}).join('');}
-
  function enhanceCell(cell,classe,subs,teachers,low,uid){
   var h=cell.getAttribute('data-heure'),d=cell.getAttribute('data-jour'),cellKey=h+'_'+d;
   var saved=readS(classe),cur=saved[cellKey];
@@ -25401,8 +25399,6 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  function printHtml(html){var w=window.open('','_blank');if(!w){alert('Navigatè a bloke fenèt PDF la. Tanpri pèmèt pop-up.');return;}w.document.open();w.document.write(html);w.document.close();setTimeout(function(){w.focus();w.print();},450);}
  function wordHtml(html,name){var blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);}
  function langSelectHtml(id){var l=curLang();return '<select id="'+id+'" style="width:auto;padding:.2rem .4rem;font-size:.75rem;" title="Lang fich la"><option value="fr"'+(l==='fr'?' selected':'')+'>🇫🇷 Français</option><option value="ht"'+(l==='ht'?' selected':'')+'>🇭🇹 Kreyòl</option></select>';}
-
- /* ================== PREPARASYON KOU ================== */
  var PH={
   '📚 Préparation de cours / Leçon':'📚 Preparasyon kou / Leson','🆕 Nouvelle fiche':'🆕 Nouvo fich','💾 Enregistrer':'💾 Anrejistre',
   '📝 Modèle de Fiche de Préparation de Leçon':'📝 Modèl Fich Preparasyon Leson',"Nom de l'école":'Non lekòl la',"Nom de l'enseignant(e)":'Non anseyan an','Date':'Dat','Classe / Niveau':'Klas / Nivo','Discipline (Branche)':'Disiplin (Branch)','Sous-branche':'Sou branch','Durée de la séance':'Dire sesyon an','Titre / Sujet de la leçon':'Tit / Sijè leson an',
@@ -25477,15 +25473,12 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
   w.querySelector('#enssPrepBlankWord').onclick=function(){window.enssPrepWord(true);};
   applyPrepLang(curLang());
  }
-
- /* ================== SIPÈVIZYON PEDAGOJIK ================== */
  var PAL=[['#2563eb','#dbeafe','#eff6ff','#93c5fd'],['#10b981','#dcfce7','#f0fdf4','#86efac'],['#f59e0b','#fef3c7','#fffbeb','#fcd34d'],['#8b5cf6','#ede9fe','#f5f3ff','#c4b5fd'],['#ec4899','#fce7f3','#fff1f2','#f9a8d4'],['#64748b','#e2e8f0','#f8fafc','#cbd5e1']];
  function f(k,ht,fr,type,opts,wide){return {k:k,ht:ht,fr:fr,type:type||'text',opts:opts||null,wide:!!wide};}
  function o(v,ht,fr){return {v:v,ht:ht,fr:fr};}
  var ID_SECTION={ht:'I. Idantifikasyon',fr:'I. Identification',fields:[
   f('dateVisite','Dat','Date','date'),f('heure','Lè','Heure','time'),f('classe','Klas','Classe','class'),f('enseignant','Anseyan','Enseignant(e)','teacher'),f('matiere','Matyè','Matière','subject'),f('visiteur','Obsèvatè / Direktè','Observateur / Directeur','text'),
   f('statut','Estati','Statut','select',[o('Planifié','Planifye','Planifié'),o('Effectué','Reyalize','Effectué'),o('En suivi','An swivi','En suivi')])]};
- var RATE_HT=['1 = Fèb','2','3','4','5 = Ekselan'],RATE_FR=['1 = Faible','2','3','4','5 = Excellent'];
  var SUP={
   planification:{icon:'📅',ht:'Planifikasyon vizit',fr:'Planification de visite',dht:'Dat, klas, anseyan, objektif ak preparasyon Direksyon an.',dfr:'Date, classe, enseignant, objectif et préparation de la Direction.',sections:[ID_SECTION,
    {ht:'II. Objektif ak nati vizit la',fr:'II. Objectif et nature de la visite',fields:[f('typeVisite','Kalite vizit','Type de visite','select',[o('Visite de classe','Vizit klas','Visite de classe'),o('Visite de suivi','Vizit swivi','Visite de suivi'),o('Visite surprise','Vizit sipriz','Visite surprise'),o('Visite conseil','Vizit konsèy','Visite conseil')]),f('duree','Dire vizit la','Durée de la visite','text'),f('objectif','Objektif vizit la','Objectif de la visite','textarea',null,true)]},
@@ -25518,7 +25511,6 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  function subjectsList(){var S=window.STATE||{},out=[];(S.matieres||[]).forEach(function(m){if(m&&m.nom&&out.indexOf(m.nom)<0)out.push(m.nom);});(S.matieresPrescolaire||[]).forEach(function(m){if(m&&m.nom&&out.indexOf(m.nom)<0)out.push(m.nom);});return out;}
  function roleOK(){try{return typeof window.requireAdmin==='function'&&window.requireAdmin('jere sipèvizyon pedagojik');}catch(e){return false;}}
  var editing=null,formType=null,formLang='fr';
-
  function fieldHtml(fd,val,l,pfx){
   var id=pfx+fd.k,label=esc(T(fd,l)),wide=fd.wide?' style="grid-column:1/-1"':'';
   var h='<div class="form-group"'+wide+'><label style="font-size:.65rem;font-weight:700;">'+label+'</label>';
@@ -25592,8 +25584,6 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
   body+=sigBlock(l==='ht'?'Siyati Obsèvatè a':"Signature de l'observateur");
   return wrapDoc(T(sp,l),body);
  }
-
- /* kat kategori yo */
  function renderCats(){
   var host=document.getElementById('enssSupCategoriesGrid');if(!host)return;
   if(!document.getElementById('enssSupLangGlobalWrap')){var lw=document.createElement('div');lw.id='enssSupLangGlobalWrap';lw.style.cssText='display:flex;gap:.4rem;align-items:center;margin:.4rem 0;font-size:.75rem;font-weight:700';lw.innerHTML='🌐 Lang modèl yo : '+langSelectHtml('enssSupLangGlobal');host.parentNode.insertBefore(lw,host);lw.querySelector('select').onchange=function(){setLangStore(this.value);formLang=this.value;renderCats();};}
@@ -25620,11 +25610,148 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  window.enssSupervisionPrintOne=function(id){var r=oneFiche(id);if(r){printHtml(ficheHtml(r.type,r.fiche,false,curLang()));return;}return oPrOne?oPrOne.apply(this,arguments):undefined;};
  window.enssSupervisionWordOne=function(id){var r=oneFiche(id);if(r){wordHtml(ficheHtml(r.type,r.fiche,false,curLang()),'ENSS_'+r.type+'_'+curLang());return;}return oWdOne?oWdOne.apply(this,arguments):undefined;};
  window.enssSupervisionRender=function(){var r=oRender?oRender.apply(this,arguments):undefined;try{renderCats();}catch(e){}return r;};
-
  var nav=window.navigateTo;
  if(typeof nav==='function'&&!nav.__v176)window.navigateTo=(function(oN){var w=function(p){var r=oN.apply(this,arguments);if(p==='preparation')setTimeout(setupPrep,60);if(p==='supervision')setTimeout(function(){try{renderCats();}catch(e){}},120);return r;};w.__v176=true;return w;})(nav);
  document.addEventListener('DOMContentLoaded',function(){setTimeout(setupPrep,800);setTimeout(renderCats,900);});
  if(document.readyState!=='loading'){setTimeout(setupPrep,500);setTimeout(renderCats,700);}
+})();
+</script>
+
+<script>
+/* ENSS V177 — Sijesyon opsyonèl (lis defilan) nan Preparasyon kou ak Sipèvizyon pedagojik. */
+(function(){
+ 'use strict';
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function N(v){return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+ function lang(){var l='fr';try{l=localStorage.getItem('ENSS_FICHE_LANG')||'fr';}catch(e){}return l==='ht'?'ht':'fr';}
+ function pick(arr,l){return (arr||[]).map(function(p){return l==='ht'?p[1]:p[0];});}
+ function optsHtml(list,l){return '<option value="">💡 '+(l==='ht'?'Sijesyon (opsyonèl) — chwazi youn':'Suggestions (optionnel) — choisir')+'</option>'+list.map(function(x){return '<option value="'+esc(x)+'">'+esc(x.length>90?x.slice(0,88)+'…':x)+'</option>';}).join('');}
+ function attach(target,list,mode,l){
+  if(!target||!list||!list.length)return;
+  var old=target.parentNode&&target.parentNode.querySelector('select.enss-sug[data-for="'+target.id+'"]');
+  var s=old||document.createElement('select');s.className='enss-sug';s.setAttribute('data-for',target.id||'');s.setAttribute('aria-label','Suggestions');
+  s.innerHTML=optsHtml(list,l);
+  s.style.cssText='display:block;width:100%;margin-top:3px;font-size:.68rem;padding:2px 4px;border:1px dashed #94a3b8;border-radius:6px;background:#f8fafc;color:#334155;min-height:26px';
+  s.onchange=function(){var v=s.value;if(!v)return;
+   if(mode==='append'&&target.value.trim()){if(target.value.indexOf(v)<0)target.value=target.value.replace(/\s+$/,'')+'\n'+v;}else target.value=v;
+   target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));s.value='';};
+  if(!old)target.insertAdjacentElement('afterend',s);
+ }
+ var GEN={
+  duree:[['30 minutes','30 minit'],['45 minutes','45 minit'],['60 minutes (1 heure)','60 minit (1 è)'],['90 minutes (double séance)','90 minit (de sesyon)']],
+  materiel:[['Tableau, craies et ardoises','Tablo, lakrèy ak adwaz'],["Manuel de l'élève et guide du maître",'Liv elèv la ak gid mèt la'],['Affiches, cartes et images','Afich, kat ak imaj'],['Objets concrets (bâtonnets, jetons, bouchons)','Objè konkrè (bwa, jeton, bouchon)'],["Fiches d'activités",'Fich aktivite'],["Cahier de l'élève",'Kaye elèv la'],['Matériel de mesure (règle, mètre, balance)','Materyèl mezi (règ, mèt, balans)'],['Matériel de récupération','Materyèl rekiperasyon']],
+  prerequis:[['Avoir étudié la leçon précédente','Te etidye leson anvan an'],['Savoir lire et écrire des mots simples','Konn li ak ekri mo senp'],['Connaître les nombres de 0 à 100','Konnen chif soti 0 rive 100'],['Savoir effectuer les opérations de base','Konn fè operasyon debaz yo'],['Savoir observer et décrire','Konn obsève ak dekri'],['Maîtriser le vocabulaire de base du thème',"Metrize vokabilè debaz tèm nan"]],
+  devoir:[["Exercices d'application du manuel (page ...)",'Egzèsis aplikasyon nan liv la (paj ...)'],['Recopier et apprendre le résumé / la règle','Rekopye epi aprann rezime a / règ la'],['Rédiger quelques phrases avec la notion étudiée','Ekri kèk fraz ak nosyon ki etidye a'],['Résoudre trois problèmes semblables','Rezoud twa pwoblèm menm jan'],['Réviser la leçon du jour','Revize leson jodi a'],['Recherche à la maison avec les parents','Rechèch lakay ak paran yo']],
+  a1:[['La participation active des élèves','Patisipasyon aktif elèv yo'],["Les objectifs ont été atteints","Objektif yo atenn"],['Le matériel didactique a facilité la compréhension','Materyèl didaktik la fasilite konpreyansyon'],['Le temps a été bien géré','Tan an byen jere'],["La motivation a capté l'attention",'Motivasyon an kenbe atansyon elèv yo']],
+  a2:[["Quelques élèves n'ont pas maîtrisé la notion",'Kèk elèv pa metrize nosyon an'],['Élèves lents à lire / copier','Elèv ki dousman pou li / kopye'],['Difficultés en calcul ou en lecture','Difikilte nan kalkil oswa lekti'],['Élèves absents ou en retard','Elèv ki absan oswa ki an reta'],['Manque de concentration','Mank konsantrasyon']],
+  a3:[['Réexpliquer la notion avec des exemples concrets','Re-eksplike nosyon an ak egzanp konkrè'],["Prévoir plus d'exercices d'application",'Prevwa plis egzèsis aplikasyon'],['Revoir le prérequis avant de continuer','Revize prereki a anvan kontinye'],['Mieux gérer le temps des étapes','Pi byen jere tan chak etap'],['Utiliser davantage de matériel concret','Sèvi ak plis materyèl konkrè']],
+  stepName:[["1. Révision / Prérequis (5 min)",'1. Revizyon / Prereki (5 min)'],['2. Motivation / Mise en train (5 min)','2. Motivasyon / Mete an tren (5 min)'],['3. Exploration / Développement (15 min)','3. Eksplorasyon / Devlopman (15 min)'],['4. Fixation / Synthèse (10 min)','4. Fiksasyon / Sentèz (10 min)'],['5. Application / Évaluation (10 min)','5. Aplikasyon / Evalyasyon (10 min)'],['6. Clôture / Annonce du devoir (5 min)','6. Fèmti / Anonse devwa a (5 min)']],
+  stepEns:[["Pose des questions pour vérifier les prérequis",'Poze kesyon pou verifye prereki yo'],['Présente une situation problème','Prezante yon sitiyasyon pwoblèm'],["Guide l'observation et l'analyse",'Gide obsèvasyon ak analiz la'],['Explique la règle avec des exemples','Eksplike règ la ak egzanp'],['Fait le résumé au tableau','Fè rezime a sou tablo a'],['Donne un exercice et circule dans les rangs','Bay yon egzèsis epi pase nan ranje yo'],['Corrige collectivement et fait le point','Korije ansanm epi fè bilan']],
+  stepEleve:[['Répondent oralement aux questions','Reponn kesyon yo oralman'],['Observent, manipulent et émettent des hypothèses','Obsève, manipile epi fè ipotèz'],['Participent et donnent des exemples','Patisipe epi bay egzanp'],['Copient le résumé dans le cahier','Kopye rezime a nan kaye a'],['Résolvent individuellement l’exercice','Rezoud egzèsis la pou kont yo'],['Corrigent au tableau','Korije sou tablo a']],
+  stepMat:[['Tableau, craies','Tablo, lakrèy'],["Manuel de l'élève","Liv elèv la"],['Affiche / image','Afich / imaj'],['Ardoises, jetons, bâtonnets','Adwaz, jeton, bwa'],["Fiche d'activités",'Fich aktivite'],["Cahier de l'élève",'Kaye elèv la']]
+ };
+ var FAM={
+  math:{re:/math|\bmat\b|calcul/,sous:[['Algèbre','Aljèb'],['Géométrie','Jewometri'],['Statistique','Estatistik'],['Calcul mental','Kalkil mantal'],['Mesures','Mezi'],['Problèmes','Pwoblèm']],
+   comp:[['Résoudre des problèmes de la vie courante en utilisant les quatre opérations','Rezoud pwoblèm lavi chak jou ak kat operasyon yo'],['Utiliser les nombres entiers et décimaux dans des situations concrètes','Sèvi ak nonb antye ak desimal nan sitiyasyon konkrè'],['Reconnaître, tracer et construire des figures géométriques simples','Rekonèt, trase epi konstwi fòm jewometrik senp'],['Mesurer et comparer des longueurs, masses, capacités et durées','Mezire epi konpare longè, mas, kapasite ak dire']],
+   obj:[["effectuer correctement une addition / soustraction avec retenue",'fè yon adisyon / soustraksyon ak retni kòrèkteman'],['résoudre un problème simple en deux étapes','rezoud yon pwoblèm senp an de etap'],['tracer et nommer les figures géométriques étudiées','trase epi non fòm jewometrik yo ki etidye'],['lire et interpréter un tableau ou un graphique simple','li epi entèprete yon tablo oswa yon graf senp']],
+   titre:[["L'addition avec retenue",'Adisyon ak retni'],['Les fractions simples','Fraksyon senp'],['Le périmètre et l’aire','Perimèt ak lay'],['Résolution de problèmes','Rezolisyon pwoblèm']]},
+  fr:{re:/fran|\bfra\b/,sous:[['Lecture','Lekti'],['Grammaire','Gramè'],['Conjugaison','Konjigezon'],['Orthographe','Òtograf'],['Dictée','Dikte'],['Rédaction','Redaksyon'],['Vocabulaire','Vokabilè'],['Poésie','Powèm']],
+   comp:[['Lire et comprendre des textes courts de la vie courante','Li epi konprann tèks kout ki sòti nan lavi chak jou'],['Produire des phrases et de courts textes écrits corrects','Pwodui fraz ak tèks kout ki kòrèk'],['Communiquer oralement dans des situations variées','Kominike oralman nan divès sitiyasyon'],["Appliquer les règles d'orthographe et de grammaire étudiées","Aplike règ òtograf ak gramè ki etidye yo"]],
+   obj:[['identifier le verbe et son sujet dans une phrase','idantifye vèb la ak sijè li nan yon fraz'],['conjuguer correctement un verbe au présent / au passé','konjige yon vèb kòrèkteman nan prezan / nan pase'],['lire un texte à voix haute avec fluidité','li yon tèks avèk vwa wo san bloke'],['écrire sans faute les mots étudiés','ekri san fòt mo yo ki etidye']],
+   titre:[['Le verbe et le sujet','Vèb la ak sijè a'],['Le présent de l’indicatif','Prezan endikatif la'],['Lecture et compréhension d’un texte','Lekti ak konpreyansyon yon tèks'],["Les accords dans le groupe nominal","Akò nan gwoup non an"]]},
+  cr:{re:/creole|kreyol|\bcre\b|ccre/,sous:[['Lekti','Lekti'],['Gramè','Gramè'],['Konjigezon','Konjigezon'],['Òtograf','Òtograf'],['Ekriti','Ekriti'],['Vokabilè','Vokabilè']],
+   comp:[['Lire et comprendre des textes courts en créole','Li epi konprann tèks kreyòl kout'],['Écrire des phrases et textes courts en créole avec l’orthographe officielle','Ekri fraz ak tèks kout an kreyòl ak òtograf ofisyèl la'],['Communiquer oralement en créole dans des situations variées','Kominike oralman an kreyòl nan divès sitiyasyon']],
+   obj:[['lire un petit texte créole avec aisance','li yon ti tèks kreyòl avèk fasilite'],['écrire des phrases en respectant l’orthographe officielle','ekri fraz ak respè òtograf ofisyèl la'],['identifier les différents types de phrases','idantifye diferan kalite fraz yo']],
+   titre:[['Lecture et compréhension','Lekti ak konpreyansyon'],['Les phrases','Fraz yo'],['L’orthographe des mots','Òtograf mo yo']]},
+  sci:{re:/scien|eveil|\bst\b|svt|nature/,sous:[['Biologie','Byoloji'],['Physique','Fizik'],['Chimie','Chimi'],['Hygiène','Ijyèn'],['Environnement','Anviwonman']],
+   comp:[['Observer, décrire et expliquer des phénomènes de la nature','Obsève, dekri epi eksplike fenomèn lanati'],['Adopter des comportements favorables à la santé et à l’environnement','Adopte konpòtman ki bon pou sante ak anviwonman an'],['Mener une démarche d’investigation simple','Fè yon demach envestigasyon senp']],
+   obj:[['identifier les parties principales du corps / de la plante','idantifye pati prensipal kò a / plant lan'],['expliquer une règle d’hygiène de base','eksplike yon règ ijyèn debaz'],['décrire un phénomène observé en classe','dekri yon fenomèn yo obsève nan klas la']],
+   titre:[['Le corps humain','Kò moun'],['Les plantes','Plant yo'],["L'eau et ses états",'Dlo ak eta li yo'],["L'hygiène",'Ijyèn']]},
+  ss:{re:/social|hist|geo|civ|ssoc|\bss\b/,sous:[['Histoire','Istwa'],['Géographie','Jewografi'],['Éducation civique','Edikasyon sivik']],
+   comp:[['Se situer dans le temps et dans l’espace','Sitiye tèt nan tan ak nan espas'],['Connaître les grands moments de l’histoire d’Haïti','Konnen gwo moman nan istwa Ayiti'],['Pratiquer les valeurs civiques et la vie en société','Pratike valè sivik yo ak lavi nan sosyete']],
+   obj:[['situer un événement historique sur une frise chronologique','sitiye yon evènman istorik sou yon liy tan'],['localiser les principaux départements d’Haïti sur une carte','lokalize depatman prensipal Ayiti sou yon kat'],['citer les droits et devoirs de l’élève','site dwa ak devwa elèv la']],
+   titre:[["Les départements d'Haïti",'Depatman Ayiti yo'],['La vie en communauté','Lavi nan kominote a'],['Les symboles nationaux','Senbòl nasyonal yo']]},
+  ang:{re:/angl|\bang\b|english/,sous:[['Reading','Lekti'],['Grammar','Gramè'],['Vocabulary','Vokabilè'],['Writing','Ekriti']],comp:[['Comprendre et utiliser des expressions simples en anglais','Konprann epi itilize ekspresyon senp an anglè']],obj:[['use simple greetings and introduce oneself','itilize salitasyon senp epi prezante tèt li']],titre:[['Greetings and introductions','Salitasyon ak prezantasyon']]},
+  esp:{re:/espag|\besp\b/,sous:[['Lectura','Lekti'],['Gramática','Gramè'],['Vocabulario','Vokabilè']],comp:[['Comprendre et utiliser des expressions simples en espagnol','Konprann epi itilize ekspresyon senp an panyòl']],obj:[['saluer et se présenter en espagnol','salye epi prezante tèt an panyòl']],titre:[['Los saludos','Salitasyon yo']]},
+  eps:{re:/phys|sport|\beps\b/,sous:[['Gymnastique','Jimnastik'],['Jeux collectifs','Jwèt kolektif'],['Athlétisme','Atletis']],comp:[['Développer ses capacités motrices et le respect des règles du jeu','Devlope kapasite motris li ak respè règ jwèt la']],obj:[['exécuter correctement les mouvements étudiés','fè mouvman ki etidye yo kòrèkteman']],titre:[['Les jeux collectifs','Jwèt kolektif yo']]},
+  art:{re:/\bart|dess|musi|chant|poes|graph/,sous:[['Dessin','Desen'],['Musique','Mizik'],['Chant','Chante'],['Travaux manuels','Travay men']],comp:[['Exprimer ses idées et émotions par le dessin, le chant ou la création','Eksprime lide ak emosyon pa desen, chante oswa kreyasyon']],obj:[['réaliser un dessin / une production en respectant la consigne','reyalize yon desen / yon pwodiksyon ak respè konsiy la']],titre:[['Le dessin libre','Desen lib']]}
+ };
+ var DEF={sous:[['Notion principale','Nosyon prensipal'],['Application','Aplikasyon'],['Révision','Revizyon']],comp:[['Appliquer les connaissances acquises dans des situations de la vie courante','Aplike konesans yo te aprann nan sitiyasyon lavi chak jou'],['Résoudre des situations-problèmes liées au thème étudié','Rezoud sitiyasyon-pwoblèm ki gen rapò ak tèm nan']],obj:[['définir et donner des exemples de la notion étudiée','defini epi bay egzanp nosyon ki etidye a'],["appliquer la règle apprise dans un exercice",'aplike règ yo te aprann nan yon egzèsis'],['expliquer avec ses propres mots ce qu’il a appris','eksplike ak pwòp mo li sa li aprann']],titre:[['Introduction à la notion du jour','Entwodiksyon nosyon jodi a'],['Révision et application','Revizyon ak aplikasyon']]};
+ function famOf(){var o=document.getElementById('prepDiscipline');var d=o?(o.value||''):'';var code=o&&o.selectedOptions&&o.selectedOptions[0]?(o.selectedOptions[0].getAttribute('data-code')||''):'';var s=N(d+' '+code);
+  var k=Object.keys(FAM).find(function(x){return FAM[x].re.test(s);});return k?FAM[k]:null;}
+ var OBJ_LEAD={fr:"À la fin de la leçon, l'élève sera capable de ",ht:'A la fen leson an, elèv la pral kapab '};
+ function decoratePrep(){
+  var page=document.getElementById('page-preparation');if(!page)return;var l=lang(),fam=famOf();
+  function g(id){return document.getElementById(id);}
+  attach(g('prepSousBranche'),pick((fam&&fam.sous)||DEF.sous,l),'set',l);
+  attach(g('prepDuree'),pick(GEN.duree,l),'set',l);
+  attach(g('prepTitre'),pick((fam&&fam.titre)||DEF.titre,l),'set',l);
+  attach(g('prepCompetence'),pick((fam&&fam.comp)||DEF.comp,l),'append',l);
+  attach(g('prepObjectif'),pick((fam&&fam.obj)||DEF.obj,l).map(function(x){return OBJ_LEAD[l]+x;}),'append',l);
+  attach(g('prepMateriel'),pick(GEN.materiel,l),'append',l);
+  attach(g('prepPrerequis'),pick(GEN.prerequis,l),'append',l);
+  attach(g('prepDevoir'),pick(GEN.devoir,l),'append',l);
+  attach(g('prepAutoFonctionne'),pick(GEN.a1,l),'append',l);
+  attach(g('prepAutoDifficulte'),pick(GEN.a2,l),'append',l);
+  attach(g('prepAutoModifier'),pick(GEN.a3,l),'append',l);
+  var map={'prep-step-step':GEN.stepName,'prep-step-ens':GEN.stepEns,'prep-step-eleve':GEN.stepEleve,'prep-step-mat':GEN.stepMat};
+  page.querySelectorAll('#prepStepsBody textarea').forEach(function(ta,i){
+   var cls=Object.keys(map).find(function(c){return ta.classList.contains(c);});if(!cls)return;
+   if(!ta.id)ta.id='prepStepTa_'+cls+'_'+(ta.getAttribute('data-i')||i);
+   attach(ta,pick(map[cls],l),cls==='prep-step-step'?'set':'append',l);
+  });
+ }
+ var PERS=[['Directeur(trice)','Direktè / Direktris'],['Directeur(trice) adjoint(e)','Direktè adjwen'],['Conseiller(ère) pédagogique','Konseye pedagojik'],['Inspecteur(trice) de zone','Enspektè zòn'],['Superviseur','Sipèvizè']];
+ var SB={
+  visiteur:PERS,responsable:PERS.concat([['Enseignant(e) concerné(e)','Anseyan ki konsène a']]),
+  duree:GEN.duree.concat([['Demi-journée','Mwatye jounen'],['Journée complète','Jounen konplè']]),
+  objectif:[["Évaluer la qualité de la préparation et de la conduite de la leçon",'Evalye kalite preparasyon ak kondwit leson an'],["Vérifier l'application du programme officiel (MENFP)",'Verifye aplikasyon pwogram ofisyèl la (MENFP)'],["Apporter un appui pédagogique à l'enseignant(e)",'Bay anseyan an yon sipò pedagojik'],["Suivre l'application des recommandations de la visite précédente",'Swiv aplikasyon rekòmandasyon vizit anvan an'],['Observer la gestion de la classe et la participation des élèves','Obsève jesyon klas la ak patisipasyon elèv yo']],
+  preparatifs:[["Informer l'enseignant(e) de la date et de l'objectif de la visite",'Enfòme anseyan an dat ak objektif vizit la'],['Préparer la grille d’observation','Prepare gri obsèvasyon an'],["Relire le rapport de la visite précédente",'Relire rapò vizit anvan an'],['Réserver un temps pour l’entretien après la visite','Rezève tan pou antretyen apre vizit la']],
+  documents:[['Fiche de préparation de la leçon','Fich preparasyon leson an'],['Cahier journal et cahier de notes','Kaye jounal ak kaye nòt'],['Planification mensuelle / annuelle','Planifikasyon mansyèl / anyèl'],['Registre de présence des élèves','Rejis prezans elèv yo'],['Programme officiel et manuels','Pwogram ofisyèl ak liv yo']],
+  observations:[['Préparation complète et conforme au programme officiel','Preparasyon konplè epi konfòm ak pwogram ofisyèl la'],['Objectifs formulés de manière claire et mesurable','Objektif yo fòmile klè epi ka mezire'],['Les étapes de la leçon sont respectées','Etap leson an respekte'],['Le matériel didactique est insuffisant','Materyèl didaktik la pa sifi'],['Préparation incomplète : étapes ou évaluation manquantes','Preparasyon pa konplè : etap oswa evalyasyon manke']],
+  recommandations:[["Formuler les objectifs avec des verbes d'action observables",'Fòmile objektif yo ak vèb aksyon ki ka obsève'],['Varier les méthodes et les activités des élèves','Varye metòd ak aktivite elèv yo'],['Utiliser davantage de matériel didactique concret','Sèvi ak plis materyèl didaktik konkrè'],['Prévoir une évaluation formative à chaque leçon','Prevwa yon evalyasyon fòmatif nan chak leson'],['Mettre à jour régulièrement le cahier de notes et le cahier journal','Mete kaye nòt ak kaye jounal ajou regilyèman'],['Mieux gérer le temps de chaque étape','Pi byen jere tan chak etap']],
+  difficultes:[['Manque de matériel didactique','Mank materyèl didaktik'],['Classe à effectif élevé','Klas ak twòp elèv'],['Retards et absences des élèves','Reta ak absans elèv yo'],['Élèves en difficulté de lecture et de calcul','Elèv ki gen difikilte nan lekti ak kalkil'],['Gestion du temps insuffisante','Jesyon tan pa sifi']],
+  mesures:[['Séances de remédiation pour les élèves en difficulté','Sesyon remedyasyon pou elèv ki an difikilte'],['Reprise de la leçon avec des exemples concrets','Reprann leson an ak egzanp konkrè'],['Exercices supplémentaires et correction collective','Plis egzèsis ak koreksyon kolektif'],['Information et implication des parents','Enfòme epi enplike paran yo']],
+  suivi:[['Nouvelle visite de suivi dans 2 à 4 semaines','Nouvo vizit swivi nan 2 a 4 semèn'],["Vérifier l'application des recommandations",'Verifye aplikasyon rekòmandasyon yo'],['Entretien individuel avec l’enseignant(e)','Antretyen endividyèl ak anseyan an'],['Rapport de suivi à la Direction','Rapò swivi bay Direksyon an']],
+  besoin:[["Renforcer la planification et la préparation des leçons",'Ranfòse planifikasyon ak preparasyon leson yo'],["Améliorer la gestion de la classe",'Amelyore jesyon klas la'],['Maîtriser l’évaluation formative','Metrize evalyasyon fòmatif la'],["Utiliser des méthodes actives et participatives",'Sèvi ak metòd aktif ak patisipatif'],['Intégrer la différenciation pédagogique','Entegre diferansyasyon pedagojik la']],
+  theme:[['Planification et préparation de la leçon','Planifikasyon ak preparasyon leson an'],['Gestion de classe et discipline positive','Jesyon klas ak disiplin pozitif'],['Évaluation formative et sommative','Evalyasyon fòmatif ak somatif'],['Utilisation du matériel didactique','Itilizasyon materyèl didaktik'],['Approche par compétences','Apwòch pa konpetans'],['Différenciation pédagogique','Diferansyasyon pedagojik']],
+  contenu:[['Présentation théorique suivie de démonstration','Prezantasyon teyorik ak demonstrasyon'],['Atelier pratique avec mise en situation','Atelye pratik ak mizanskèn'],['Analyse d’une leçon observée','Analiz yon leson ki obsève'],['Échanges d’expériences entre enseignants','Echanj eksperyans ant anseyan']],
+  attendus:[['Amélioration de la qualité des fiches de préparation','Amelyorasyon kalite fich preparasyon yo'],['Meilleure participation des élèves','Pi bon patisipasyon elèv yo'],['Évaluations plus régulières et mieux corrigées','Evalyasyon pi regilye epi pi byen korije']],
+  observes:[['Progrès visibles dans la préparation','Pwogrè vizib nan preparasyon an'],['Amélioration partielle ; accompagnement à poursuivre','Amelyorasyon pasyèl ; akonpayman dwe kontinye'],['Objectifs atteints','Objektif yo atenn']],
+  prochaineAction:[['Planifier une visite de suivi','Planifye yon vizit swivi'],['Organiser un atelier de formation','Òganize yon atelye fòmasyon'],['Jumeler avec un(e) collègue expérimenté(e)','Jimle ak yon kòlèg ki gen eksperyans'],['Fournir des ressources pédagogiques','Bay resous pedagojik']],
+  constats:[['La majorité des enseignants préparent leurs leçons','Majorite anseyan yo prepare leson yo'],['Les programmes officiels sont globalement respectés','Pwogram ofisyèl yo respekte an jeneral'],['Les évaluations sont réalisées mais irrégulièrement corrigées','Evalyasyon yo fèt men yo pa korije regilyèman']],
+  pointsForts:[['Ponctualité et assiduité','Ponktyalite ak asidwite'],['Bonne maîtrise des contenus','Bon metriz kontni yo'],['Climat de classe positif','Bon anbyans nan klas la'],['Bonne participation des élèves','Bon patisipasyon elèv yo']],
+  decisions:[['Poursuivre les visites de suivi','Kontinye vizit swivi yo'],['Organiser une formation interne','Òganize yon fòmasyon andan lekòl la'],['Féliciter et encourager les bonnes pratiques','Konplimante epi ankouraje bon pratik yo']],
+  plan:[['Visites de suivi chaque mois','Vizit swivi chak mwa'],['Réunion pédagogique mensuelle','Reyinyon pedagojik chak mwa'],['Bilan à la fin de chaque trimestre','Bilan nan fen chak trimès']],
+  conclusion:[['Progrès encourageants ; poursuivre l’accompagnement','Pwogrè ki ankourajan ; kontinye akonpayman an'],['Des efforts supplémentaires sont nécessaires','Gen plis efò ki nesesè']],
+  periode:[['1er trimestre','1ye trimès'],['2e trimestre','2yèm trimès'],['3e trimestre','3yèm trimès'],['Année scolaire complète','Tout ane lekòl la']],
+  nbVisites:[['1','1'],['2','2'],['3','3'],['4','4'],['5 ou plus','5 oswa plis']],
+  effDiff:[['Moins de 5 élèves','Mwens pase 5 elèv'],['5 à 10 élèves','5 a 10 elèv'],['Plus de 10 élèves','Plis pase 10 elèv']],
+  taux:[['Moins de 50 %','Mwens pase 50 %'],['50 % à 70 %','50 % a 70 %'],['Plus de 70 %','Plis pase 70 %']]
+ };
+ var TEXTAREAS={objectif:1,preparatifs:1,documents:1,observations:1,recommandations:1,difficultes:1,mesures:1,suivi:1,besoin:1,contenu:1,attendus:1,observes:1,prochaineAction:1,constats:1,pointsForts:1,decisions:1,plan:1,conclusion:1};
+ function decorateSup(){
+  var form=document.getElementById('enssFicheForm');if(!form)return;var l=lang();
+  Object.keys(SB).forEach(function(k){var el=document.getElementById('fch_'+k);if(!el)return;
+   attach(el,pick(SB[k],l),TEXTAREAS[k]?'append':'set',l);});
+ }
+ function schedule(fn){clearTimeout(schedule[fn.name]);schedule[fn.name]=setTimeout(fn,60);}
+ var css=document.createElement('style');css.textContent='@media(max-width:900px){select.enss-sug{font-size:.72rem!important}}';document.head.appendChild(css);
+ function watch(){
+  var wrap=document.getElementById('enssSupervisionFormWrap');
+  if(wrap&&!wrap.__enssSug){wrap.__enssSug=1;new MutationObserver(function(){schedule(decorateSup);}).observe(wrap,{childList:true});}
+  var sb=document.getElementById('prepStepsBody');
+  if(sb&&!sb.__enssSug){sb.__enssSug=1;new MutationObserver(function(){schedule(decoratePrep);}).observe(sb,{childList:true});}
+  var page=document.getElementById('page-preparation');
+  if(page&&!page.__enssSug){page.__enssSug=1;
+   page.addEventListener('change',function(e){var id=e.target&&e.target.id;if(id==='prepDiscipline'||id==='preparationClasseSelect'||id==='enssPrepLang')schedule(decoratePrep);});}
+ }
+ var nav=window.navigateTo;
+ if(typeof nav==='function'&&!nav.__v177)window.navigateTo=(function(o){var w=function(p){var r=o.apply(this,arguments);if(p==='preparation')setTimeout(function(){watch();decoratePrep();},300);if(p==='supervision')setTimeout(function(){watch();decorateSup();},300);return r;};w.__v177=true;return w;})(nav);
+ function boot(){watch();decoratePrep();decorateSup();}
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,1200);setTimeout(boot,3000);});
+ if(document.readyState!=='loading')setTimeout(boot,1000);
+ window.enssSuggestRefresh=boot;
 })();
 </script>
 
