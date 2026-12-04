@@ -1,6 +1,39 @@
 <!DOCTYPE html>
 <html lang="ht">
 <head>
+<link rel="preconnect" href="https://qxwzrkpzlibuxorimwon.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://qxwzrkpzlibuxorimwon.supabase.co">
+<script>
+/* ENSS V170 — fluidité mobile */
+(function(){
+ var mob=false;try{mob=(window.matchMedia&&matchMedia('(max-width:1024px)').matches)||/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent||'');}catch(e){}
+ if(!mob)return;
+ var NI=window.setInterval;
+ window.setInterval=function(fn,d){
+  if(typeof fn==='function'&&d<3000){var src='';try{src=Function.prototype.toString.call(fn);}catch(e){}
+   if(!/quizSession|evalSession|Timer|countdown|remaining|Remaining/i.test(src)){
+    var args=[].slice.call(arguments,2);
+    var w=function(){if(document.hidden)return;return fn.apply(this,args);};
+    return NI.call(window,w,Math.max(d*2.5,3000));
+   }}
+  return NI.apply(window,arguments);
+ };
+ var NM=window.MutationObserver;if(!NM)return;
+ window.MutationObserver=function(cb){
+  var pending=[],timer=null,self=this;
+  var mo=new NM(function(recs){
+   pending.push.apply(pending,recs);if(pending.length>400)pending=pending.slice(-400);
+   if(timer)return;
+   timer=setTimeout(function(){timer=null;var r=pending;pending=[];try{cb.call(self,r,self);}catch(e){console.error(e);}},140);
+  });
+  this.observe=function(n,o){return mo.observe(n,o);};
+  this.disconnect=function(){mo.disconnect();clearTimeout(timer);timer=null;pending=[];};
+  this.takeRecords=function(){var r=pending.concat(mo.takeRecords());pending=[];return r;};
+ };
+ window.MutationObserver.prototype=NM.prototype;
+})();
+</script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
     <title>ENSS V166 — Antèt ofisyèl konplè — ENSS — SIJENSS</title>
@@ -844,6 +877,43 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
 .ai-sum{background:#f1f5f9;border-radius:10px;padding:.45rem .7rem;font-size:.75rem;margin:.5rem 0}.ai-year{display:block;background:#fef3c7;border-radius:10px;padding:.5rem .7rem;font-size:.75rem;margin:.4rem 0}
 .ai-pre{background:#f8fafc;border-radius:8px;padding:.5rem;white-space:pre-wrap;font-size:.72rem}.ai-log{margin-top:.8rem}
 </style>
+<style id="enss-v170-mobile">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+button,a,.btn,.menu-item,select,label,summary{touch-action:manipulation}
+img,video,canvas,svg{max-width:100%}
+.table-wrap,.scroll-horizontal{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#mainContent{overflow-x:hidden}
+#page-accueil .accueil-menu .menu-item,
+#page-accueil .accueil-menu .menu-item[data-page],
+#page-accueil .btn,#page-accueil button,#page-accueil .accueil-search button,
+#page-accueil .action-card{background:#2e86de!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important}
+#page-accueil .accueil-menu .menu-item:hover,#page-accueil .btn:hover,#page-accueil button:hover{background:#2674c4!important;filter:none}
+#page-accueil .accueil-menu .menu-item.active{background:#1f6fc4!important}
+#page-accueil .banner-remove{background:rgba(0,0,0,.5)!important}
+@media(max-width:900px){
+ #topbar{flex-wrap:wrap;gap:.3rem;padding-left:.5rem;padding-right:.5rem}
+ #topbar .persistent-efacap-info,#topbar .persistent-school-info{font-size:.6rem;max-width:100%;flex:1 1 100%;order:5}
+ #topbar .persistent-efacap-info span,#topbar .persistent-school-info span{display:none}
+ .accueil-menu{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:.35rem;padding:.4rem .5rem;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .accueil-menu::-webkit-scrollbar{display:none}
+ .accueil-menu .menu-item{flex:0 0 auto!important;min-height:42px;padding:.35rem .8rem!important;font-size:.76rem!important;white-space:nowrap}
+ .grid-4,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .grid-2{grid-template-columns:1fr!important}
+ .stat-card .stat-number{font-size:1.1rem!important}
+ input,select,textarea{font-size:16px!important;max-width:100%}
+ .btn,button{min-height:36px}
+ .modal,.modal-content{max-width:96vw!important;width:96vw!important;max-height:92vh;overflow:auto}
+ #page-dashboard .dsh-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+ #page-dashboard .dsh-donut{width:90px;height:90px}
+ #page-dashboard .dsh-donut.big{width:130px;height:130px}
+ #page-dashboard .dsh-row{grid-template-columns:78px 1fr 40px}
+ .enss-supervision-filters,.enss-sup-form-grid{grid-template-columns:1fr!important}
+ *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ #emploiGrid select,#emploiGrid .edt-sous{font-size:.72rem!important}
+}
+@media(max-width:420px){.card{padding:.5rem}#page-dashboard .dsh-grid{grid-template-columns:1fr 1fr}#page-dashboard .dsh-chart{flex-direction:column}}
+</style>
 </head>
 <body>
 
@@ -894,27 +964,7 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
             <div class="page active" id="page-accueil">
                 <div id="accueilBannerContainer" class="accueil-banner-container"></div>
 
-                <section class="enss-akey-hero" style="margin:.6rem 0;padding:1rem 1.1rem;border-radius:14px;background:linear-gradient(135deg,#0b3d62,#1565c0 60%,#1e88e5);color:#fff;box-shadow:0 6px 18px rgba(11,61,98,.18);">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap">
-                        <div>
-                            <div style="font-size:.72rem;letter-spacing:.08em;opacity:.85;font-weight:700">MINISTÈ DE L'ÉDUCATION NATIONALE • EFACAP DE SAINTE-SUZANNE</div>
-                            <div style="font-size:1.25rem;font-weight:900;margin:.2rem 0">École Nationale de Sainte-Suzanne (ENSS)</div>
-                            <div style="font-size:.8rem;opacity:.92">Platfòm jesyon pedagojik, administratif ak sipèvizyon — Ane lekòl 2025-2026</div>
-                        </div>
-                        <div style="text-align:right;font-size:.78rem;background:rgba(255,255,255,.14);padding:.5rem .7rem;border-radius:10px">
-                            <div><strong>Direktè:</strong> Joseph Mary CHARLES</div>
-                            <div><strong>Kòd:</strong> 043 290 100 808</div>
-                        </div>
-                    </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem;margin-top:.8rem">
-                        <div onclick="navigateTo('dashboard')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">📊 Tablo bò</div>
-                        <div onclick="navigateTo('classes')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">🏫 Klas yo</div>
-                        <div onclick="navigateTo('direction')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">🏛️ Direksyon</div>
-                        <div onclick="navigateTo('supervision')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">🎓 Sipèvizyon</div>
-                        <div onclick="navigateTo('calendrier')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">🗓️ Kalandriye</div>
-                        <div onclick="navigateTo('parametres')" style="cursor:pointer;background:rgba(255,255,255,.14);padding:.55rem .6rem;border-radius:10px;font-size:.78rem;font-weight:700">⚙️ Paramèt</div>
-                    </div>
-                </section>
+                
 
                 <!-- KONEKSYON ANLINYE (ranplase ansyen paj koneksyon an) -->
                 <div class="card" id="inlineLoginCard" style="padding:0.5rem 0.7rem;margin-bottom:0.6rem;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
@@ -959,19 +1009,6 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                     <div class="search-results" id="accueilSearchResults"></div>
                 </div>
 
-                <div class="accueil-stats mb-1">
-                    <div class="accueil-stat"><div class="number" id="visitorCount" style="font-size:1.6rem;font-weight:800;color:var(--primary);">0</div><div class="label" data-t="visitors" style="font-size:0.7rem;color:var(--text-light);">📊 Vizitè</div></div>
-                    <div class="accueil-stat"><div class="number" id="accueilStudents" style="font-size:1.6rem;font-weight:800;color:var(--primary);">0</div><div class="label" data-t="students" style="font-size:0.7rem;color:var(--text-light);">👨‍🎓 Elèv</div></div>
-                    <div class="accueil-stat"><div class="number" id="accueilClasses" style="font-size:1.6rem;font-weight:800;color:var(--primary);">0</div><div class="label" data-t="classes" style="font-size:0.7rem;color:var(--text-light);">🏫 Klas</div></div>
-                </div>
-
-                <div class="quick-actions mb-1" id="accueilQuickActions">
-                    <div class="action-card" onclick="navigateTo('dashboard')"><span class="icon">📊</span> Dashboard</div>
-                    <div class="action-card" onclick="navigateTo('classes')"><span class="icon">🏫</span> Classes</div>
-                    <div class="action-card" onclick="navigateTo('direction')"><span class="icon">🏛️</span> Direction</div>
-                    <div class="action-card" onclick="navigateTo('parametres')"><span class="icon">⚙️</span> Paramètres</div>
-                </div>
-
                 <!-- ENFO LEKÒL — AFICHE SOU AKÈY -->
                 <div class="card" id="accueilSchoolInfo" style="padding:0.75rem;margin-bottom:0.6rem;border-left:4px solid #1e3a5f;background:linear-gradient(135deg,#f7fbff,#fff);">
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.6rem;flex-wrap:wrap;">
@@ -992,7 +1029,7 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                     </div>
                 </div>
 
-                <div class="grid grid-2">
+                <div class="grid" style="grid-template-columns:1fr;">
                     <div class="card">
                         <h4 data-t="news" style="font-size:0.95rem;">📢 Nouvèl Lekòl la</h4>
                         <div class="accueil-news" id="accueilNouvelles">
@@ -1001,16 +1038,7 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                             <div class="news-item" data-t="menuTip">📌 Klike sou meni anwo a pou jwenn aksè a tout fonksyonalite yo.</div>
                         </div>
                     </div>
-                    <div class="card">
-                        <h4 data-t="multimedia" style="font-size:0.95rem;">🎥 Multimedia</h4>
-                        <div class="accueil-multimedia" id="accueilMultimedia"></div>
-                        <div class="mt-1 flex gap-1">
-                            <input type="text" id="accueilMediaLink" placeholder="Lien YouTube oswa imaj" style="flex:1;padding:0.3rem 0.5rem;font-size:0.8rem;" />
-                            <input type="text" id="accueilMediaTitle" placeholder="Tit" style="flex:1;padding:0.3rem 0.5rem;font-size:0.8rem;" />
-                            <button class="btn btn-primary" onclick="addAccueilMedia()" data-t="add" style="padding:0.3rem 0.8rem;font-size:0.8rem;">➕ Ajoute</button>
-                        </div>
                     </div>
-                </div>
 
                 <!-- ===== 4 BLÒK LYEN OFISYÈL — FIXES SOU AKÈY ===== -->
                 <div id="officialLinksSection" class="grid grid-4" style="gap:0.6rem;margin-top:0.6rem;">
@@ -1036,48 +1064,7 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                     </div>
                 </div>
 
-                <!-- ===== NOUVO SEKSYON DIRECTION ===== -->
-                <div class="direction-section" id="directionSectionAccueil">
-                    <div class="section-title">
-                        <span>🏛️ Direction - Enfòmasyon Jeneral</span>
-                        <span class="badge badge-primary" id="dashYearBadge"></span>
-                    </div>
-                    <div id="dashStats" class="grid grid-4 mb-2" style="gap:0.6rem;"></div>
-
-                    <div class="card" id="enssDirInfo2025Card" style="padding:0.8rem;margin-top:0.6rem;border-left:4px solid #1565c0;background:linear-gradient(135deg,#eef6ff,#fff);">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
-                            <h5 style="font-size:0.95rem;margin:0">🏛️ Direction - Enfòmasyon jeneral 2025-2026</h5>
-                            <span class="badge badge-primary">Ane 2025-2026</span>
-                        </div>
-                        <div id="enssDirInfo2025" style="margin-top:.5rem"></div>
-                    </div>
-
-                    <!-- Zòn Excellence -->
-                    <div class="excellence-card" id="excellenceContainer">
-                        <div class="excellence-title">🏆 Elèv Excellence (Mwayèn &gt; 74.99%)</div>
-                        <div id="excellenceList" style="font-size:0.8rem;max-height:300px;overflow-y:auto;"></div>
-                        <div class="flex gap-1 mt-1">
-                            <button class="btn btn-primary" id="excellenceToggleBtn" onclick="toggleExcellenceVisible()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">👁️ Wè Lis Excellence</button>
-                            <button class="btn btn-primary" onclick="openAddExcellence()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">+ Ajoute</button>
-                            <button class="btn btn-success" onclick="printExcellencePDF()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">📄 PDF</button>
-                            <button class="btn" onclick="exportExcellenceWord()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">📄 Word</button>
-                            <button class="btn" onclick="printExcellenceList()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">🖨 Enprime</button>
-                        </div>
-                    </div>
-
-                    <!-- Rezime tout klas -->
-                    <div class="card mt-1" style="padding:0.8rem;">
-                        <h5 style="font-size:0.9rem;">📊 Rezime Jeneral Tout Klas</h5>
-                        <div id="directionSummaryContent" style="font-size:0.75rem;max-height:300px;overflow-y:auto;"></div>
-                    </div>
-
-                    <!-- Koup d'œil Direction -->
-                    <div class="card mt-1" style="padding:0.8rem;">
-                        <h5 style="font-size:0.9rem;">📌 Koup d'œil Direksyon</h5>
-                        <div id="directionQuickView" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.5rem;"></div>
-                    </div>
                 </div>
-            </div>
 
             <!-- ===== PAGE DASHBOARD ===== -->
             <div class="page" id="page-dashboard">
@@ -1091,6 +1078,26 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                     <h4 style="font-size:0.85rem;margin-bottom:0.4rem;">📊 Rezime pa Klas</h4>
                     <div id="dashClassCharts" class="grid grid-4" style="gap:0.5rem;"></div>
                 </div>
+                <div id="dashHiddenStubs" hidden><span id="dashYearBadge"></span><div id="dashStats"></div><div id="directionQuickView"></div></div>
+                <div class="card" style="padding:0.8rem;margin-top:0.6rem;" id="dashSummaryCard">
+                    <h4 id="dashSummaryTitle" data-lang-lock="1" style="font-size:0.9rem;margin-bottom:0.5rem;">📊 Rezime Jeneral Tout Klas</h4>
+                    <div id="dashSummaryVisual" data-lang-lock="1"></div>
+                    <div id="directionSummaryContent" style="font-size:0.75rem;max-height:300px;overflow-y:auto;margin-top:0.6rem;"></div>
+                </div>
+                <!-- Excellence -->
+                    <div class="excellence-card" style="margin-top:0.6rem;" id="excellenceContainer">
+                        <div class="excellence-title">🏆 Elèv Excellence (Mwayèn &gt; 74.99%)</div>
+                        <div id="excellenceList" style="font-size:0.8rem;max-height:300px;overflow-y:auto;"></div>
+                        <div class="flex gap-1 mt-1">
+                            <button class="btn btn-primary" id="excellenceToggleBtn" onclick="toggleExcellenceVisible()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">👁️ Wè Lis Excellence</button>
+                            <button class="btn btn-primary" onclick="openAddExcellence()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">+ Ajoute</button>
+                            <button class="btn btn-success" onclick="printExcellencePDF()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">📄 PDF</button>
+                            <button class="btn" onclick="exportExcellenceWord()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">📄 Word</button>
+                            <button class="btn" onclick="printExcellenceList()" style="padding:0.15rem 0.5rem;font-size:0.7rem;">🖨 Enprime</button>
+                        </div>
+                    </div>
+
+                    
             </div>
 
             <!-- ===== PAGE DIRECTION (NOUVO) ===== -->
@@ -2200,7 +2207,7 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                     <div class="card" style="padding:0.8rem;">
                         <h4 style="font-size:0.85rem;">📰 Nouvèl Lekòl la (École en bref)</h4>
                         <p class="text-sm text-muted" style="font-size:0.65rem;">Ekri oswa kole tèks — yon nouvèl pa liy. Sa ap afiche nan bann "École en bref" nan paj Akèy la.</p>
-                        <textarea id="paramEcoleNouvelles" rows="5" style="width:100%;padding:0.3rem;font-size:0.75rem;font-family:inherit;" placeholder="📚 Ane skolè 2025-2026 kòmanse.&#10;🏫 ENSS ap kontinye amelyore sèvis yo."></textarea>
+                        <textarea id="paramEcoleNouvelles" rows="5" style="width:100%;padding:0.3rem;font-size:0.75rem;font-family:inherit;" placeholder="📚 Nouvo ane skolè a kòmanse.&#10;🏫 ENSS ap kontinye amelyore sèvis yo."></textarea>
                         <button class="btn btn-primary mt-1" onclick="saveEcoleNouvelles()" style="padding:0.2rem 0.6rem;font-size:0.75rem;">💾 Anrejistre nouvèl yo</button>
                     </div>
                     <div class="card" style="padding:0.8rem;">
@@ -2904,7 +2911,7 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
             });
             var direct={ht:{'Lyen':'Lyen','Lyen pòtal':'Lyen pòtal','Lien':'Lyen'},fr:{'Lyen':'Lien','Lyen pòtal':'Lien du portail','Lien':'Lien'},en:{'Lyen':'Link','Lyen pòtal':'Portal link','Lien':'Link'},es:{'Lyen':'Enlace','Lyen pòtal':'Enlace del portal','Lien':'Enlace'}};
             var map=direct[currentLang]||direct.ht;
-            document.querySelectorAll('body *').forEach(function(el){
+            document.querySelectorAll('.page.active *, #topbar *, .accueil-menu *, .modal-overlay.active *').forEach(function(el){
                 if(el.closest && el.closest('[data-lang-lock="1"]')) return;
                 if(el.children && el.children.length) return;
                 var txt=(el.textContent||'').trim();
@@ -2925,7 +2932,7 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
             new MutationObserver(function(){
                 if(_langApplying) return;
                 clearTimeout(_langObserverTimer);
-                _langObserverTimer=setTimeout(function(){applyTranslations();},120);
+                _langObserverTimer=setTimeout(function(){applyTranslations();},350);
             }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
         }
 
@@ -2997,7 +3004,6 @@ tr.ai-bad td{background:#fef2f2}.ai-err{color:#b91c1c}.ai-warn{color:#92400e;bac
                     accueilBanners: [],
                     bannerWidth: 800,
                     bannerHeight: 300,
-                    accueilMultimedia: [],
                     visitorCount: 0,
                     floatParams: {},
                     autoLogin: false,
@@ -3906,7 +3912,7 @@ if(localYear) merged.anneeCourante=localYear;
                     if (!STATE.parametres.colonnesResultats) STATE.parametres.colonnesResultats = [];
                     if (!STATE.parametres.yearColors) STATE.parametres.yearColors = {};
                     if (!STATE.parametres.accueilBanners) STATE.parametres.accueilBanners = [];
-                    if (!STATE.parametres.accueilMultimedia) STATE.parametres.accueilMultimedia = [];
+                    delete STATE.parametres.accueilMultimedia;
                     if (!STATE.parametres.floatParams) STATE.parametres.floatParams = {};
                     if (STATE.parametres.autoLogin === undefined) STATE.parametres.autoLogin = false;
                     if (STATE.parametres.hideNotes === undefined) STATE.parametres.hideNotes = false;
@@ -7497,25 +7503,7 @@ if(localYear) merged.anneeCourante=localYear;
                         "</div>\n            ";
                 }).join('');
             }
-            document.getElementById('visitorCount').textContent = STATE.parametres.visitorCount || 0;
-            document.getElementById('accueilStudents').textContent = getStudents().length;
-            document.getElementById('accueilClasses').textContent = new Set(getStudents().map(function(s) { return s
-                .classe; })).size;
-
-            var containerMult = document.getElementById('accueilMultimedia');
-            var items = STATE.parametres.accueilMultimedia || [];
-            if (items.length === 0) {
-                containerMult.innerHTML = '<div class="text-muted" style="font-size:0.8rem;">Pa gen multimedia ankò.</div>';
-            } else {
-                containerMult.innerHTML = items.map(function(item, i) {
-                    return "\n                <div class=\"media-item\">\n                    " + (item.link.includes(
-                        'youtube.com') ? "<iframe src=\"" + item.link.replace('watch?v=', 'embed/') +
-                        "\" allowfullscreen></iframe>" : "<img src=\"" + item.link + "\" />") +
-                        "\n                    <span class=\"title\">" + (item.title || 'Sans tit') +
-                        "</span>\n                    <button class=\"btn btn-danger\" style=\"padding:0.05rem 0.3rem;font-size:0.6rem;\" onclick=\"removeAccueilMedia(" +
-                        i + ")\">\uD83D\uDDD1</button>\n                </div>\n            ";
-                }).join('');
-            }
+            /* V168 */
 
             var year = getYear();
             var news = STATE.parametres.ecoleNouvelles && STATE.parametres.ecoleNouvelles.length ?
@@ -7527,25 +7515,6 @@ if(localYear) merged.anneeCourante=localYear;
             applyTranslations();
             renderDirectionData();
             renderOfficialLinksHome();
-        }
-
-        function addAccueilMedia() {
-            var link = document.getElementById('accueilMediaLink').value.trim();
-            var title = document.getElementById('accueilMediaTitle').value.trim();
-            if (!link) { alert('Antre yon lyen.'); return; }
-            if (!STATE.parametres.accueilMultimedia) STATE.parametres.accueilMultimedia = [];
-            STATE.parametres.accueilMultimedia.push({ link: link, title: title });
-            saveState();
-            renderAccueil();
-            document.getElementById('accueilMediaLink').value = '';
-            document.getElementById('accueilMediaTitle').value = '';
-            spawnHearts();
-        }
-
-        function removeAccueilMedia(index) {
-            STATE.parametres.accueilMultimedia.splice(index, 1);
-            saveState();
-            renderAccueil();
         }
 
         function incrementVisitorCount() {
@@ -16667,25 +16636,14 @@ if(localYear) merged.anneeCourante=localYear;
             loadExcellence();
             safeCall(applyAllPrintSettings, 'applyAllPrintSettings');
             safeCall(renderAccueilMenu, 'renderAccueilMenu');
-            safeCall(renderDashboard, 'renderDashboard');
-            safeCall(renderStudents, 'renderStudents');
-            safeCall(renderClasses, 'renderClasses');
-            safeCall(renderMatieres, 'renderMatieres');
-            safeCall(renderPersonnel, 'renderPersonnel');
-            safeCall(renderEmploi, 'renderEmploi');
-            safeCall(renderFinance, 'renderFinance');
-            safeCall(renderComites, 'renderComites');
-            safeCall(renderCantine, 'renderCantine');
-            safeCall(renderInventaire, 'renderInventaire');
-            safeCall(renderParametres, 'renderParametres');
-            safeCall(renderContacts, 'renderContacts');
             safeCall(renderAccueil, 'renderAccueil');
-            safeCall(renderResumeMatieres, 'renderResumeMatieres');
             safeCall(function() {
                 var initialPage = STATE.currentPage || 'accueil';
                 if (hasAccess(initialPage)) navigateTo(initialPage, false);
                 else navigateTo('accueil', false);
             }, 'navigateTo');
+            /* V170: rendus secondaires étalés (connexion rapide). */
+            (function(){ var q=[renderDashboard,renderStudents,renderClasses,renderMatieres,renderPersonnel,renderEmploi,renderFinance,renderComites,renderCantine,renderInventaire,renderParametres,renderContacts,renderResumeMatieres]; var __tok=(initApp._tok=(initApp._tok||0)+1); function step(){ if(initApp._tok!==__tok||!q.length) return; var f=q.shift(); safeCall(f, 'deferred'); setTimeout(step, 25); } setTimeout(step, 60); })();
             if (!initApp._listenersBound) {
                 initApp._listenersBound = true;
                 var accLoginPassEl = document.getElementById('accueilLoginPass');
@@ -16790,6 +16748,7 @@ if(localYear) merged.anneeCourante=localYear;
         window.spawnHearts = spawnHearts;
         window.renderStudents = renderStudents;
         window.renderDashboard = renderDashboard;
+        window.getStudentMoyennes = getStudentMoyennes;
         window.renderDashboardClassCharts = renderDashboardClassCharts;
         window.buildDonutSvg = buildDonutSvg;
         window.renderClasses = renderClasses;
@@ -17022,8 +16981,6 @@ if(localYear) merged.anneeCourante=localYear;
         window.toggleClassesSummary = toggleClassesSummary;
         window.updateCantineFromPresences = updateCantineFromPresences;
         window.renderAccueil = renderAccueil;
-        window.addAccueilMedia = addAccueilMedia;
-        window.removeAccueilMedia = removeAccueilMedia;
         window.resetVisitorCount = resetVisitorCount;
         window.importAccueilBanner = importAccueilBanner;
         window.removeAccueilBanner = removeAccueilBanner;
@@ -24944,7 +24901,7 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  `;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function currentSchoolYear(){let d=new Date(),y=d.getFullYear();return (d.getMonth()>=7?y:y-1)+'-'+(d.getMonth()>=7?y+1:y)}
+ function currentSchoolYear(){if(window.STATE&&STATE.anneeCourante)return String(STATE.anneeCourante);let d=new Date(),y=d.getFullYear();return (d.getMonth()>=7?y:y-1)+'-'+(d.getMonth()>=7?y+1:y)}
  function studentYear(s){return String(s._YEAR||s.annee||s.anneeScolaire||currentSchoolYear())}
  function isPre(s){return /PRESCOLAIRE/i.test(String(s.classe||''))}
  function status(s){if(isPre(s))return 'Admi';let d=String(s._officialDecision||s.decision||'').toUpperCase();if(s.abd||s.decisionAbandon||d.includes('ABANDON'))return 'Abandon';if(d.includes('REMED'))return 'Admi-remedyasyon';if(d.includes('ECHOU')||d.includes('ECHEC')||d.includes('FAIL'))return 'Echwe';if(d.includes('ADM')||d==='PASS'||d.includes('REUSS'))return 'Admi';return 'San desizyon'}
@@ -25125,65 +25082,6 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
 (function(){
  'use strict';
  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
- var CATS=[
-  {id:'planification',icon:'📅',title:'Planifikasyon vizit',desc:'Dat, klas, anseyan, objektif vizit la ak preparasyon Direksyon an.'},
-  {id:'preparation',icon:'📘',title:'Kontwòl preparasyon',desc:'Kaye tèks, pwogram, objektif, materyèl didaktik ak preparasyon leson an.'},
-  {id:'evaluation',icon:'📝',title:'Swivi evalyasyon',desc:'Evalyasyon, rezilta elèv yo, difikilte ak mezi korektif.'},
-  {id:'accompagnement',icon:'🤝',title:'Sipò / fòmasyon',desc:'Konsèy, demonstrasyon, fòmasyon ak sipò pedagojik bay anseyan an.'},
-  {id:'rapport',icon:'📑',title:'Rapò jeneral',desc:'Rezime vizit la, konsta, analiz, desizyon ak plan swivi a.'}
- ];
- var MODELS={
-  planification:{title:'MODÈL — PLANIFIKASYON VIZIT',fields:[['Dat vizit','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Objektif vizit la','________________________________'],['Preparasyon Direksyon an','________________________________'],['Moun responsab','________________'],['Delè / pwochen dat','____ / ____ / ______']]},
-  preparation:{title:'MODÈL — KONTWÒL PREPARASYON',fields:[['Dat','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Kaye tèks / pwogram','________________________________'],['Objektif leson an','________________________________'],['Materyèl didaktik','________________________________'],['Obsèvasyon / rekòmandasyon','________________________________']]},
-  evaluation:{title:'MODÈL — SWIVI EVALYASYON',fields:[['Dat','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Kalite evalyasyon an','________________________________'],['Rezilta elèv yo','________________________________'],['Difikilte obsève','________________________________'],['Mezi korektif','________________________________']]},
-  accompagnement:{title:'MODÈL — SIPÒ / FÒMASYON',fields:[['Dat','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Sipò / fòmasyon bay','________________________________'],['Resous ki itilize','________________________________'],['Rezilta / pwogrè','________________________________'],['Pwochen aksyon','________________________________']]},
-  rapport:{title:'MODÈL — RAPÒ JENERAL',fields:[['Dat vizit','____ / ____ / ______'],['Klas','________________'],['Anseyan','________________'],['Matyè','________________'],['Rezime vizit la','________________________________'],['Konsta jeneral','________________________________'],['Desizyon / mezi','________________________________'],['Moun responsab ak delè','________________________________']]}
- };
- function list(){return (window.STATE&&Array.isArray(window.STATE.pedagogicalSupervisions))?window.STATE.pedagogicalSupervisions:[];}
- function yearOf(r){return String(r.annee||r._YEAR||'');}
- function is2025(r){return yearOf(r)==='2025-2026';}
- window.enssSupViewModel=function(t){
-  var m=MODELS[t]||MODELS.planification;var w=document.getElementById('enssSupervisionFormWrap');if(!w)return;
-  w.hidden=false;
-  w.innerHTML='<div class="enss-sup-form"><div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><h4>'+esc(m.title)+'</h4><button class="btn btn-secondary" onclick="enssSupervisionCancel()">Fèmen</button></div><div class="enss-sup-form-grid">'+m.fields.map(function(f){return '<div><label>'+esc(f[0])+'</label><div style="font-size:.8rem;color:#263f52;white-space:pre-wrap">'+esc(f[1])+'</div></div>';}).join('')+'</div><div style="margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn btn-primary" onclick="enssSupNewForm(\''+t+'\')">📄 Fòm vid</button><button class="btn btn-info" onclick="enssSupViewFilled(\''+t+'\')">📋 Dosye ranpli</button></div></div>';
-  w.scrollIntoView({behavior:'smooth',block:'start'});
- };
- window.enssSupNewForm=function(t){if(typeof window.enssSupervisionNew==='function')window.enssSupervisionNew(t);};
- window.enssSupViewFilled=function(t){
-  var w=document.getElementById('enssSupervisionFormWrap');if(!w)return;
-  var rows=list().filter(function(r){return (r.type||'observation')===t;}).sort(function(a,b){return String(b.dateVisite||'').localeCompare(String(a.dateVisite||''));});
-  w.hidden=false;
-  w.innerHTML='<div class="enss-sup-form"><div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><h4>📋 Dosye ranpli — '+esc((MODELS[t]||{title:''}).title.replace('MODÈL — ',''))+'</h4><button class="btn btn-secondary" onclick="enssSupervisionCancel()">Fèmen</button></div>'+(rows.length?'<div class="enss-sup-form-grid">'+rows.map(function(r){return '<div class="wide"><label>'+esc(r.dateVisite||'')+' — '+esc(r.classe||'')+' — '+esc(r.enseignant||'')+'</label><div style="font-size:.76rem;white-space:pre-wrap;color:#263f52">'+esc([r.objectif,r.pointsForts,r.difficultes,r.preparationDetails,r.evaluationDetails,r.accompagnementDetails,r.rapportDetails,r.decisions].filter(Boolean).join(' | ')||'—')+'</div><div style="margin-top:.35rem;display:flex;gap:.35rem;flex-wrap:wrap"><button class="btn btn-primary" onclick="enssSupervisionView(\''+esc(r.id)+'\')">Gade / modifye</button><button class="btn btn-info" onclick="enssSupervisionPrintOne(\''+esc(r.id)+'\')">🖨 Enprime / PDF</button><button class="btn btn-warning" onclick="enssSupervisionWordOne(\''+esc(r.id)+'\')">📘 Word</button></div></div>';}).join('')+'</div>':'<p style="font-size:.8rem;color:#64748b">Pa gen dosye ranpli pou kategori sa a. Klike « Fòm vid » pou kòmanse yon nouvo dosye.</p>')+'<div style="margin-top:.7rem"><button class="btn btn-primary" onclick="enssSupNewForm(\''+t+'\')">＋ Nouvo dosye</button></div></div>';
-  w.scrollIntoView({behavior:'smooth',block:'start'});
- };
- function renderCats(){
-  var host=document.getElementById('enssSupCategoriesGrid');if(!host)return;
-  host.innerHTML=CATS.map(function(c){
-   var n=list().filter(function(r){return (r.type||'observation')===c.id;}).length;
-   return '<div class="card" style="padding:.7rem;border-top:3px solid #1565c0"><div style="font-size:1.05rem">'+c.icon+' <strong>'+esc(c.title)+'</strong></div><div style="font-size:.72rem;color:#64748b;margin:.25rem 0 .5rem">'+esc(c.desc)+'</div><div style="font-size:.72rem;margin-bottom:.45rem"><strong>'+n+'</strong> dosye ranpli</div><div style="display:flex;gap:.3rem;flex-wrap:wrap"><button class="btn" style="padding:.2rem .45rem;font-size:.7rem" onclick="enssSupViewModel(\''+c.id+'\')">👁 Gade modèl</button><button class="btn btn-primary" style="padding:.2rem .45rem;font-size:.7rem" onclick="enssSupNewForm(\''+c.id+'\')">📄 Fòm vid</button><button class="btn btn-info" style="padding:.2rem .45rem;font-size:.7rem" onclick="enssSupViewFilled(\''+c.id+'\')">📋 Ranpli</button></div></div>';
-  }).join('');
- }
- var oldRender=window.enssSupervisionRender;
- window.enssSupervisionRender=function(){var r=oldRender?oldRender.apply(this,arguments):undefined;renderCats();return r;};
- document.addEventListener('DOMContentLoaded',function(){setTimeout(renderCats,900);setTimeout(renderCats,2200);});
-
- /* Direction - Enfòmasyon jeneral 2025-2026 sou Akèy la */
- function renderDir2025(){
-  var host=document.getElementById('enssDirInfo2025');if(!host||!window.STATE)return;
-  var st=(Array.isArray(STATE.students)?STATE.students:[]).filter(function(x){return String(x._YEAR||x.annee||x.anneeScolaire||'')==='2025-2026';});
-  var girls=st.filter(function(x){return String(x.sexe||'').toLowerCase().indexOf('f')===0;}).length;
-  var boys=st.length-girls;
-  var classes=Array.from(new Set(st.map(function(x){return x.classe;}).filter(Boolean)));
-  var exc=st.filter(function(x){var m=Number(x.moyenne||x.moy||0);return m>74.99;}).length;
-  var sup=list().filter(is2025).length;
-  host.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem">'
-   +['Elèv 2025-2026|'+st.length,'Tifi|'+girls,'Tigason|'+boys,'Klas|'+classes.length,'Ekselans|'+exc,'Dosye sipèvizyon|'+sup].map(function(x){var p=x.split('|');return '<div style="background:#fff;border:1px solid #dbe7f3;border-radius:10px;padding:.55rem;text-align:center"><div style="font-size:1.15rem;font-weight:900;color:#1565c0">'+esc(p[1])+'</div><div style="font-size:.68rem;color:#64748b">'+esc(p[0])+'</div></div>';}).join('')
-   +'</div><p style="font-size:.7rem;color:#64748b;margin:.45rem 0 0">Done yo baze sou dosye elèv, klas ak sipèvizyon ki anrejistre pou ane 2025-2026 la.</p>';
- }
- var oldNav=window.navigateTo;
- window.navigateTo=function(p){var r=oldNav?oldNav.apply(this,arguments):undefined;if(p==='accueil'||p==='direction')setTimeout(renderDir2025,250);return r;};
- document.addEventListener('DOMContentLoaded',function(){setTimeout(renderDir2025,1000);setTimeout(renderDir2025,2500);});
-
  /* Netwayaj doublon ki pa sèvi — idantik ID / NISU + ane */
  function dedupe(arr,keyFn){
   if(!Array.isArray(arr))return 0;var seen={},out=[],n=0;
@@ -25201,6 +25099,535 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  else setTimeout(cleanup,1500);
 })();
 </script>
+<script>
+/* ENSS V168 — Tableau de Bord vizyèl, ane aktif ak lang. */
+(function(){
+ 'use strict';
+ var L={
+  ht:{sum:"Rezime Jeneral Tout Klas",adm:"Admi",rem:"Admi-remedyasyon",fail:"Echwe",none:"San desizyon",stu:"elèv",avg:"Mwayèn pa klas",all:"Repatisyon desizyon yo",boys:"Tigason",girls:"Tifi",att:"Prezans",empty:"Pa gen done klas ankò."},
+  fr:{sum:"Résumé général de toutes les classes",adm:"Admis",rem:"Admis avec remédiation",fail:"Échoués",none:"Sans décision",stu:"élèves",avg:"Moyenne par classe",all:"Répartition des décisions",boys:"Garçons",girls:"Filles",att:"Présence",empty:"Aucune donnée de classe."},
+  en:{sum:"Overall summary of all classes",adm:"Passed",rem:"Passed with remediation",fail:"Failed",none:"No decision",stu:"students",avg:"Average by class",all:"Decision breakdown",boys:"Boys",girls:"Girls",att:"Attendance",empty:"No class data yet."},
+  es:{sum:"Resumen general de todas las clases",adm:"Aprobados",rem:"Aprobados con remediación",fail:"Reprobados",none:"Sin decisión",stu:"alumnos",avg:"Promedio por clase",all:"Distribución de decisiones",boys:"Niños",girls:"Niñas",att:"Asistencia",empty:"Aún no hay datos de clases."}
+ };
+ function lg(){var c=document.documentElement.getAttribute('lang');if(!c){try{c=localStorage.getItem('ENSS_LANG');}catch(e){}}return L[c]||L.ht;}
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function yr(){return String((window.STATE&&STATE.anneeCourante)||'');}
+ function studs(){var y=yr(),seen={},out=[];((window.STATE&&STATE.students)||[]).forEach(function(s){if(!s||String(s._YEAR)!==y)return;var k=String(s.nisu==null?'':s.nisu).toUpperCase().replace(/\s+/g,'');if(k){if(seen[k])return;seen[k]=1;}out.push(s);});return out;}
+ function byClass(c){return studs().filter(function(s){return s.classe===c;});}
+ function classList(){var base=Array.isArray(window.ALL_CLASSES)?window.ALL_CLASSES.slice():[],have={};studs().forEach(function(s){if(s.classe)have[s.classe]=1;});var out=base.filter(function(c){return have[c];});Object.keys(have).sort().forEach(function(c){if(out.indexOf(c)<0)out.push(c);});return out;}
+ function moyOf(s){var v=0;try{if(typeof window.getStudentMoyennes==='function'){var m=window.getStudentMoyennes(s);v=Number(m&&m.finale)||0;}}catch(e){}
+  if(!(v>0)){var f=Number(s&&s.moyennes&&s.moyennes.finale)||0;if(f>0)v=f;}
+  if(!(v>0)&&s&&s._officialDecision&&s.moyenneOfficielle!=null){var o=Number(s.moyenneOfficielle);if(o>0)v=o*10;}
+  return v>0?v:0;}
+ var css=document.createElement('style');css.textContent=
+ '#page-dashboard .dsh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.7rem}'+
+ '#page-dashboard .dsh-card{background:#fff;border:1px solid #dce6eb;border-radius:14px;padding:.75rem;box-shadow:0 3px 12px #123b520b;min-width:0}'+
+ '#page-dashboard .dsh-card h5{margin:0 0 .5rem;font-size:.82rem;color:#123b52}'+
+ '#page-dashboard .dsh-chart{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;justify-content:center}'+
+ '#page-dashboard .dsh-donut{width:104px;height:104px;border-radius:50%;position:relative;flex:0 0 auto}'+
+ '#page-dashboard .dsh-donut:after{content:"";position:absolute;inset:27%;background:#fff;border-radius:50%;box-shadow:inset 0 0 0 1px #e5edf0}'+
+ '#page-dashboard .dsh-donut.big{width:150px;height:150px}'+
+ '#page-dashboard .dsh-lab{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#123b52;font-size:1rem}'+
+ '#page-dashboard .dsh-lab small{font-size:.58rem;font-weight:500;color:#64748b}'+
+ '#page-dashboard .dsh-leg{display:grid;gap:.3rem;font-size:.7rem;min-width:110px;flex:1}'+
+ '#page-dashboard .dsh-leg span{display:flex;justify-content:space-between;gap:.4rem;align-items:center}'+
+ '#page-dashboard .dsh-dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:.3rem}'+
+ '#page-dashboard .dsh-foot{margin-top:.45rem;font-size:.65rem;color:#536777;display:flex;justify-content:space-between;gap:.3rem;flex-wrap:wrap}'+
+ '#page-dashboard .dsh-bars{display:grid;gap:.45rem}'+
+ '#page-dashboard .dsh-row{display:grid;grid-template-columns:minmax(80px,120px) 1fr 48px;gap:.45rem;align-items:center;font-size:.7rem}'+
+ '#page-dashboard .dsh-track{height:12px;background:#edf2f5;border-radius:20px;overflow:hidden}'+
+ '#page-dashboard .dsh-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#087f68,#25a68d)}'+
+ '#page-dashboard .dsh-sum{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1.4fr);gap:1rem;align-items:center}'+
+ '@media(max-width:760px){#page-dashboard .dsh-sum{grid-template-columns:1fr}}';
+ document.head.appendChild(css);
+ var COL=['#087f68','#e8b931','#c84b50','#9aa9b5'];
+ function decOf(s){var d='';try{d=String(typeof window.reliableDecisionForStats==='function'?window.reliableDecisionForStats(s):(s._officialDecision||s.decision||'')).toUpperCase();}catch(e){d=String(s.decision||'').toUpperCase();}
+  if(d.indexOf('REMED')>=0||d.indexOf('RÉMÉD')>=0)return 1;if(d.indexOf('ECHOU')>=0||d.indexOf('ÉCHOU')>=0)return 2;if(d.indexOf('ADMI')===0)return 0;return 3;}
+ function donut(vals,total,cls){var sum=vals.reduce(function(a,b){return a+b;},0),cur=0;
+  var bg=sum?vals.map(function(v,i){var a=cur;cur+=v/sum*100;return COL[i]+' '+a+'% '+cur+'%';}).join(','):'#e2e8f0 0% 100%';
+  return '<div class="dsh-donut '+(cls||'')+'" style="background:conic-gradient('+bg+')"><div class="dsh-lab">'+total+'<small>'+esc(lg().stu)+'</small></div></div>';}
+ function legend(vals,total){var t=lg(),names=[t.adm,t.rem,t.fail,t.none];
+  return '<div class="dsh-leg">'+names.map(function(n,i){return (i===3&&!vals[i])?'':'<span><span><i class="dsh-dot" style="background:'+COL[i]+'"></i>'+esc(n)+'</span><b>'+vals[i]+(total?' · '+Math.round(vals[i]*100/total)+'%':'')+'</b></span>';}).join('')+'</div>';}
+ function classStats(c){var st=byClass(c),v=[0,0,0,0],m=0,f=0,sum=0,n=0;
+  st.forEach(function(s){v[decOf(s)]++;if(s.sexe==='M')m++;else if(s.sexe==='F')f++;var x=moyOf(s);if(x>0){sum+=x;n++;}});
+  return {st:st,v:v,m:m,f:f,n:n,avg:n?Math.round(sum/n*100)/100:null};}
+ window.renderDashboardClassCharts=function(){
+  var box=document.getElementById('dashClassCharts');if(!box)return;var t=lg(),list=classList();
+  if(!list.length){box.className='';box.innerHTML='<p class="text-muted" style="font-size:.75rem">'+esc(t.empty)+'</p>';return;}
+  box.className='dsh-grid';
+  box.innerHTML=list.map(function(c){var d=classStats(c),att=0;
+   try{var p=0,dd=0;d.st.forEach(function(s){var r=window.enssAnnualAttendanceForStudent(s.nisu,c,yr());p+=r.present;dd+=r.totalDays;});att=dd?Math.round(p/dd*100):0;}catch(e){}
+   return '<div class="dsh-card"><h5>'+esc(c)+'</h5><div class="dsh-chart">'+donut(d.v,d.st.length)+legend(d.v,d.st.length)+'</div><div class="dsh-foot"><span>👦 '+d.m+' '+esc(t.boys)+' · 👧 '+d.f+' '+esc(t.girls)+'</span><span>📅 '+esc(t.att)+' '+att+'%</span></div></div>';}).join('');
+ };
+ function renderSummaryVisual(){
+  var host=document.getElementById('dashSummaryVisual'),ti=document.getElementById('dashSummaryTitle');if(!host)return;var t=lg();
+  if(ti)ti.textContent='📊 '+t.sum+' · '+yr();
+  var all=studs(),v=[0,0,0,0];all.forEach(function(s){v[decOf(s)]++;});
+  var list=classList().map(function(c){return {c:c,a:classStats(c).avg};});
+  var mx=Math.max.apply(null,list.map(function(x){return x.a||0;}).concat([0]));var scale=mx>10?100:10;
+  host.innerHTML='<div class="dsh-sum"><div><div style="font-size:.75rem;font-weight:700;color:#123b52;margin-bottom:.4rem">'+esc(t.all)+'</div><div class="dsh-chart">'+donut(v,all.length,'big')+legend(v,all.length)+'</div></div><div><div style="font-size:.75rem;font-weight:700;color:#123b52;margin-bottom:.4rem">'+esc(t.avg)+'</div><div class="dsh-bars">'+
+   (list.length?list.map(function(x){return '<div class="dsh-row"><span title="'+esc(x.c)+'">'+esc(x.c)+'</span><div class="dsh-track"><div class="dsh-fill" style="width:'+(x.a?Math.min(100,x.a/scale*100):0)+'%"></div></div><b>'+(x.a==null?'—':x.a)+'</b></div>';}).join(''):'<p class="text-muted" style="font-size:.72rem">'+esc(t.empty)+'</p>')+'</div></div></div>';
+ }
+ function dashActive(){var pd=document.getElementById('page-dashboard');return !!(pd&&pd.classList.contains('active'));}
+ var __tm=null;
+ function run(){try{if(dashActive()){window.renderDashboardClassCharts();renderSummaryVisual();var d=document.getElementById('directionSummaryContent');if(d&&!d.innerHTML.trim()&&typeof window.renderDirectionSummary==='function')window.renderDirectionSummary();if(typeof window.renderExcellence==='function')window.renderExcellence();}}catch(e){console.warn('V168',e);}}
+ function all(){clearTimeout(__tm);__tm=setTimeout(run,80);}
+ ['renderDashboard','setLang','navigateTo'].forEach(function(n){
+  var o=window[n];if(typeof o!=='function'||o.__v168)return;
+  var w=function(){var r=o.apply(this,arguments);all();return r;};w.__v168=true;window[n]=w;
+ });
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(all,600);});
+})();
+</script>
+
+<script>
+/* ENSS V175 — Orè : matyè + sou matyè + anseyan + statut anseyan, kare vèt, enprime PDF / Word. */
+(function(){
+ 'use strict';
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function N(v){return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
+ function isTLM(s){var n=N(s);return n==='tlm'||n.indexOf('toutes les mati')===0||n.indexOf('tout mat')===0;}
+ function isLow(classe){var c=String(classe||'');if(/^PRESCOLAIRE/i.test(c))return true;var m=/(\d)/.exec(c);return !!(m&&parseInt(m[1],10)>=1&&parseInt(m[1],10)<=6);}
+ var STATUTS=[['nome','Nome'],['kontraktyel','Kontraktyèl'],['propoze','Propoze']];
+ function statLabel(v){var h=STATUTS.find(function(x){return x[0]===v;});return h?h[1]:'';}
+ function getStat(key){var S=window.STATE||{};return (S.enssTeacherStatus&&S.enssTeacherStatus[key])||'';}
+ var saveTimer=null;
+ function saveLater(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{if(typeof window.saveState==='function')window.saveState();}catch(e){}},600);}
+ function setStat(key,val){var S=window.STATE;if(!S||!key)return;if(!S.enssTeacherStatus||typeof S.enssTeacherStatus!=='object')S.enssTeacherStatus={};if(val)S.enssTeacherStatus[key]=val;else delete S.enssTeacherStatus[key];saveLater();}
+ function tKey(v){return v&&v.teacherId?String(v.teacherId):(v&&v.teacher?('n:'+N(v.teacher)):'');}
+ var SUGG=[
+  [/^(mat|math)|mathem/,['Algèbre','Géométrie','Statistique','Calcul','Mesure','Problèmes']],
+  [/^(fra|fr$)|franc/,['Lecture','Grammaire','Conjugaison','Orthographe','Dictée','Rédaction','Vocabulaire','Poésie']],
+  [/^(cre|ccre|kre)|creole|kreyol/,['Lekti','Gramè','Konjigezon','Òtograf','Ekriti','Vokabilè']],
+  [/^(ang|an$)|anglais|english/,['Reading','Grammar','Vocabulary','Writing']],
+  [/^(esp|es$)|espagnol/,['Lectura','Gramática','Vocabulario']],
+  [/^(sci|st$|svt|eveil)|science|eveil/,['Biologie','Physique','Chimie','Hygiène','Environnement']],
+  [/^(ss|hist|geo|ssoc)|sociales|histoire|geographie/,['Histoire','Géographie','Éducation civique']],
+  [/^(eps|edu.*phys|sport)|physique et sport|sport/,['Gymnastique','Jeux','Athlétisme']],
+  [/^(art|dess|musi)|arts|musique|dessin/,['Dessin','Musique','Travaux manuels']]
+ ];
+ function suggestions(sub){if(!sub)return [];var k=N(sub.code+' '+sub.nom),c=N(sub.code);for(var i=0;i<SUGG.length;i++){if(SUGG[i][0].test(c)||SUGG[i][0].test(k))return SUGG[i][1];}return [];}
+ function classSubjects(classe){
+  var S=window.STATE||{};
+  if(/^PRESCOLAIRE/i.test(String(classe||'')))return (S.matieresPrescolaire||[]).map(function(m){return {code:String(m.code||m.nom||''),nom:String(m.nom||m.code||'')};}).filter(function(m){return m.code;});
+  return (S.matieres||[]).filter(function(x){return x&&x.niveau==='1AF-9AF'&&['mat-ps-fr','mat-ps-cre','mat-ps-mat','mat-ps-eveil'].indexOf(x.id)===-1;})
+   .map(function(x){return {code:String(x.code||''),nom:String(x.nom||x.code||'')};}).filter(function(x){return x.code;});
+ }
+ function subjectName(subs,code){if(!code)return '';if(isTLM(code))return 'Toutes les matières';var h=subs.find(function(x){return N(x.code)===N(code)||N(x.nom)===N(code);});return h?h.nom:String(code);}
+ function classTeachers(classe,subs){
+  var S=window.STATE||{},rows=(S.classAssignments&&S.classAssignments[classe])||[],map={},order=[];
+  if(!Array.isArray(rows))rows=[];
+  rows.forEach(function(a){
+   if(!a)return;var name=String(a.teacher||a.teacherName||'').trim(),id=String(a.teacherId||'');
+   if(!name&&!id)return;
+   if(!name&&id){var p=(S.personnel||[]).find(function(x){return String(x.id)===id;});if(p&&typeof window.getPersonnelDisplayName==='function')name=window.getPersonnelDisplayName(p);}
+   var key=id||('n:'+N(name));
+   var list=Array.isArray(a.subjects)?a.subjects.slice():[];
+   if(a.subject)String(a.subject).split('/').forEach(function(x){list.push(x);});
+   list=list.map(function(x){return String(x||'').trim();}).filter(Boolean);
+   if(!map[key]){map[key]={key:key,id:id,name:name,all:false,codes:[]};order.push(key);}
+   var g=map[key];
+   if(!list.length)g.all=true;
+   list.forEach(function(s){
+    if(isTLM(s)){g.all=true;return;}
+    var hit=subs.find(function(x){return N(x.code)===N(s)||N(x.nom)===N(s);});
+    var c=hit?hit.code:s;if(g.codes.indexOf(c)<0)g.codes.push(c);
+   });
+  });
+  return order.map(function(k){return map[k];});
+ }
+ function teachesSubject(t,code){return t.all||t.codes.some(function(c){return N(c)===N(code);});}
+ function readS(c){try{return JSON.parse(localStorage.getItem('emploi_'+c)||'{}');}catch(e){return {};}}
+ function writeS(c,o){try{localStorage.setItem('emploi_'+c,JSON.stringify(o));}catch(e){}saveLater();}
+ function opts(list,sel,ph){return '<option value="">'+esc(ph)+'</option>'+list.map(function(o){return '<option value="'+esc(o.v)+'"'+(String(o.v)===String(sel)?' selected':'')+'>'+esc(o.l)+'</option>';}).join('');}
+
+ function enhanceCell(cell,classe,subs,teachers,low,uid){
+  var h=cell.getAttribute('data-heure'),d=cell.getAttribute('data-jour'),cellKey=h+'_'+d;
+  var saved=readS(classe),cur=saved[cellKey];
+  if(typeof cur==='string')cur={teacher:'',subject:cur};
+  cur=cur&&typeof cur==='object'?cur:{teacher:'',subject:''};
+  var curSub=String(cur.subject||''),curSous=String(cur.sousMatiere||''),curKey='';
+  if(cur.teacherId||cur.teacher){var tt=teachers.find(function(t){return (cur.teacherId&&t.id===String(cur.teacherId))||N(t.name)===N(cur.teacher);});curKey=tt?tt.key:'';}
+  cell.removeAttribute('onclick');cell.setAttribute('data-emploi-edit','0');cell.setAttribute('data-enhanced','1');
+  cell.style.cursor='default';cell.style.alignItems='stretch';cell.style.justifyContent='flex-start';cell.style.padding='3px';cell.style.gap='3px';
+  var dl='edtdl_'+uid;
+  cell.innerHTML='<select class="edt-sub" aria-label="Matière"></select><input class="edt-sous" type="text" list="'+dl+'" maxlength="60" placeholder="Sou matyè (opsyonèl)" aria-label="Sous-matière"><datalist id="'+dl+'"></datalist><div class="edt-trow"><select class="edt-tch" aria-label="Enseignant"></select><select class="edt-st" aria-label="Statut"></select></div>';
+  var sSel=cell.querySelector('.edt-sub'),tSel=cell.querySelector('.edt-tch'),sIn=cell.querySelector('.edt-sous'),dList=cell.querySelector('datalist'),stSel=cell.querySelector('.edt-st');
+  sIn.value=curSous;
+  function mark(){cell.classList.toggle('edt-filled',!!(curSub||curKey||curSous));}
+  function fillStat(){
+   stSel.innerHTML='<option value="">Statut</option>'+STATUTS.map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>';}).join('');
+   stSel.value=curKey?getStat(curKey):'';stSel.disabled=!curKey;stSel.setAttribute('data-tkey',curKey||'');
+  }
+  function fill(){
+   var tObj=teachers.find(function(t){return t.key===curKey;});
+   var subList=subs.filter(function(s){return low||!tObj||teachesSubject(tObj,s.code);}).map(function(s){return {v:s.code,l:s.nom};});
+   if(curSub&&!subList.some(function(o){return N(o.v)===N(curSub);}))subList.unshift({v:curSub,l:isTLM(curSub)?'TLM — Toutes les matières':subjectName(subs,curSub)});
+   var tList=teachers.filter(function(t){return low||!curSub||isTLM(curSub)||teachesSubject(t,curSub);}).map(function(t){return {v:t.key,l:t.name+(t.all&&!low?' (TLM)':'')};});
+   if(curKey&&!tList.some(function(o){return o.v===curKey;})){var t0=teachers.find(function(t){return t.key===curKey;});if(t0)tList.unshift({v:t0.key,l:t0.name});}
+   sSel.innerHTML=opts(subList,curSub,'— Matière —');
+   tSel.innerHTML=opts(tList,curKey,'— Enseignant —');
+   var sb=subs.find(function(s){return N(s.code)===N(curSub);});
+   dList.innerHTML=suggestions(sb).map(function(x){return '<option value="'+esc(x)+'"></option>';}).join('');
+   fillStat();mark();
+  }
+  function persist(){
+   var all=readS(classe);
+   if(!curSub&&!curKey&&!curSous){delete all[cellKey];}
+   else{var t=teachers.find(function(x){return x.key===curKey;});
+    all[cellKey]={teacherId:t?t.id:'',teacher:t?t.name:'',subject:curSub,sousMatiere:curSous,updatedAt:new Date().toISOString()};}
+   writeS(classe,all);mark();
+  }
+  sSel.addEventListener('change',function(){
+   curSub=sSel.value;
+   var cT=teachers.find(function(t){return t.key===curKey;});
+   if(low){if(!curKey&&teachers.length===1)curKey=teachers[0].key;}
+   else if(curSub){var ok=teachers.filter(function(t){return isTLM(curSub)||teachesSubject(t,curSub);});
+    if(!cT||!(isTLM(curSub)||teachesSubject(cT,curSub)))curKey=ok.length===1?ok[0].key:'';
+    else if(ok.length===1)curKey=ok[0].key;}
+   fill();persist();
+  });
+  tSel.addEventListener('change',function(){
+   curKey=tSel.value;
+   var tObj=teachers.find(function(t){return t.key===curKey;});
+   if(!low){
+    if(tObj&&curSub&&!isTLM(curSub)&&!teachesSubject(tObj,curSub))curSub='';
+    if(tObj&&!curSub&&!tObj.all&&tObj.codes.length===1)curSub=tObj.codes[0];
+   }
+   fill();persist();
+  });
+  stSel.addEventListener('change',function(){
+   if(!curKey)return;setStat(curKey,stSel.value);
+   var grid=document.getElementById('emploiGrid');
+   if(grid)grid.querySelectorAll('.edt-st').forEach(function(o){if(o!==stSel&&o.getAttribute('data-tkey')===curKey)o.value=stSel.value;});
+  });
+  sIn.addEventListener('input',function(){curSous=sIn.value.trim();mark();});
+  sIn.addEventListener('change',function(){curSous=sIn.value.trim();persist();});
+  sIn.addEventListener('blur',function(){var v=sIn.value.trim();if(v!==curSous){curSous=v;persist();}});
+  if(low&&!curKey&&teachers.length===1&&(curSub||curSous)){curKey=teachers[0].key;persist();}
+  fill();
+ }
+ function decorateReadOnly(grid,classe){
+  var saved=readS(classe);
+  grid.querySelectorAll('.edt-cell[data-classe]').forEach(function(c){
+   if(c.getAttribute('data-enhanced')==='1')return;
+   var v=saved[c.getAttribute('data-heure')+'_'+c.getAttribute('data-jour')];
+   if(typeof v==='string')v={subject:v};
+   var filled=!!(v&&(v.subject||v.teacher||v.sousMatiere));
+   c.classList.toggle('edt-filled',filled);
+   if(!filled)return;
+   if(v.sousMatiere&&!c.querySelector('.edt-sous-ro')){var s=document.createElement('span');s.className='edt-sous-ro';s.style.cssText='font-size:.54rem;color:#475569;';s.textContent=v.sousMatiere;c.appendChild(s);}
+   var st=statLabel(getStat(tKey(v)));
+   if(st&&!c.querySelector('.edt-st-ro')){var q=document.createElement('span');q.className='edt-st-ro';q.style.cssText='font-size:.54rem;color:#14532d;font-weight:700;';q.textContent='('+st+')';c.appendChild(q);}
+  });
+ }
+ var DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'],HOURS=['8:00','9:00','10:00','11:00','12:00','13:00','14:00'];
+ function currentClasse(){var s=document.getElementById('emploiClasseSelect');return s?s.value:'';}
+ function buildHtml(classe){
+  var S=window.STATE||{},subs=classSubjects(classe),saved=readS(classe);
+  var header=typeof window.buildOfficialHeaderHtml==='function'?window.buildOfficialHeaderHtml():'';
+  var sig=typeof window.buildSignatureBlockHtml==='function'?window.buildSignatureBlockHtml('Cachet et visa de l’administration'):'<div style="display:flex;justify-content:space-between;margin-top:28px"><div>Signature du Directeur<br><br>________________</div><div>Cachet officiel<br><br>________________</div></div>';
+  var year=esc(S.anneeCourante||'');
+  var head='<tr><th style="width:60px">Heure</th>'+DAYS.map(function(d){return '<th>'+esc(d)+'</th>';}).join('')+'</tr>';
+  var rows=HOURS.map(function(h){
+   return '<tr><th>'+esc(h)+'</th>'+DAYS.map(function(d){
+    var v=saved[h+'_'+d];if(typeof v==='string')v={subject:v};
+    if(!v||(!v.subject&&!v.teacher&&!v.sousMatiere))return '<td class="empty">—</td>';
+    var nm=subjectName(subs,v.subject),st=statLabel(getStat(tKey(v)));
+    return '<td>'+(nm?'<div class="m">'+esc(nm)+'</div>':'')+(v.sousMatiere?'<div class="s">'+esc(v.sousMatiere)+'</div>':'')+(v.teacher?'<div class="t">'+esc(v.teacher)+(st?' <span class="st">('+esc(st)+')</span>':'')+'</div>':'')+'</td>';
+   }).join('')+'</tr>';
+  }).join('');
+  var style='@page{size:A4 landscape;margin:10mm}body{font:10pt Arial,sans-serif;color:#1e293b;margin:10mm}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #526579;padding:5px;vertical-align:top;text-align:center;font-size:9pt}th{background:#eaf2f8;color:#174a73}td.empty{color:#94a3b8}.m{font-weight:bold;color:#0f3d62}.s{font-size:8pt;color:#475569;font-style:italic}.t{font-size:8pt;color:#1e293b;margin-top:2px}.st{font-weight:bold;color:#0f3d62}tr{break-inside:avoid;page-break-inside:avoid}.signature{break-inside:avoid;page-break-inside:avoid}img{max-width:100%;object-fit:contain}@media print{body{margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Emploi du temps — '+esc(classe)+'</title><style>'+style+'</style></head><body>'+header+
+   '<div style="text-align:center;margin:6px 0 12px"><h2 style="font-size:15pt;margin:6px 0">EMPLOI DU TEMPS</h2><div><strong>Classe :</strong> '+esc(classe)+' &nbsp;|&nbsp; <strong>Année scolaire :</strong> '+year+'</div></div>'+
+   '<table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table>'+sig+
+   '<p style="font-size:8pt;margin-top:10px">Document officiel généré depuis la plateforme ENSS — '+esc(new Date().toLocaleDateString('fr-FR'))+'.</p></body></html>';
+ }
+ window.enssEmploiPrint=function(){
+  var c=currentClasse();if(!c){alert('Chwazi yon klas.');return;}
+  var w=window.open('','_blank');if(!w){alert('Navigatè a bloke fenèt PDF la. Tanpri pèmèt pop-up.');return;}
+  w.document.open();w.document.write(buildHtml(c));w.document.close();setTimeout(function(){w.focus();w.print();},400);
+ };
+ window.enssEmploiWord=function(){
+  var c=currentClasse();if(!c){alert('Chwazi yon klas.');return;}
+  var blob=new Blob(['\ufeff',buildHtml(c)],{type:'application/msword;charset=utf-8'});
+  var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ENSS_Emploi_du_temps_'+String(c).replace(/[^A-Za-z0-9]+/g,'_')+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);
+ };
+ function addPrintButtons(){
+  var page=document.getElementById('page-emploi');if(!page||page.querySelector('#enssEmploiPrintBtn'))return;
+  var save=page.querySelector('button[onclick="saveEmploi()"]');if(!save)return;
+  var b1=document.createElement('button');b1.id='enssEmploiPrintBtn';b1.type='button';b1.className='btn btn-info';b1.style.cssText='padding:0.2rem 0.6rem;font-size:0.75rem;';b1.textContent='🖨 Enprime / PDF';b1.onclick=window.enssEmploiPrint;
+  var b2=document.createElement('button');b2.id='enssEmploiWordBtn';b2.type='button';b2.className='btn btn-warning';b2.style.cssText='padding:0.2rem 0.6rem;font-size:0.75rem;';b2.textContent='📘 Word';b2.onclick=window.enssEmploiWord;
+  save.insertAdjacentElement('afterend',b1);b1.insertAdjacentElement('afterend',b2);
+ }
+ var uidN=0;
+ function enhance(){
+  addPrintButtons();
+  var grid=document.getElementById('emploiGrid'),sel=document.getElementById('emploiClasseSelect');if(!grid||!sel||!sel.value)return;
+  var classe=sel.value,subs=classSubjects(classe),teachers=classTeachers(classe,subs),low=isLow(classe);
+  grid.style.overflowX='auto';grid.style.overflowY='hidden';grid.style.gridTemplateColumns='58px repeat(5,minmax(150px,1fr))';grid.style.minWidth='0';
+  var any=grid.querySelectorAll('[data-emploi-edit="1"]');
+  any.forEach(function(c){enhanceCell(c,classe,subs,teachers,low,(++uidN));});
+  decorateReadOnly(grid,classe);
+  var page=document.getElementById('page-emploi'),hn=page&&page.querySelector('.enss-emploi-hint');
+  if(page&&any.length&&!hn){var n=document.createElement('div');n.className='enss-emploi-hint text-muted';n.style.cssText='font-size:.65rem;margin-top:.35rem;';n.textContent='ℹ️ Chak espas lè gen matyè, sou matyè (opsyonèl), anseyan ak statut anseyan an (Nome, Kontraktyèl, Propoze). Espas ki ranpli yo vin vèt. Chanjman yo anrejistre otomatikman.';grid.parentNode.appendChild(n);}
+  if(page&&!any.length&&hn)hn.remove();
+ }
+ var old=window.renderEmploi;
+ window.renderEmploi=function(){var r=typeof old==='function'?old.apply(this,arguments):undefined;try{enhance();}catch(e){console.warn('V175 emploi',e);}return r;};
+ var nav=window.navigateTo;
+ if(typeof nav==='function'&&!nav.__v175)window.navigateTo=(function(o){var w=function(p){var r=o.apply(this,arguments);if(p==='emploi')setTimeout(function(){try{window.renderEmploi();}catch(e){}},60);return r;};w.__v175=true;return w;})(nav);
+ var st=document.createElement('style');
+ st.textContent='#emploiGrid select,#emploiGrid .edt-sous{width:100%;min-width:0;font-size:.7rem!important;padding:2px 3px!important;border:1px solid #cbd5e1;border-radius:6px;background:#fff;min-height:26px!important;max-width:100%;box-sizing:border-box;color:#1e293b}#emploiGrid .edt-sous{background:#fffdf5}#emploiGrid{-webkit-overflow-scrolling:touch}'+
+  '#emploiGrid .edt-trow{display:flex;gap:3px;align-items:stretch}#emploiGrid .edt-trow .edt-tch{flex:1 1 58%}#emploiGrid .edt-trow .edt-st{flex:1 1 42%;background:#f1f5f9}#emploiGrid .edt-st:disabled{opacity:.55}'+
+  '#emploiGrid .edt-cell.edt-filled{background:#e6f6ea!important;box-shadow:inset 0 0 0 1px #9fd5ad}#emploiGrid .edt-cell.edt-filled select,#emploiGrid .edt-cell.edt-filled .edt-sous{background:#f6fcf8;border-color:#9fd5ad;color:#14301f}#emploiGrid .edt-cell.edt-filled .mat{background:#d3eddb!important;color:#14532d!important}';
+ document.head.appendChild(st);
+})();
+</script>
+
+<script>
+/* ENSS V176 — Fich Preparasyon kou (Kreyòl/Français + enprime) ak Sipèvizyon pedagojik (5 dosye bèl modèl). */
+(function(){
+ 'use strict';
+ var LK='ENSS_FICHE_LANG';
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function curLang(){var l='fr';try{l=localStorage.getItem(LK)||'fr';}catch(e){}return l==='ht'?'ht':'fr';}
+ function setLangStore(l){try{localStorage.setItem(LK,l);}catch(e){}}
+ function T(o,l){return (o&&(o[l]||o.fr))||'';}
+ function officialHeader(){return typeof window.buildOfficialHeaderHtml==='function'?window.buildOfficialHeaderHtml():'';}
+ function sigBlock(label){return typeof window.buildSignatureBlockHtml==='function'?window.buildSignatureBlockHtml(label):'<div style="display:flex;justify-content:space-between;margin-top:28px"><div>Signature du Directeur<br><br>________________</div><div>Cachet officiel<br><br>________________</div></div>';}
+ var STYLE='@page{size:A4;margin:12mm}body{font:10.5pt Arial,sans-serif;color:#1e293b;margin:10mm}h2.t{text-align:center;font-size:15pt;margin:8px 0 2px;color:#0f3d62}.sub{text-align:center;font-size:9.5pt;margin-bottom:10px;color:#334155}table{border-collapse:collapse;width:100%;margin:6px 0 10px}th,td{border:1px solid #526579;padding:5px 6px;vertical-align:top;text-align:left;font-size:9.5pt;overflow-wrap:anywhere}th{background:#eaf2f8;color:#174a73}.band{background:#0f3d62;color:#fff;font-weight:bold;padding:4px 8px;margin:10px 0 0;font-size:10pt;border-radius:3px}td.l{width:34%;background:#f4f8fb;font-weight:bold}.v{white-space:pre-wrap;min-height:16px}.blank{min-height:34px}tr{break-inside:avoid;page-break-inside:avoid}.signature{break-inside:avoid;page-break-inside:avoid}img{max-width:100%;object-fit:contain}.chk{display:inline-block;margin-right:14px}@media print{body{margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
+ function wrapDoc(title,body){return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+STYLE+'</style></head><body>'+officialHeader()+body+'</body></html>';}
+ function printHtml(html){var w=window.open('','_blank');if(!w){alert('Navigatè a bloke fenèt PDF la. Tanpri pèmèt pop-up.');return;}w.document.open();w.document.write(html);w.document.close();setTimeout(function(){w.focus();w.print();},450);}
+ function wordHtml(html,name){var blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);}
+ function langSelectHtml(id){var l=curLang();return '<select id="'+id+'" style="width:auto;padding:.2rem .4rem;font-size:.75rem;" title="Lang fich la"><option value="fr"'+(l==='fr'?' selected':'')+'>🇫🇷 Français</option><option value="ht"'+(l==='ht'?' selected':'')+'>🇭🇹 Kreyòl</option></select>';}
+
+ /* ================== PREPARASYON KOU ================== */
+ var PH={
+  '📚 Préparation de cours / Leçon':'📚 Preparasyon kou / Leson','🆕 Nouvelle fiche':'🆕 Nouvo fich','💾 Enregistrer':'💾 Anrejistre',
+  '📝 Modèle de Fiche de Préparation de Leçon':'📝 Modèl Fich Preparasyon Leson',"Nom de l'école":'Non lekòl la',"Nom de l'enseignant(e)":'Non anseyan an','Date':'Dat','Classe / Niveau':'Klas / Nivo','Discipline (Branche)':'Disiplin (Branch)','Sous-branche':'Sou branch','Durée de la séance':'Dire sesyon an','Titre / Sujet de la leçon':'Tit / Sijè leson an',
+  'II. Cadre Pédagogique':'II. Kad Pedagojik','Compétence visée (tirée du programme officiel)':'Konpetans vize (soti nan pwogram ofisyèl la)',"Objectif opérationnel / d'apprentissage":'Objektif operasyonèl / aprantisaj','Matériel et supports didactiques':'Materyèl ak sipò didaktik',"Prérequis (Ce que l'élève doit déjà savoir)":'Prereki (sa elèv la dwe deja konnen)',
+  'III. Déroulement Méthodologique (Le Corps du Cours)':'III. Deroulman Metodolojik (Kò kou a)','Étapes de la leçon & Durée':'Etap leson an ak dire',"Rôle de l'Enseignant (Activités d'enseignement)":'Wòl anseyan an (aktivite ansèyman)',"Rôle de l'Élève (Activités d'apprentissage)":'Wòl elèv la (aktivite aprantisaj)','Matériel / Supports':'Materyèl / Sipò','Action':'Aksyon',
+  '➕ Ajouter une étape':'➕ Ajoute yon etap','Chaque cellule du tableau peut être modifiée directement.':'Ou ka modifye chak kare nan tablo a dirèkteman.','IV. Prolongement / Devoir de Maison':'IV. Pwolongman / Devwa lakay',
+  'V. Auto-évaluation (À remplir APRÈS la leçon)':'V. Otoevalyasyon (pou ranpli APRE leson an)',"Qu'est-ce qui a bien fonctionné ?":'Kisa ki byen mache?','Quels élèves ont rencontré des difficultés ?':'Ki elèv ki te gen difikilte?','Que dois-je modifier ou réexpliquer lors de la prochaine séance ?':'Kisa mwen dwe modifye oswa re-eksplike nan pwochen sesyon an?',
+  "💡 Conseils pratiques pour l'enseignant du fondamental":'💡 Konsèy pratik pou anseyan fondamantal la',"L'Inclusion :":'Enklizyon :',"Veillez à prévoir des questions de niveaux différents pour faire participer les élèves plus lents comme les plus rapides.":'Prevwa kesyon ak diferan nivo pou fè elèv ki pi dousman yo menm jan ak sa ki pi rapid yo patisipe.','Le timing :':'Jesyon tan :',"Respectez le temps imparti pour chaque étape afin de ne pas bâcler l'évaluation, qui est essentielle pour mesurer l'atteinte de votre objectif.":'Respekte tan ki bay pou chak etap pou ou pa bakle evalyasyon an, ki esansyèl pou mezire si ou rive nan objektif ou.',
+  '📁 Préparations enregistrées':'📁 Preparasyon ki anrejistre','Filtrées par année et classe':'Filtre pa ane ak klas'
+ };
+ var PRE_STEPS={fr:['1. Révision / Prérequis (5 min)','2. Motivation / Mise en train (5 min)','3. Exploration / Développement (15 min)','4. Fixation / Synthèse (10 min)','5. Application / Évaluation (10 min)'],ht:['1. Revizyon / Prereki (5 min)','2. Motivasyon / Mete an tren (5 min)','3. Eksplorasyon / Devlopman (15 min)','4. Fiksasyon / Sentèz (10 min)','5. Aplikasyon / Evalyasyon (10 min)']};
+ var PL={
+  fr:{title:'FICHE DE PRÉPARATION DE LEÇON',model:'MODÈLE VIERGE',id:'I. Identification',ecole:"Nom de l'école",teacher:"Nom de l'enseignant(e)",date:'Date',classe:'Classe / Niveau',disc:'Discipline (Branche)',sous:'Sous-branche',duree:'Durée de la séance',titre:'Titre / Sujet de la leçon',cadre:'II. Cadre Pédagogique',comp:'Compétence visée (tirée du programme officiel)',obj:"Objectif opérationnel / d'apprentissage",mat:'Matériel et supports didactiques',pre:"Prérequis (Ce que l'élève doit déjà savoir)",dero:'III. Déroulement Méthodologique (Le Corps du Cours)',h1:'Étapes de la leçon & Durée',h2:"Rôle de l'Enseignant (Activités d'enseignement)",h3:"Rôle de l'Élève (Activités d'apprentissage)",h4:'Matériel / Supports',prol:'IV. Prolongement / Devoir de Maison',auto:'V. Auto-évaluation (À remplir APRÈS la leçon)',a1:"Qu'est-ce qui a bien fonctionné ?",a2:'Quels élèves ont rencontré des difficultés ?',a3:'Que dois-je modifier ou réexpliquer lors de la prochaine séance ?',cons:"Conseils pratiques pour l'enseignant du fondamental",c1:"L'Inclusion : prévoir des questions de niveaux différents pour faire participer les élèves plus lents comme les plus rapides.",c2:"Le timing : respecter le temps imparti pour chaque étape afin de ne pas bâcler l'évaluation.",sigR:"Signature de l'enseignant(e)",year:'Année scolaire'},
+  ht:{title:'FICH PREPARASYON LESON',model:'MODÈL VID',id:'I. Idantifikasyon',ecole:'Non lekòl la',teacher:'Non anseyan an',date:'Dat',classe:'Klas / Nivo',disc:'Disiplin (Branch)',sous:'Sou branch',duree:'Dire sesyon an',titre:'Tit / Sijè leson an',cadre:'II. Kad Pedagojik',comp:'Konpetans vize (soti nan pwogram ofisyèl la)',obj:'Objektif operasyonèl / aprantisaj',mat:'Materyèl ak sipò didaktik',pre:'Prereki (sa elèv la dwe deja konnen)',dero:'III. Deroulman Metodolojik (Kò kou a)',h1:'Etap leson an ak dire',h2:'Wòl anseyan an (aktivite ansèyman)',h3:'Wòl elèv la (aktivite aprantisaj)',h4:'Materyèl / Sipò',prol:'IV. Pwolongman / Devwa lakay',auto:'V. Otoevalyasyon (pou ranpli APRE leson an)',a1:'Kisa ki byen mache?',a2:'Ki elèv ki te gen difikilte?',a3:'Kisa mwen dwe modifye oswa re-eksplike nan pwochen sesyon an?',cons:'Konsèy pratik pou anseyan fondamantal la',c1:'Enklizyon : prevwa kesyon ak diferan nivo pou elèv ki pi dousman yo menm jan ak sa ki pi rapid yo ka patisipe.',c2:'Jesyon tan : respekte tan ki bay pou chak etap pou evalyasyon an pa bakle.',sigR:'Siyati anseyan an',year:'Ane lekòl'}
+ };
+ var prepNodes=new WeakMap();
+ function applyPrepLang(l){
+  var page=document.getElementById('page-preparation');if(!page)return;
+  var w=document.createTreeWalker(page,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=w.nextNode()))list.push(n);
+  list.forEach(function(nd){
+   var v=nd.nodeValue,tr=v.trim();if(!tr)return;
+   var rec=prepNodes.get(nd);
+   if(!rec){if(PH[tr]!==undefined||Object.keys(PH).some(function(k){return PH[k]===tr;}))rec={fr:v};else return;prepNodes.set(nd,rec);}
+   var frTrim=rec.fr.trim(),lead=rec.fr.match(/^\s*/)[0],trail=rec.fr.match(/\s*$/)[0];
+   nd.nodeValue=(l==='ht'&&PH[frTrim]!==undefined)?lead+PH[frTrim]+trail:rec.fr;
+  });
+  var ph={prepSousBranche:{fr:'Calcul, Conjugaison, Géométrie...',ht:'Kalkil, Konjigezon, Jewometri...'},prepDuree:{fr:'45 minutes, 60 minutes...',ht:'45 minit, 60 minit...'},prepDevoir:{fr:'Exercice à faire à la maison...',ht:'Egzèsis pou fè lakay...'}};
+  Object.keys(ph).forEach(function(id){var e=document.getElementById(id);if(e)e.setAttribute('placeholder',ph[id][l]);});
+ }
+ function pv(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';}
+ function prepData(){
+  var steps=[];document.querySelectorAll('#prepStepsBody tr').forEach(function(tr){var c=tr.querySelectorAll('textarea');steps.push({a:c[0]?c[0].value:'',b:c[1]?c[1].value:'',c:c[2]?c[2].value:'',d:c[3]?c[3].value:''});});
+  return {ecole:pv('prepEcole'),teacher:pv('prepTeacher'),date:pv('prepDate'),classe:pv('preparationClasseSelect'),disc:pv('prepDiscipline'),sous:pv('prepSousBranche'),duree:pv('prepDuree'),titre:pv('prepTitre'),comp:pv('prepCompetence'),obj:pv('prepObjectif'),mat:pv('prepMateriel'),pre:pv('prepPrerequis'),devoir:pv('prepDevoir'),a1:pv('prepAutoFonctionne'),a2:pv('prepAutoDifficulte'),a3:pv('prepAutoModifier'),steps:steps};
+ }
+ function prepHtml(d,blank,l){
+  var t=PL[l],y=esc((window.STATE&&STATE.anneeCourante)||'');
+  function row(lbl,val,wide){return '<tr><td class="l">'+esc(lbl)+'</td><td'+(wide?' colspan="3"':'')+'><div class="v'+(blank?' blank':'')+'">'+esc(blank?'':val)+'</div></td></tr>';}
+  var body='<h2 class="t">'+esc(t.title)+(blank?' — '+esc(t.model):'')+'</h2><div class="sub">'+esc(t.year)+' : '+y+'</div>';
+  body+='<div class="band">'+esc(t.id)+'</div><table>'+
+   '<tr><td class="l">'+esc(t.ecole)+'</td><td><div class="v">'+esc(blank?'':d.ecole)+'</div></td><td class="l">'+esc(t.date)+'</td><td><div class="v">'+esc(blank?'':d.date)+'</div></td></tr>'+
+   '<tr><td class="l">'+esc(t.teacher)+'</td><td><div class="v">'+esc(blank?'':d.teacher)+'</div></td><td class="l">'+esc(t.classe)+'</td><td><div class="v">'+esc(blank?'':d.classe)+'</div></td></tr>'+
+   '<tr><td class="l">'+esc(t.disc)+'</td><td><div class="v">'+esc(blank?'':d.disc)+'</div></td><td class="l">'+esc(t.sous)+'</td><td><div class="v">'+esc(blank?'':d.sous)+'</div></td></tr>'+
+   '<tr><td class="l">'+esc(t.duree)+'</td><td><div class="v">'+esc(blank?'':d.duree)+'</div></td><td class="l">'+esc(t.titre)+'</td><td><div class="v">'+esc(blank?'':d.titre)+'</div></td></tr></table>';
+  body+='<div class="band">'+esc(t.cadre)+'</div><table>'+row(t.comp,d.comp,true)+row(t.obj,d.obj,true)+row(t.mat,d.mat,true)+row(t.pre,d.pre,true)+'</table>';
+  var rows=blank?PRE_STEPS[l].map(function(s){return {a:s,b:'',c:'',d:''};}):(d.steps||[]);
+  body+='<div class="band">'+esc(t.dero)+'</div><table><thead><tr><th style="width:20%">'+esc(t.h1)+'</th><th style="width:30%">'+esc(t.h2)+'</th><th style="width:30%">'+esc(t.h3)+'</th><th style="width:20%">'+esc(t.h4)+'</th></tr></thead><tbody>'+
+   rows.map(function(s){return '<tr><td><div class="v'+(blank?' blank':'')+'" style="min-height:'+(blank?'60px':'20px')+'">'+esc(s.a)+'</div></td><td><div class="v">'+esc(s.b)+'</div></td><td><div class="v">'+esc(s.c)+'</div></td><td><div class="v">'+esc(s.d)+'</div></td></tr>';}).join('')+'</tbody></table>';
+  body+='<div class="band">'+esc(t.prol)+'</div><table>'+row('',d.devoir,true).replace('<td class="l"></td><td colspan="3">','<td colspan="4">')+'</table>';
+  body+='<div class="band">'+esc(t.auto)+'</div><table>'+row(t.a1,d.a1,true)+row(t.a2,d.a2,true)+row(t.a3,d.a3,true)+'</table>';
+  if(blank)body+='<div class="band">'+esc(t.cons)+'</div><table><tr><td>'+esc(t.c1)+'</td></tr><tr><td>'+esc(t.c2)+'</td></tr></table>';
+  body+=sigBlock(t.sigR);
+  return wrapDoc(t.title,body);
+ }
+ window.enssPrepPrint=function(blank){var l=curLang();printHtml(prepHtml(prepData(),!!blank,l));};
+ window.enssPrepWord=function(blank){var l=curLang();wordHtml(prepHtml(prepData(),!!blank,l),(blank?'ENSS_Modele_Preparation_':'ENSS_Preparation_')+l);};
+ function setupPrep(){
+  var page=document.getElementById('page-preparation');if(!page||page.querySelector('#enssPrepTools'))return;
+  var bar=page.querySelector('.flex.gap-1');if(!bar)return;
+  bar.querySelectorAll('button[onclick*="printPreparationCours"],button[onclick*="exportPreparationCoursWord"]').forEach(function(b){b.remove();});
+  var w=document.createElement('span');w.id='enssPrepTools';w.style.cssText='display:inline-flex;gap:.3rem;flex-wrap:wrap;align-items:center;';
+  w.innerHTML=langSelectHtml('enssPrepLang')+
+   '<button type="button" class="btn btn-primary" style="padding:.2rem .6rem;font-size:.75rem;" id="enssPrepPdf">🖨 Enprime / PDF</button>'+
+   '<button type="button" class="btn btn-info" style="padding:.2rem .6rem;font-size:.75rem;" id="enssPrepWord">📘 Word</button>'+
+   '<button type="button" class="btn" style="padding:.2rem .6rem;font-size:.75rem;" id="enssPrepBlankPdf">📄 Modèl vid PDF</button>'+
+   '<button type="button" class="btn" style="padding:.2rem .6rem;font-size:.75rem;" id="enssPrepBlankWord">📘 Modèl vid Word</button>';
+  bar.appendChild(w);
+  w.querySelector('#enssPrepLang').onchange=function(){setLangStore(this.value);applyPrepLang(this.value);};
+  w.querySelector('#enssPrepPdf').onclick=function(){window.enssPrepPrint(false);};
+  w.querySelector('#enssPrepWord').onclick=function(){window.enssPrepWord(false);};
+  w.querySelector('#enssPrepBlankPdf').onclick=function(){window.enssPrepPrint(true);};
+  w.querySelector('#enssPrepBlankWord').onclick=function(){window.enssPrepWord(true);};
+  applyPrepLang(curLang());
+ }
+
+ /* ================== SIPÈVIZYON PEDAGOJIK ================== */
+ var PAL=[['#2563eb','#dbeafe','#eff6ff','#93c5fd'],['#10b981','#dcfce7','#f0fdf4','#86efac'],['#f59e0b','#fef3c7','#fffbeb','#fcd34d'],['#8b5cf6','#ede9fe','#f5f3ff','#c4b5fd'],['#ec4899','#fce7f3','#fff1f2','#f9a8d4'],['#64748b','#e2e8f0','#f8fafc','#cbd5e1']];
+ function f(k,ht,fr,type,opts,wide){return {k:k,ht:ht,fr:fr,type:type||'text',opts:opts||null,wide:!!wide};}
+ function o(v,ht,fr){return {v:v,ht:ht,fr:fr};}
+ var ID_SECTION={ht:'I. Idantifikasyon',fr:'I. Identification',fields:[
+  f('dateVisite','Dat','Date','date'),f('heure','Lè','Heure','time'),f('classe','Klas','Classe','class'),f('enseignant','Anseyan','Enseignant(e)','teacher'),f('matiere','Matyè','Matière','subject'),f('visiteur','Obsèvatè / Direktè','Observateur / Directeur','text'),
+  f('statut','Estati','Statut','select',[o('Planifié','Planifye','Planifié'),o('Effectué','Reyalize','Effectué'),o('En suivi','An swivi','En suivi')])]};
+ var RATE_HT=['1 = Fèb','2','3','4','5 = Ekselan'],RATE_FR=['1 = Faible','2','3','4','5 = Excellent'];
+ var SUP={
+  planification:{icon:'📅',ht:'Planifikasyon vizit',fr:'Planification de visite',dht:'Dat, klas, anseyan, objektif ak preparasyon Direksyon an.',dfr:'Date, classe, enseignant, objectif et préparation de la Direction.',sections:[ID_SECTION,
+   {ht:'II. Objektif ak nati vizit la',fr:'II. Objectif et nature de la visite',fields:[f('typeVisite','Kalite vizit','Type de visite','select',[o('Visite de classe','Vizit klas','Visite de classe'),o('Visite de suivi','Vizit swivi','Visite de suivi'),o('Visite surprise','Vizit sipriz','Visite surprise'),o('Visite conseil','Vizit konsèy','Visite conseil')]),f('duree','Dire vizit la','Durée de la visite','text'),f('objectif','Objektif vizit la','Objectif de la visite','textarea',null,true)]},
+   {ht:'III. Pwen pou obsève',fr:'III. Points à observer',fields:[f('points','Chwazi sa ki pou obsève','Cochez les points à observer','check',[o('prep','Preparasyon leson an','Préparation de la leçon'),o('gestion','Jesyon klas la','Gestion de la classe'),o('methodes','Metòd ak teknik','Méthodes et techniques'),o('partic','Patisipasyon elèv yo','Participation des élèves'),o('eval','Evalyasyon akwi yo','Évaluation des acquis'),o('materiel','Materyèl didaktik','Matériel didactique'),o('cahiers','Kaye elèv yo','Cahiers des élèves'),o('discipline','Disiplin ak ponktyalite','Discipline et ponctualité')],true)]},
+   {ht:'IV. Preparasyon Direksyon an',fr:'IV. Préparation de la Direction',fields:[f('preparatifs','Preparatif Direksyon an','Préparatifs de la Direction','textarea',null,true),f('documents','Dokiman pou mande','Documents à demander','textarea',null,true),f('responsable','Moun responsab','Responsable','text'),f('prochaine','Pwochen vizit','Prochaine visite','date')]}]},
+  preparation:{icon:'📘',ht:'Kontwòl preparasyon',fr:'Contrôle de la préparation',dht:'Kaye, pwogram, objektif, materyèl ak preparasyon leson an.',dfr:'Cahiers, programme, objectifs, matériel et préparation de la leçon.',sections:[ID_SECTION,
+   {ht:'II. Dokiman verifye',fr:'II. Documents vérifiés',fields:[f('docs','Chwazi dokiman ki prezante yo','Cochez les documents présentés','check',[o('fiche','Fich preparasyon','Fiche de préparation'),o('journal','Kaye jounal','Cahier journal'),o('programme','Pwogram ofisyèl','Programme officiel'),o('planif','Planifikasyon anyèl / mansyèl','Planification annuelle / mensuelle'),o('notes','Kaye nòt','Cahier de notes'),o('presence','Rejis prezans','Registre de présence'),o('emploi','Orè','Emploi du temps')],true)]},
+   {ht:'III. Kalite preparasyon an (1 = fèb, 5 = ekselan)',fr:'III. Qualité de la préparation (1 = faible, 5 = excellent)',fields:[f('r1','Objektif yo klè','Objectifs clairs','rating'),f('r2','Koherans konpetans / objektif','Cohérence compétence / objectif','rating'),f('r3','Deroulman metodolojik','Déroulement méthodologique','rating'),f('r4','Materyèl ak sipò','Matériel et supports','rating'),f('r5','Evalyasyon prevwa','Évaluation prévue','rating'),f('r6','Pwolongman / devwa','Prolongement / devoir','rating')]},
+   {ht:'IV. Obsèvasyon ak rekòmandasyon',fr:'IV. Observations et recommandations',fields:[f('observations','Obsèvasyon','Observations','textarea',null,true),f('recommandations','Rekòmandasyon','Recommandations','textarea',null,true),f('delai','Dat limit pou korije','Délai de correction','date'),f('responsable','Moun responsab','Responsable','text')]}]},
+  evaluation:{icon:'📝',ht:'Swivi evalyasyon',fr:'Suivi des évaluations',dht:'Evalyasyon, rezilta elèv yo, difikilte ak mezi korektif.',dfr:'Évaluations, résultats des élèves, difficultés et mesures correctives.',sections:[ID_SECTION,
+   {ht:'II. Evalyasyon ki kontwole',fr:'II. Évaluation contrôlée',fields:[f('typeEval','Kalite evalyasyon','Type d\'évaluation','select',[o('Contrôle 1','Kontwòl 1','Contrôle 1'),o('Contrôle 2','Kontwòl 2','Contrôle 2'),o('Contrôle 3','Kontwòl 3','Contrôle 3'),o('Contrôle 4','Kontwòl 4','Contrôle 4'),o('Examen','Egzamen','Examen'),o('Évaluation continue','Evalyasyon kontinyèl','Évaluation continue')]),f('dateEval','Dat evalyasyon an','Date de l\'évaluation','date')]},
+   {ht:'III. Konfòmite (1 = fèb, 5 = ekselan)',fr:'III. Conformité (1 = faible, 5 = excellent)',fields:[f('c1','Respè barèm nan','Respect du barème','rating'),f('c2','Kalite koreksyon an','Qualité de la correction','rating'),f('c3','Kaye nòt ajou','Cahier de notes à jour','rating'),f('c4','Remèt rezilta bay elèv yo','Remise des résultats aux élèves','rating')]},
+   {ht:'IV. Rezilta ak difikilte',fr:'IV. Résultats et difficultés',fields:[f('taux','Pousantaj reyisit klas la (%)','Taux de réussite de la classe (%)','text'),f('effDiff','Kantite elèv an difikilte','Nombre d\'élèves en difficulté','text'),f('difficultes','Difikilte obsève yo','Difficultés observées','textarea',null,true),f('mesures','Mezi korektif','Mesures correctives','textarea',null,true)]},
+   {ht:'V. Swivi',fr:'V. Suivi',fields:[f('suivi','Plan swivi','Plan de suivi','textarea',null,true),f('responsable','Moun responsab','Responsable','text'),f('echeance','Dat limit','Échéance','date')]}]},
+  accompagnement:{icon:'🤝',ht:'Sipò / fòmasyon',fr:'Soutien / formation',dht:'Konsèy, demonstrasyon, fòmasyon ak sipò pedagojik bay anseyan an.',dfr:'Conseils, démonstration, formation et soutien pédagogique à l\'enseignant.',sections:[ID_SECTION,
+   {ht:'II. Bezwen ki idantifye',fr:'II. Besoin identifié',fields:[f('origine','Orijin bezwen an','Origine du besoin','select',[o('Constat de visite','Konstatasyon pandan vizit','Constat de visite'),o('Demande de l\'enseignant','Demann anseyan an','Demande de l\'enseignant'),o('Décision de la Direction','Desizyon Direksyon an','Décision de la Direction')]),f('besoin','Bezwen idantifye a','Besoin identifié','textarea',null,true)]},
+   {ht:'III. Kalite sipò',fr:'III. Type de soutien',fields:[f('types','Chwazi kalite sipò yo','Cochez le type de soutien','check',[o('conseil','Konsèy endividyèl','Conseil individuel'),o('demo','Leson modèl / demonstrasyon','Leçon modèle / démonstration'),o('atelier','Atelye fòmasyon','Atelier de formation'),o('pairs','Vizit ant kòlèg','Visite entre pairs'),o('docs','Dokimantasyon / resous','Documentation / ressources'),o('autre','Lòt','Autre')],true)]},
+   {ht:'IV. Fòmasyon / sipò bay',fr:'IV. Formation / soutien apporté',fields:[f('theme','Tèm fòmasyon an','Thème de la formation','text'),f('dateFormation','Dat','Date','date'),f('duree','Dire','Durée','text'),f('formateur','Fòmatè / moun ki bay sipò a','Formateur / personne ressource','text'),f('contenu','Kontni','Contenu','textarea',null,true)]},
+   {ht:'V. Rezilta',fr:'V. Résultats',fields:[f('attendus','Rezilta ki espere','Résultats attendus','textarea',null,true),f('observes','Rezilta ki obsève','Résultats observés','textarea',null,true),f('prochaineAction','Pwochen aksyon','Prochaine action','textarea',null,true),f('responsable','Moun responsab','Responsable','text'),f('echeance','Dat limit','Échéance','date')]}]},
+  rapport:{icon:'📑',ht:'Rapò jeneral',fr:'Rapport général',dht:'Rezime vizit yo, konstatasyon, analiz, desizyon ak plan swivi.',dfr:'Résumé des visites, constats, analyse, décisions et plan de suivi.',sections:[ID_SECTION,
+   {ht:'II. Peryòd ak pòte rapò a',fr:'II. Période et portée',fields:[f('periode','Peryòd kouvri','Période couverte','text'),f('nbVisites','Kantite vizit','Nombre de visites','text'),f('classesVisitees','Klas / anseyan vizite','Classes / enseignants visités','text')]},
+   {ht:'III. Konstatasyon',fr:'III. Constats',fields:[f('constats','Konstatasyon jeneral','Constats généraux','textarea',null,true),f('pointsForts','Pwen fò','Points forts','textarea',null,true),f('difficultes','Difikilte','Difficultés','textarea',null,true)]},
+   {ht:'IV. Rekòmandasyon ak desizyon',fr:'IV. Recommandations et décisions',fields:[f('recommandations','Rekòmandasyon','Recommandations','textarea',null,true),f('decisions','Desizyon','Décisions','textarea',null,true)]},
+   {ht:'V. Plan swivi ak konklizyon',fr:'V. Plan de suivi et conclusion',fields:[f('plan','Plan swivi','Plan de suivi','textarea',null,true),f('responsable','Moun responsab','Responsable','text'),f('echeance','Dat limit','Échéance','date'),f('conclusion','Konklizyon','Conclusion','textarea',null,true)]}]}
+ };
+ var ORDER=['planification','preparation','evaluation','accompagnement','rapport'];
+ function stList(){if(!window.STATE)return [];if(!Array.isArray(STATE.pedagogicalSupervisions))STATE.pedagogicalSupervisions=[];return STATE.pedagogicalSupervisions;}
+ function classes(){return Array.isArray(window.ALL_CLASSES)?window.ALL_CLASSES.slice():[];}
+ function teachers(){var S=window.STATE||{},out=[];(S.personnel||[]).forEach(function(p){if(!p)return;var n=typeof window.getPersonnelDisplayName==='function'?window.getPersonnelDisplayName(p):[p.prenom,p.nom].filter(Boolean).join(' ');if(n&&out.indexOf(n)<0)out.push(n);});return out.sort(function(a,b){return a.localeCompare(b,'fr');});}
+ function subjectsList(){var S=window.STATE||{},out=[];(S.matieres||[]).forEach(function(m){if(m&&m.nom&&out.indexOf(m.nom)<0)out.push(m.nom);});(S.matieresPrescolaire||[]).forEach(function(m){if(m&&m.nom&&out.indexOf(m.nom)<0)out.push(m.nom);});return out;}
+ function roleOK(){try{return typeof window.requireAdmin==='function'&&window.requireAdmin('jere sipèvizyon pedagojik');}catch(e){return false;}}
+ var editing=null,formType=null,formLang='fr';
+
+ function fieldHtml(fd,val,l,pfx){
+  var id=pfx+fd.k,label=esc(T(fd,l)),wide=fd.wide?' style="grid-column:1/-1"':'';
+  var h='<div class="form-group"'+wide+'><label style="font-size:.65rem;font-weight:700;">'+label+'</label>';
+  if(fd.type==='textarea')h+='<textarea id="'+id+'" rows="3" style="width:100%">'+esc(val||'')+'</textarea>';
+  else if(fd.type==='date'||fd.type==='time'||fd.type==='text')h+='<input id="'+id+'" type="'+fd.type+'" value="'+esc(val||'')+'" />';
+  else if(fd.type==='class'||fd.type==='teacher'||fd.type==='subject'){var arr=fd.type==='class'?classes():fd.type==='teacher'?teachers():subjectsList();if(val&&arr.indexOf(val)<0)arr.unshift(val);h+='<select id="'+id+'"><option value="">—</option>'+arr.map(function(x){return '<option value="'+esc(x)+'"'+(x===val?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>';}
+  else if(fd.type==='select')h+='<select id="'+id+'"><option value="">—</option>'+fd.opts.map(function(x){return '<option value="'+esc(x.v)+'"'+(x.v===val?' selected':'')+'>'+esc(T(x,l))+'</option>';}).join('')+'</select>';
+  else if(fd.type==='check'){var arr2=Array.isArray(val)?val:[];h+='<div id="'+id+'" class="enss-chk" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.25rem">'+fd.opts.map(function(x){return '<label style="font-size:.72rem;display:flex;gap:.35rem;align-items:center;font-weight:400"><input type="checkbox" value="'+esc(x.v)+'"'+(arr2.indexOf(x.v)>=0?' checked':'')+' style="width:auto"> '+esc(T(x,l))+'</label>';}).join('')+'</div>';}
+  else if(fd.type==='rating'){h+='<div id="'+id+'" class="enss-rate" style="display:flex;gap:.7rem;flex-wrap:wrap">'+[1,2,3,4,5].map(function(n){return '<label style="font-size:.72rem;display:flex;gap:.25rem;align-items:center;font-weight:400"><input type="radio" name="'+id+'" value="'+n+'"'+(String(val)===String(n)?' checked':'')+' style="width:auto"> '+n+'</label>';}).join('')+'<small style="color:#64748b">'+esc(l==='ht'?'(1 fèb · 5 ekselan)':'(1 faible · 5 excellent)')+'</small></div>';}
+  return h+'</div>';
+ }
+ function collect(type,pfx){
+  var out={};SUP[type].sections.forEach(function(sec){sec.fields.forEach(function(fd){
+   var el=document.getElementById(pfx+fd.k);if(!el){return;}
+   if(fd.type==='check'){out[fd.k]=Array.prototype.map.call(el.querySelectorAll('input:checked'),function(i){return i.value;});}
+   else if(fd.type==='rating'){var r=el.querySelector('input:checked');out[fd.k]=r?r.value:'';}
+   else out[fd.k]=String(el.value||'').trim();
+  });});return out;
+ }
+ function renderForm(type,rec){
+  var wrap=document.getElementById('enssSupervisionFormWrap');if(!wrap)return;
+  var l=formLang,sp=SUP[type],data=(rec&&rec.fiche)||{};
+  if(rec&&!data.dateVisite){data=Object.assign({},data,{dateVisite:rec.dateVisite||'',classe:rec.classe||'',enseignant:rec.enseignant||'',matiere:rec.matiere||'',visiteur:rec.visiteur||'',statut:rec.statut||''});}
+  if(!rec&&!data.dateVisite)data=Object.assign({},data,{dateVisite:new Date().toISOString().slice(0,10),statut:'Planifié'});
+  wrap.hidden=false;
+  wrap.innerHTML='<div class="enss-sup-form" id="enssFicheForm"><div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap"><h4 style="margin:0">'+sp.icon+' '+esc(T(sp,l))+(editing?' — ✎':'')+'</h4><div style="display:flex;gap:.35rem;align-items:center;flex-wrap:wrap">'+langSelectHtml('enssSupLangForm')+'<button type="button" class="btn btn-secondary" id="enssFicheCancel">Anile</button></div></div>'+
+   sp.sections.map(function(sec,i){var p=PAL[i%PAL.length];return '<div class="card" style="padding:.7rem;margin:.6rem 0;border-top:3px solid '+p[0]+'"><div class="form-band" style="padding:.35rem .5rem;border-radius:8px;background:linear-gradient(135deg,'+p[1]+','+p[2]+');border:1px solid '+p[3]+';font-weight:800;margin-bottom:.5rem;">'+esc(T(sec,l))+'</div><div class="grid grid-3" style="gap:.45rem;">'+sec.fields.map(function(fd){return fieldHtml(fd,data[fd.k],l,'fch_');}).join('')+'</div></div>';}).join('')+
+   '<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem"><button type="button" class="btn btn-success" id="enssFicheSave">💾 Anrejistre epi fèmen</button><button type="button" class="btn btn-primary" id="enssFichePdf">🖨 Enprime / PDF</button><button type="button" class="btn btn-info" id="enssFicheWord">📘 Word</button><button type="button" class="btn" id="enssFicheBlankPdf">📄 Modèl vid PDF</button><button type="button" class="btn" id="enssFicheBlankWord">📘 Modèl vid Word</button></div></div>';
+  var form=document.getElementById('enssFicheForm');
+  form.querySelector('#enssSupLangForm').onchange=function(){var cur=collect(type,'fch_');formLang=this.value;setLangStore(formLang);var r=Object.assign({},rec||{},{fiche:cur});renderForm(type,r);};
+  form.querySelector('#enssFicheCancel').onclick=function(){window.enssSupervisionCancel&&window.enssSupervisionCancel();wrap.hidden=true;wrap.innerHTML='';};
+  form.querySelector('#enssFicheSave').onclick=function(){saveForm(type);};
+  form.querySelector('#enssFichePdf').onclick=function(){printHtml(ficheHtml(type,collect(type,'fch_'),false,formLang));};
+  form.querySelector('#enssFicheWord').onclick=function(){wordHtml(ficheHtml(type,collect(type,'fch_'),false,formLang),'ENSS_'+type+'_'+formLang);};
+  form.querySelector('#enssFicheBlankPdf').onclick=function(){printHtml(ficheHtml(type,{},true,formLang));};
+  form.querySelector('#enssFicheBlankWord').onclick=function(){wordHtml(ficheHtml(type,{},true,formLang),'ENSS_Modele_'+type+'_'+formLang);};
+  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function saveForm(type){
+  var d=collect(type,'fch_');
+  if(!d.classe&&!d.enseignant&&!d.dateVisite){alert('Ranpli omwen dat, klas oswa anseyan an.');return;}
+  var all=stList(),existing=editing?all.find(function(x){return String(x.id)===String(editing);}):null;
+  var rec=existing||{id:'sup-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),createdAt:new Date().toISOString()};
+  Object.assign(rec,{type:type,annee:(existing&&existing.annee)||String((window.STATE&&STATE.anneeCourante)||''),dateVisite:d.dateVisite||'',classe:d.classe||'',enseignant:d.enseignant||'',matiere:d.matiere||'',visiteur:d.visiteur||'',statut:d.statut||'En suivi',objectif:d.objectif||d.besoin||d.periode||d.typeEval||d.observations||'',recommandations:d.recommandations||'',decisions:d.decisions||'',responsable:d.responsable||'',echeance:d.echeance||d.delai||'',fiche:d,lang:formLang,updatedAt:new Date().toISOString()});
+  if(!existing)all.push(rec);
+  try{if(typeof window.saveState==='function')window.saveState();}catch(e){}
+  editing=null;var wrap=document.getElementById('enssSupervisionFormWrap');if(wrap){wrap.hidden=true;wrap.innerHTML='';}
+  if(typeof window.enssSupervisionRender==='function')window.enssSupervisionRender();
+  renderCats();
+ }
+ function valHtml(fd,val,blank,l){
+  if(fd.type==='check'){var arr=Array.isArray(val)?val:[];return fd.opts.map(function(x){return '<span class="chk">'+((!blank&&arr.indexOf(x.v)>=0)?'☑':'☐')+' '+esc(T(x,l))+'</span>';}).join('');}
+  if(fd.type==='rating'){return [1,2,3,4,5].map(function(n){return '<span class="chk">'+((!blank&&String(val)===String(n))?'☑':'☐')+' '+n+'</span>';}).join('')+'<small> '+esc(l==='ht'?'(1 fèb · 5 ekselan)':'(1 faible · 5 excellent)')+'</small>';}
+  if(blank)return '';
+  if(fd.type==='select'){var h=fd.opts.find(function(x){return x.v===val;});return esc(h?T(h,l):(val||''));}
+  return esc(val||'');
+ }
+ function ficheHtml(type,data,blank,l){
+  var sp=SUP[type],y=esc((window.STATE&&STATE.anneeCourante)||'');
+  var body='<h2 class="t">'+esc(T(sp,l).toUpperCase())+(blank?' — '+esc(l==='ht'?'MODÈL VID':'MODÈLE VIERGE'):'')+'</h2><div class="sub">'+esc(l==='ht'?'Sipèvizyon pedagojik':'Supervision pédagogique')+' — '+esc(l==='ht'?'Ane lekòl':'Année scolaire')+' : '+y+'</div>';
+  sp.sections.forEach(function(sec){
+   body+='<div class="band">'+esc(T(sec,l))+'</div><table>';
+   var fs=sec.fields,i=0;
+   while(i<fs.length){var a=fs[i];
+    if(a.wide||a.type==='check'||a.type==='textarea'){body+='<tr><td class="l">'+esc(T(a,l))+'</td><td colspan="3"><div class="v'+((blank&&(a.type==='textarea'))?' blank':'')+'">'+valHtml(a,data[a.k],blank,l)+'</div></td></tr>';i++;}
+    else{var b=fs[i+1];if(b&&!(b.wide||b.type==='check'||b.type==='textarea')){body+='<tr><td class="l">'+esc(T(a,l))+'</td><td><div class="v">'+valHtml(a,data[a.k],blank,l)+'</div></td><td class="l">'+esc(T(b,l))+'</td><td><div class="v">'+valHtml(b,data[b.k],blank,l)+'</div></td></tr>';i+=2;}
+     else{body+='<tr><td class="l">'+esc(T(a,l))+'</td><td colspan="3"><div class="v">'+valHtml(a,data[a.k],blank,l)+'</div></td></tr>';i++;}}
+   }
+   body+='</table>';
+  });
+  body+=sigBlock(l==='ht'?'Siyati Obsèvatè a':"Signature de l'observateur");
+  return wrapDoc(T(sp,l),body);
+ }
+
+ /* kat kategori yo */
+ function renderCats(){
+  var host=document.getElementById('enssSupCategoriesGrid');if(!host)return;
+  if(!document.getElementById('enssSupLangGlobalWrap')){var lw=document.createElement('div');lw.id='enssSupLangGlobalWrap';lw.style.cssText='display:flex;gap:.4rem;align-items:center;margin:.4rem 0;font-size:.75rem;font-weight:700';lw.innerHTML='🌐 Lang modèl yo : '+langSelectHtml('enssSupLangGlobal');host.parentNode.insertBefore(lw,host);lw.querySelector('select').onchange=function(){setLangStore(this.value);formLang=this.value;renderCats();};}
+  var l=curLang(),sel=document.getElementById('enssSupLangGlobal');if(sel)sel.value=l;
+  var list=stList();
+  host.innerHTML=ORDER.map(function(k){var sp=SUP[k],n=list.filter(function(r){return (r.type||'observation')===k;}).length;
+   return '<div class="card" style="padding:.7rem;border-top:3px solid #1565c0"><div style="font-size:1rem">'+sp.icon+' <strong>'+esc(T(sp,l))+'</strong></div><div style="font-size:.72rem;color:#64748b;margin:.25rem 0 .5rem">'+esc(l==='ht'?sp.dht:sp.dfr)+'</div><div style="font-size:.72rem;margin-bottom:.45rem"><strong>'+n+'</strong> '+esc(l==='ht'?'dosye ranpli':'dossier(s) rempli(s)')+'</div><div style="display:flex;gap:.3rem;flex-wrap:wrap"><button class="btn btn-primary" style="padding:.2rem .5rem;font-size:.7rem" data-act="new" data-t="'+k+'">➕ '+esc(l==='ht'?'Nouvo fich':'Nouvelle fiche')+'</button><button class="btn" style="padding:.2rem .5rem;font-size:.7rem" data-act="list" data-t="'+k+'">📋 '+esc(l==='ht'?'Dosye ranpli':'Dossiers')+'</button><button class="btn btn-info" style="padding:.2rem .5rem;font-size:.7rem" data-act="pdf" data-t="'+k+'">🖨 '+esc(l==='ht'?'Modèl vid PDF':'Modèle PDF')+'</button><button class="btn btn-warning" style="padding:.2rem .5rem;font-size:.7rem" data-act="word" data-t="'+k+'">📘 Word</button></div></div>';}).join('');
+  host.onclick=function(e){var b=e.target.closest('button[data-act]');if(!b)return;var k=b.getAttribute('data-t'),a=b.getAttribute('data-act'),lang=curLang();
+   if(a==='new')window.enssSupervisionNew(k);
+   else if(a==='pdf')printHtml(ficheHtml(k,{},true,lang));
+   else if(a==='word')wordHtml(ficheHtml(k,{},true,lang),'ENSS_Modele_'+k+'_'+lang);
+   else if(a==='list'){var s=document.getElementById('enssSupSearch');if(s){s.value=T(SUP[k],'ht');s.dispatchEvent(new Event('input'));}var box=document.getElementById('enssSupervisionList');if(box)box.scrollIntoView({behavior:'smooth'});}};
+ }
+ var oNew=window.enssSupervisionNew,oEdit=window.enssSupervisionEdit,oView=window.enssSupervisionView,oPrOne=window.enssSupervisionPrintOne,oPdfOne=window.enssSupervisionPDFOne,oWdOne=window.enssSupervisionWordOne,oRender=window.enssSupervisionRender;
+ window.enssSupervisionNew=function(type){
+  if(type&&SUP[type]){if(!roleOK())return;editing=null;formType=type;formLang=curLang();renderForm(type,null);return;}
+  return oNew?oNew.apply(this,arguments):undefined;
+ };
+ function openRec(id){var r=stList().find(function(x){return String(x.id)===String(id);});if(r&&r.fiche&&SUP[r.type]){if(!roleOK())return true;editing=id;formType=r.type;formLang=curLang();renderForm(r.type,r);return true;}return false;}
+ window.enssSupervisionEdit=function(id){if(openRec(id))return;return oEdit?oEdit.apply(this,arguments):undefined;};
+ window.enssSupervisionView=function(id){if(openRec(id))return;return oView?oView.apply(this,arguments):undefined;};
+ function oneFiche(id){var r=stList().find(function(x){return String(x.id)===String(id);});return (r&&r.fiche&&SUP[r.type])?r:null;}
+ window.enssSupervisionPDFOne=function(id){var r=oneFiche(id);if(r){printHtml(ficheHtml(r.type,r.fiche,false,curLang()));return;}return oPdfOne?oPdfOne.apply(this,arguments):undefined;};
+ window.enssSupervisionPrintOne=function(id){var r=oneFiche(id);if(r){printHtml(ficheHtml(r.type,r.fiche,false,curLang()));return;}return oPrOne?oPrOne.apply(this,arguments):undefined;};
+ window.enssSupervisionWordOne=function(id){var r=oneFiche(id);if(r){wordHtml(ficheHtml(r.type,r.fiche,false,curLang()),'ENSS_'+r.type+'_'+curLang());return;}return oWdOne?oWdOne.apply(this,arguments):undefined;};
+ window.enssSupervisionRender=function(){var r=oRender?oRender.apply(this,arguments):undefined;try{renderCats();}catch(e){}return r;};
+
+ var nav=window.navigateTo;
+ if(typeof nav==='function'&&!nav.__v176)window.navigateTo=(function(oN){var w=function(p){var r=oN.apply(this,arguments);if(p==='preparation')setTimeout(setupPrep,60);if(p==='supervision')setTimeout(function(){try{renderCats();}catch(e){}},120);return r;};w.__v176=true;return w;})(nav);
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(setupPrep,800);setTimeout(renderCats,900);});
+ if(document.readyState!=='loading'){setTimeout(setupPrep,500);setTimeout(renderCats,700);}
+})();
+</script>
+
 </body>
 </html>
 
