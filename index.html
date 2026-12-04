@@ -3,36 +3,7 @@
 <head>
 <link rel="preconnect" href="https://qxwzrkpzlibuxorimwon.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://qxwzrkpzlibuxorimwon.supabase.co">
-<script>
-/* ENSS V170 — fluidité mobile */
-(function(){
- var mob=false;try{mob=(window.matchMedia&&matchMedia('(max-width:1024px)').matches)||/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent||'');}catch(e){}
- if(!mob)return;
- var NI=window.setInterval;
- window.setInterval=function(fn,d){
-  if(typeof fn==='function'&&d<3000){var src='';try{src=Function.prototype.toString.call(fn);}catch(e){}
-   if(!/quizSession|evalSession|Timer|countdown|remaining|Remaining/i.test(src)){
-    var args=[].slice.call(arguments,2);
-    var w=function(){if(document.hidden)return;return fn.apply(this,args);};
-    return NI.call(window,w,Math.max(d*2.5,3000));
-   }}
-  return NI.apply(window,arguments);
- };
- var NM=window.MutationObserver;if(!NM)return;
- window.MutationObserver=function(cb){
-  var pending=[],timer=null,self=this;
-  var mo=new NM(function(recs){
-   pending.push.apply(pending,recs);if(pending.length>400)pending=pending.slice(-400);
-   if(timer)return;
-   timer=setTimeout(function(){timer=null;var r=pending;pending=[];try{cb.call(self,r,self);}catch(e){console.error(e);}},140);
-  });
-  this.observe=function(n,o){return mo.observe(n,o);};
-  this.disconnect=function(){mo.disconnect();clearTimeout(timer);timer=null;pending=[];};
-  this.takeRecords=function(){var r=pending.concat(mo.takeRecords());pending=[];return r;};
- };
- window.MutationObserver.prototype=NM.prototype;
-})();
-</script>
+<!-- V170 global timer/MutationObserver override retired: preserve native browser timing. -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
 <title>ENSS V166 — Antèt ofisyèl konplè — ENSS — SIJENSS</title>
@@ -3410,7 +3381,10 @@ Masquer les notes des élèves (affiche "***" à la place des valeurs numérique
         }
 
         async function centralPullState(allowMerge, deferRender){
+            // Single-flight pull: lock before the first network await so repeated taps,
+            // realtime events and tab wake-ups cannot launch parallel full-state reads.
             if(ENSS_CENTRAL.syncing) return false;
+            ENSS_CENTRAL.syncing=true;
             try{
                 var client=ensureCentralClient(); if(!client) return false;
                 // Fail closed: never read school data without a valid Supabase identity and active school membership.
@@ -3428,7 +3402,6 @@ Masquer les notes des élèves (affiche "***" à la place des valeurs numérique
                     centralStatus('Aksè refize: kont Supabase sa a pa yon manm aktif lekòl ENSS. Done lokal yo pa efase.',false);
                     return false;
                 }
-                ENSS_CENTRAL.syncing=true;
                 // V114 EGRESS: verifye revision anvan telechaje gwo JSONB STATE la.
                 var meta=await centralAwaitWithTimeout(client.from(ENSS_CENTRAL_TABLE).select('school_id,schema_version,updated_at,revision').eq('school_id',c.schoolId).maybeSingle(),'Tcheke vèsyon done santral yo',15000);
                 if(meta.error) throw meta.error;
@@ -3746,8 +3719,16 @@ if(localYear) merged.anneeCourante=localYear;
                 }
             },1200);
         });
-        document.addEventListener('visibilitychange',function(){ if(!document.hidden && ENSS_CENTRAL.session) centralPullForAll(); });
-        setInterval(function(){ if(ENSS_CENTRAL.session && !document.hidden && !ENSS_CENTRAL.syncing) centralPullForAll(); },2700000); // V147: sekou 45 min; Realtime + visibilitychange rete prensipal yo.
+        var ENSS_LAST_VISIBILITY_PULL_AT=0;
+        document.addEventListener('visibilitychange',function(){
+            if(document.hidden || !ENSS_CENTRAL.session) return;
+            var now=Date.now();
+            // Pa relanse gwo lekti a chak fwa itilizatè a chanje onglet; max yon fwa/45s.
+            if(now-ENSS_LAST_VISIBILITY_PULL_AT<45000) return;
+            ENSS_LAST_VISIBILITY_PULL_AT=now;
+            if(!ENSS_CENTRAL.syncing) centralPullForAll();
+        });
+        setInterval(function(){ if(ENSS_CENTRAL.session && !document.hidden && !ENSS_CENTRAL.syncing) centralPullForAll(); },2700000); // Sekou 45 min; Realtime rete prensipal la.
         function loadState() {
             ensureCustomClasses();
             try {
@@ -3871,19 +3852,25 @@ if(localYear) merged.anneeCourante=localYear;
             return false;
         }
 
+        var ENSS_LAST_SAVED_RAW=null;
         function saveState() {
             try {
-                // Mete ajou lyen kont elèv yo anvan chak sove: NISU/modpas/non/class pwofil la swiv dosye elèv la.
+                // Mete ajou kont elèv yo sèlman lè idantite elèv yo chanje.
                 try { syncStudentAccounts(); } catch (studentSyncError) { console.warn('Student profile sync:', studentSyncError); }
                 markStateVersion();
                 var raw = JSON.stringify(STATE);
-                // Une copie de secours précède toujours l'écriture principale.
+                // Evite ekri plizyè kopi 7+ MB nan localStorage sou klik ki pa chanje done.
+                if(raw===ENSS_LAST_SAVED_RAW) return true;
+                // Backup la toujou ekri anvan prensipal la; pa gen okenn efasman done.
                 saveStateBackup(raw);
                 localStorage.setItem(ENSS_STATE_KEY, raw);
-                // V85: kopi sekou lokal la ekri an premye; Supabase dwe konfime push la anvan pending la disparèt.
+                ENSS_LAST_SAVED_RAW=raw;
+                // Voye sèlman apre yon vrè chanjman lokal; scheduleCentralPush verifye diff ak baz santral la.
                 scheduleCentralPush();
+                return true;
             } catch (e) {
                 console.warn('Save error', e);
+                return false;
             }
         }
 
@@ -4625,8 +4612,19 @@ if(localYear) merged.anneeCourante=localYear;
             return studentClassCode(student && student.classe) + 'Eleve' + studentYearShort(student && student._YEAR);
         }
 
+        var ENSS_STUDENT_ACCOUNTS_SIGNATURE=null;
         function syncStudentAccounts() {
             if (!STATE || !Array.isArray(STATE.students)) return;
+            // Fingerprint léger O(n): evite lekti/konparezon nested O(n²/O(n³)) sou chak klik Save.
+            var sigParts=[String(STATE.students.length),String((STATE.securite&&STATE.securite.users||[]).length)];
+            for(var si=0;si<STATE.students.length;si++){
+                var st=STATE.students[si]||{};
+                var prof='';
+                try{prof=typeof getStudentLoginProfile==='function'?getStudentLoginProfile(st):'';}catch(e){}
+                sigParts.push(String(st._enssStudentId||''),String(st.nisu||''),String(prof||''));
+            }
+            var signature=sigParts.join('|');
+            if(signature===ENSS_STUDENT_ACCOUNTS_SIGNATURE) return;
             if (!STATE.securite || !Array.isArray(STATE.securite.users)) {
                 if (!STATE.securite) STATE.securite = {users:[],permissions:{}};
                 if (!Array.isArray(STATE.securite.users)) STATE.securite.users = [];
@@ -4677,6 +4675,7 @@ if(localYear) merged.anneeCourante=localYear;
                     }
                 }
             });
+            ENSS_STUDENT_ACCOUNTS_SIGNATURE=signature;
         }
 
         // --- === AKSÈ FIN POU ANSEYAN: KLAS + MATYÈ ===
