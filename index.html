@@ -3,7 +3,36 @@
 <head>
 <link rel="preconnect" href="https://qxwzrkpzlibuxorimwon.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://qxwzrkpzlibuxorimwon.supabase.co">
-<!-- V170 global timer/MutationObserver override retired: preserve native browser timing. -->
+<script>
+/* ENSS V170 — fluidité mobile */
+(function(){
+ var mob=false;try{mob=(window.matchMedia&&matchMedia('(max-width:1024px)').matches)||/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent||'');}catch(e){}
+ if(!mob)return;
+ var NI=window.setInterval;
+ window.setInterval=function(fn,d){
+  if(typeof fn==='function'&&d<3000){var src='';try{src=Function.prototype.toString.call(fn);}catch(e){}
+   if(!/quizSession|evalSession|Timer|countdown|remaining|Remaining/i.test(src)){
+    var args=[].slice.call(arguments,2);
+    var w=function(){if(document.hidden)return;return fn.apply(this,args);};
+    return NI.call(window,w,Math.max(d*2.5,3000));
+   }}
+  return NI.apply(window,arguments);
+ };
+ var NM=window.MutationObserver;if(!NM)return;
+ window.MutationObserver=function(cb){
+  var pending=[],timer=null,self=this;
+  var mo=new NM(function(recs){
+   pending.push.apply(pending,recs);if(pending.length>400)pending=pending.slice(-400);
+   if(timer)return;
+   timer=setTimeout(function(){timer=null;var r=pending;pending=[];try{cb.call(self,r,self);}catch(e){console.error(e);}},140);
+  });
+  this.observe=function(n,o){return mo.observe(n,o);};
+  this.disconnect=function(){mo.disconnect();clearTimeout(timer);timer=null;pending=[];};
+  this.takeRecords=function(){var r=pending.concat(mo.takeRecords());pending=[];return r;};
+ };
+ window.MutationObserver.prototype=NM.prototype;
+})();
+</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
 <title>ENSS V166 — Antèt ofisyèl konplè — ENSS — SIJENSS</title>
@@ -3381,10 +3410,7 @@ Masquer les notes des élèves (affiche "***" à la place des valeurs numérique
         }
 
         async function centralPullState(allowMerge, deferRender){
-            // Single-flight pull: lock before the first network await so repeated taps,
-            // realtime events and tab wake-ups cannot launch parallel full-state reads.
             if(ENSS_CENTRAL.syncing) return false;
-            ENSS_CENTRAL.syncing=true;
             try{
                 var client=ensureCentralClient(); if(!client) return false;
                 // Fail closed: never read school data without a valid Supabase identity and active school membership.
@@ -3402,6 +3428,7 @@ Masquer les notes des élèves (affiche "***" à la place des valeurs numérique
                     centralStatus('Aksè refize: kont Supabase sa a pa yon manm aktif lekòl ENSS. Done lokal yo pa efase.',false);
                     return false;
                 }
+                ENSS_CENTRAL.syncing=true;
                 // V114 EGRESS: verifye revision anvan telechaje gwo JSONB STATE la.
                 var meta=await centralAwaitWithTimeout(client.from(ENSS_CENTRAL_TABLE).select('school_id,schema_version,updated_at,revision').eq('school_id',c.schoolId).maybeSingle(),'Tcheke vèsyon done santral yo',15000);
                 if(meta.error) throw meta.error;
@@ -3719,16 +3746,8 @@ if(localYear) merged.anneeCourante=localYear;
                 }
             },1200);
         });
-        var ENSS_LAST_VISIBILITY_PULL_AT=0;
-        document.addEventListener('visibilitychange',function(){
-            if(document.hidden || !ENSS_CENTRAL.session) return;
-            var now=Date.now();
-            // Pa relanse gwo lekti a chak fwa itilizatè a chanje onglet; max yon fwa/45s.
-            if(now-ENSS_LAST_VISIBILITY_PULL_AT<45000) return;
-            ENSS_LAST_VISIBILITY_PULL_AT=now;
-            if(!ENSS_CENTRAL.syncing) centralPullForAll();
-        });
-        setInterval(function(){ if(ENSS_CENTRAL.session && !document.hidden && !ENSS_CENTRAL.syncing) centralPullForAll(); },2700000); // Sekou 45 min; Realtime rete prensipal la.
+        document.addEventListener('visibilitychange',function(){ if(!document.hidden && ENSS_CENTRAL.session) centralPullForAll(); });
+        setInterval(function(){ if(ENSS_CENTRAL.session && !document.hidden && !ENSS_CENTRAL.syncing) centralPullForAll(); },2700000); // V147: sekou 45 min; Realtime + visibilitychange rete prensipal yo.
         function loadState() {
             ensureCustomClasses();
             try {
@@ -3852,25 +3871,19 @@ if(localYear) merged.anneeCourante=localYear;
             return false;
         }
 
-        var ENSS_LAST_SAVED_RAW=null;
         function saveState() {
             try {
-                // Mete ajou kont elèv yo sèlman lè idantite elèv yo chanje.
+                // Mete ajou lyen kont elèv yo anvan chak sove: NISU/modpas/non/class pwofil la swiv dosye elèv la.
                 try { syncStudentAccounts(); } catch (studentSyncError) { console.warn('Student profile sync:', studentSyncError); }
                 markStateVersion();
                 var raw = JSON.stringify(STATE);
-                // Evite ekri plizyè kopi 7+ MB nan localStorage sou klik ki pa chanje done.
-                if(raw===ENSS_LAST_SAVED_RAW) return true;
-                // Backup la toujou ekri anvan prensipal la; pa gen okenn efasman done.
+                // Une copie de secours précède toujours l'écriture principale.
                 saveStateBackup(raw);
                 localStorage.setItem(ENSS_STATE_KEY, raw);
-                ENSS_LAST_SAVED_RAW=raw;
-                // Voye sèlman apre yon vrè chanjman lokal; scheduleCentralPush verifye diff ak baz santral la.
+                // V85: kopi sekou lokal la ekri an premye; Supabase dwe konfime push la anvan pending la disparèt.
                 scheduleCentralPush();
-                return true;
             } catch (e) {
                 console.warn('Save error', e);
-                return false;
             }
         }
 
@@ -4152,7 +4165,18 @@ if(localYear) merged.anneeCourante=localYear;
         // --- === FONKSYON AK SÈVÈ === ---
         function getYear() { return STATE.anneeCourante; }
 
+        function enssStuKey(s) { return (String(s && s.nom || '') + ' ' + String(s && s.prenom || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+        function enssSortStudentsInPlace(arr) {
+            if (!Array.isArray(arr) || arr.length < 2) return;
+            var sorted = true, prev = enssStuKey(arr[0]);
+            for (var i = 1; i < arr.length; i++) { var k = enssStuKey(arr[i]); if (k < prev) { sorted = false; break; } prev = k; }
+            if (sorted) return;
+            var dec = arr.map(function(s, i) { return { s: s, k: enssStuKey(s), i: i }; });
+            dec.sort(function(a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i; });
+            for (var j = 0; j < dec.length; j++) arr[j] = dec[j].s;
+        }
         function getStudents() {
+            enssSortStudentsInPlace(STATE.students);
             var y = getYear(), seen = {}, out = [];
             STATE.students.forEach(function(s) {
                 if (s._YEAR !== y) return;
@@ -4612,19 +4636,8 @@ if(localYear) merged.anneeCourante=localYear;
             return studentClassCode(student && student.classe) + 'Eleve' + studentYearShort(student && student._YEAR);
         }
 
-        var ENSS_STUDENT_ACCOUNTS_SIGNATURE=null;
         function syncStudentAccounts() {
             if (!STATE || !Array.isArray(STATE.students)) return;
-            // Fingerprint léger O(n): evite lekti/konparezon nested O(n²/O(n³)) sou chak klik Save.
-            var sigParts=[String(STATE.students.length),String((STATE.securite&&STATE.securite.users||[]).length)];
-            for(var si=0;si<STATE.students.length;si++){
-                var st=STATE.students[si]||{};
-                var prof='';
-                try{prof=typeof getStudentLoginProfile==='function'?getStudentLoginProfile(st):'';}catch(e){}
-                sigParts.push(String(st._enssStudentId||''),String(st.nisu||''),String(prof||''));
-            }
-            var signature=sigParts.join('|');
-            if(signature===ENSS_STUDENT_ACCOUNTS_SIGNATURE) return;
             if (!STATE.securite || !Array.isArray(STATE.securite.users)) {
                 if (!STATE.securite) STATE.securite = {users:[],permissions:{}};
                 if (!Array.isArray(STATE.securite.users)) STATE.securite.users = [];
@@ -4675,7 +4688,6 @@ if(localYear) merged.anneeCourante=localYear;
                     }
                 }
             });
-            ENSS_STUDENT_ACCOUNTS_SIGNATURE=signature;
         }
 
         // --- === AKSÈ FIN POU ANSEYAN: KLAS + MATYÈ ===
@@ -8489,7 +8501,7 @@ if(localYear) merged.anneeCourante=localYear;
                     "<tr><td colspan=\"7\" class=\"text-center text-muted\" style=\"font-size:0.8rem;\">Pa gen el\xE8v ki matche ak rech\xE8ch ou a.</td></tr>";
             } else {
                 filtered.forEach(function(s, idx) {
-                    var val = saved[s.nisu] !== undefined ? saved[s.nisu] : '';
+                    var val = saved[s.nisu] !== undefined ? saved[s.nisu] : ((s.controles && s.controles[controle] && s.controles[controle][matiere] !== undefined && s.controles[controle][matiere] !== null) ? s.controles[controle][matiere] : '');
                     var isConfirmed = confirmed[s.nisu] === true;
                     var canEdit = canEnterGrades(currentClasseNotes, matiere) && !isConfirmed;
                     var displayVal = (val !== undefined && val !== null && val !== '') ? val : '';
@@ -9801,15 +9813,7 @@ if(localYear) merged.anneeCourante=localYear;
                         return "<option value=\"" + (idx + 1) + "\" " + (idx === 0 ? 'selected' : '') +
                             ">" + label + "</option>";
                     }).join('') + "<option value=\"all\">TOUS (C1-C4)</option>" +
-                    "\n                        </select>\n                    </div>\n                </div>\n                <div class=\"resume-notes-section\" id=\"resumeNotes_" +
-                    classe +
-                    "\">\n                    <div class=\"section-title\">\n                        <span>\uD83D\uDCDD Sezi Not - " +
-                    classe +
-                    "</span>\n                        <span style=\"font-size:0.7rem;font-weight:400;\">\n                            <button class=\"btn btn-primary\" onclick=\"showClasseDetail('" +
-                    classe +
-                    "')\" style=\"padding:0.05rem 0.4rem;font-size:0.6rem;\">\uD83D\uDD0D Ale nan klas</button>\n                        </span>\n                    </div>\n                    <div class=\"resume-notes-content\" id=\"resumeNotesContent_" +
-                    classe +
-                    "\">\n                        <p class=\"text-muted\" style=\"font-size:0.7rem;\">Chwazi yon kontw\xF2l anwo a pou w\xE8 not yo.</p>\n                    </div>\n                </div>\n                <div class=\"resume-controle-wrap\" id=\"resumeControleWrap_" + classe + "\">\n                    <div class=\"resume-controle-content\" id=\"resumeControle_" + classe + "_1\" style=\"display:block;\"></div>\n                    <div class=\"resume-controle-content\" id=\"resumeControle_" + classe + "_2\" style=\"display:none;\"></div>\n                    <div class=\"resume-controle-content\" id=\"resumeControle_" + classe + "_3\" style=\"display:none;\"></div>\n                    <div class=\"resume-controle-content\" id=\"resumeControle_" + classe + "_4\" style=\"display:none;\"></div>\n                </div>\n            </div>";
+                    "\n                        </select>\n                    </div>\n                </div>\n                <div class=\"resume-controle-wrap\" id=\"resumeControleWrap_" + classe + "\">\n                    <div class=\"resume-controle-content\" id=\"resumeControle_" + classe + "_1\" style=\"display:block;\"></div>\n                    <div class=\"resume-controle-content\" id=\"resumeControle_" + classe + "_2\" style=\"display:none;\"></div>\n                    <div class=\"resume-controle-content\" id=\"resumeControle_" + classe + "_3\" style=\"display:none;\"></div>\n                    <div class=\"resume-controle-content\" id=\"resumeControle_" + classe + "_4\" style=\"display:none;\"></div>\n                </div>\n            </div>";
             });
             container.innerHTML = html ||
                 '<div class="card text-center text-muted" style="padding:1rem;font-size:0.85rem;">Pa gen elèv nan klas sa yo.</div>';
@@ -10193,6 +10197,11 @@ if(localYear) merged.anneeCourante=localYear;
                     "')\" title=\"Enprime\" style=\"padding:0.04rem 0.15rem;font-size:0.45rem;\">\uD83D\uDDA8\uFE0F</button>\n                </div>\n            </td></tr>";
             });
             html += "</tbody></table></div>";
+            html += '<div class="enss-resume-bar" style="margin-top:0.3rem;display:flex;gap:0.3rem;flex-wrap:wrap;">' +
+                '<button class="btn btn-primary" onclick="saveClasseControle(\'' + classe + '\',\'' + controle + '\')" style="padding:0.1rem 0.4rem;font-size:0.65rem;">\uD83D\uDCBE Anrejistre ' + label + '</button>' +
+                '<button class="btn btn-success" onclick="printClasseControle(\'' + classe + '\',\'' + controle + '\')" style="padding:0.1rem 0.4rem;font-size:0.65rem;">\uD83D\uDDA8 Enprime ' + label + '</button>' +
+                '<button class="btn btn-secondary" onclick="printClasseControle(\'' + classe + '\',\'' + controle + '\',true)" style="padding:0.1rem 0.4rem;font-size:0.65rem;">\uD83D\uDDA8 F\xE8y blanch</button>' +
+                '<button class="btn" onclick="showClasseDetail(\'' + classe + '\')" style="padding:0.1rem 0.4rem;font-size:0.65rem;">\uD83D\uDD0D Ale nan klas</button></div>';
             container.innerHTML = html;
             applyTranslations();
         }
@@ -10222,11 +10231,16 @@ if(localYear) merged.anneeCourante=localYear;
                     if (!s.controles[controle]) s.controles[controle] = {};
                     Object.keys(changes[nisu]).forEach(function(matiere) {
                         var val = changes[nisu][matiere];
+                        if (!STATE.notes) STATE.notes = {};
+                        var __nk = classe + '|' + controle + '|' + matiere;
+                        if (!STATE.notes[__nk]) STATE.notes[__nk] = {};
                         if (val !== null && val >= 0) {
                             s.controles[controle][matiere] = val;
+                            STATE.notes[__nk][nisu] = val;
                             count++;
                         } else {
                             delete s.controles[controle][matiere];
+                            delete STATE.notes[__nk][nisu];
                         }
                     });
                     recalcStudentDecision(s);
@@ -10244,23 +10258,95 @@ if(localYear) merged.anneeCourante=localYear;
             spawnHearts();
         }
 
-        function printClasseControle(classe, controle) {
+        function enssSheetDoc(title, subtitle, tableHtml, landscape) {
+            var css = '@page{size:A4 ' + (landscape ? 'landscape' : 'portrait') + ';margin:10mm}body{font-family:Arial,sans-serif;font-size:11pt;color:#111;margin:0;padding:0}h2{text-align:center;font-size:14pt;margin:6px 0 2px}.sub{text-align:center;font-size:11pt;margin-bottom:6px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:3px 5px;font-size:11pt;text-align:center}td.l,th.l{text-align:left}th{background:#e8eef7;font-weight:700}thead{display:table-header-group}tr{page-break-inside:avoid}td.blank{height:24px}.sig{margin-top:10px;page-break-inside:avoid}img{max-width:100%}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+            return '<!doctype html><html data-enss-std="1"><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title><style>' + css + '</style></head><body>' + buildOfficialHeaderHtml() + '<h2>' + escapeHtml(title) + '</h2><div class="sub">' + subtitle + '</div>' + tableHtml + '<div class="sig">' + buildSignatureBlockHtml() + '</div><script>window.onload=function(){window.print();}<\/script></body></html>';
+        }
+
+        function enssPrintResumeSheet(classe, controle, blank) {
             if (!canPrintOrExport('classes')) return requireLogin('enprime/telechaje dokiman sa a', 'classes');
-            var content = document.getElementById('resumeControle_' + classe + '_' + controle);
-            if (!content) return;
-            var label = controle === '1' ? 'C1' : controle === '2' ? 'C2' : controle === '3' ? 'C3' : 'C4';
+            controle = String(controle);
+            var students = getStudentsByClasse(classe);
+            var matieres = getMatieresForClasse(classe), pre = isPrescolaire(classe);
+            var div = getDiviseur(classe), maxTotal = getMaxTotalPoints(classe);
+            var label = 'C' + controle;
+            var hide = !!(STATE.parametres.hideNotes && getRole() !== 'admin');
+            var c4 = (controle === '4') && !blank && !pre;
+            var h = '<tr><th>N°</th><th>NISU</th><th class="l">Élève</th>';
+            matieres.forEach(function(m) { h += '<th>' + escapeHtml(m.code) + (pre ? '' : '/' + m.maxPoints) + '</th>'; });
+            if (!pre) h += '<th>TOTAL/' + maxTotal + '</th><th>Moy.</th>';
+            if (c4) h += '<th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>Moy.Gen</th><th>Décision</th>';
+            h += '</tr>';
+            var cols = 3 + matieres.length + (pre ? 0 : 2) + (c4 ? 6 : 0);
+            var rows = '';
+            students.forEach(function(s, i) {
+                var ctrl = (s.controles && s.controles[controle]) || {};
+                var total = 0, count = 0, cells = '';
+                matieres.forEach(function(m) {
+                    var cell = '';
+                    if (!blank) {
+                        if (pre) { cell = getPrescolaireNote(classe, controle, s.nisu, m.code) || ''; }
+                        else {
+                            var raw = ctrl[m.code];
+                            if (raw !== undefined && raw !== null && raw !== '') {
+                                var v = parseFloat(raw);
+                                if (!isNaN(v)) { total += v; count++; cell = hide ? '***' : v; }
+                            }
+                        }
+                    }
+                    cells += '<td class="' + (blank ? 'blank' : '') + '">' + escapeHtml(String(cell)) + '</td>';
+                });
+                var extra = '';
+                if (!pre) {
+                    var tot = blank ? '' : (hide ? '***' : Math.round(total * 100) / 100);
+                    var moy = blank ? '' : (hide ? '***' : (count > 0 ? Math.round(total / div * 10 * 100) / 100 : 0));
+                    extra += '<td class="' + (blank ? 'blank' : '') + '"><b>' + tot + '</b></td><td class="' + (blank ? 'blank' : '') + '"><b>' + moy + '</b></td>';
+                }
+                if (c4) {
+                    var mm = s.moyennes || {};
+                    var g = function(k) { return hide ? '***' : (mm[k] || (mm.officielle ? '—' : 0)); };
+                    extra += '<td>' + g('c1') + '</td><td>' + g('c2') + '</td><td>' + g('c3') + '</td><td>' + g('c4') + '</td><td><b>' + (hide ? '***' : (mm.finale || 0)) + '</b></td><td>' + escapeHtml(s.decision || '-') + '</td>';
+                }
+                rows += '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(s.nisu) + '</td><td class="l">' + escapeHtml((s.nom || '') + ' ' + (s.prenom || '')) + '</td>' + cells + extra + '</tr>';
+            });
+            var title = blank ? 'FICHE DE NOTES VIERGE — ' + label : 'RÉSUMÉ DES NOTES — ' + label;
+            var sub = 'Classe : <b>' + escapeHtml(classe) + '</b> &nbsp;|&nbsp; Contrôle : <b>' + label + '</b> &nbsp;|&nbsp; Année scolaire : ' + escapeHtml(String(getYear())) + ' &nbsp;|&nbsp; Effectif : ' + students.length;
             var win = window.open('', '_blank');
-            win.document.write("\n            <html><head><title>Rezime " + label + " - " + classe +
-                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1rem;font-size:0.7rem;}\n                table{width:100%;border-collapse:collapse;margin:0.3rem 0;}\n                th,td{border:1px solid #333;padding:0.15rem 0.2rem;text-align:center;}\n                th{background:#1e3a5f;color:#fff;font-size:0.55rem;}\n                .badge-success{background:#28a745;color:#fff;padding:0.05rem 0.2rem;border-radius:4px;font-size:0.5rem;}\n                .badge-danger{background:#dc3545;color:#fff;padding:0.05rem 0.2rem;border-radius:4px;font-size:0.5rem;}\n                .badge-warning{background:#ffc107;color:#212529;padding:0.05rem 0.2rem;border-radius:4px;font-size:0.5rem;}\n                .badge-remediation{background:#f1c40f;color:#212529;padding:0.05rem 0.2rem;border-radius:4px;font-size:0.5rem;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.3rem;}\n                h1{font-size:1.2rem;}h2{font-size:1rem;}\n            </style>\n            </head><body>\n            <div class=\"header\">\n                <h1>" +
-                STATE.parametres.ecoleNom +
-                "</h1>\n                <p style=\"font-size:0.65rem;\">Adresse: " + STATE.parametres.ecoleAdresse +
-                " | T\xE9l: " + STATE.parametres.ecoleTel +
-                "</p>\n            </div>\n            <h2>\uD83D\uDCCA Rezime " + label + " - " + classe +
-                "</h2>\n            " + content.querySelector('.table-wrap').innerHTML +
-                "\n            <p style=\"margin-top:0.3rem;font-size:0.6rem;color:#777;\">Imprim\xE9 le " + new Date()
-                .toLocaleDateString() +
-                "</p>\n            <script>window.onload=function(){window.print();}<\/script>\n            </body></html>\n        ");
+            if (!win) { alert('Navigatè a bloke fenèt la. Pèmèt pop-up.'); return; }
+            win.document.write(enssSheetDoc(title, sub, '<table><thead>' + h + '</thead><tbody>' + rows + '</tbody></table>', cols >= 9));
             win.document.close();
+        }
+
+        function printClasseControle(classe, controle, blank) { return enssPrintResumeSheet(classe, controle, blank === true); }
+
+        function enssPrintSeziSheet(classe, controle, matiere, blank) {
+            if (!canPrintOrExport('classes')) return requireLogin('enprime/telechaje dokiman sa a', 'classes');
+            controle = String(controle);
+            var students = getStudentsByClasse(classe);
+            var matObj = STATE.matieres.find(function(m) { return m.code === matiere && (m.niveau === '1AF-9AF' || m.niveau === 'Préscolaire'); });
+            var maxPoints = matObj ? matObj.maxPoints : (classe.startsWith('PRESCOLAIRE') ? 100 : 300);
+            var saved = (STATE.notes && STATE.notes[classe + '|' + controle + '|' + matiere]) || {};
+            var hide = !!(STATE.parametres.hideNotes && getRole() !== 'admin');
+            var rows = '';
+            students.forEach(function(s, i) {
+                var v = saved[s.nisu];
+                if ((v === undefined || v === null || v === '') && s.controles && s.controles[controle]) v = s.controles[controle][matiere];
+                var cell = (blank || v === undefined || v === null || v === '') ? '' : (hide ? '***' : v);
+                rows += '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(s.nisu) + '</td><td class="l">' + escapeHtml(s.nom || '') + '</td><td class="l">' + escapeHtml(s.prenom || '') + '</td><td class="' + (cell === '' ? 'blank' : '') + '"><b>' + escapeHtml(String(cell)) + '</b></td><td class="blank"></td></tr>';
+            });
+            var label = 'C' + controle, mname = matObj ? matObj.nom : matiere;
+            var title = (blank ? 'FICHE DE NOTES VIERGE — ' : 'LISTE DES NOTES — ') + label + ' — ' + matiere;
+            var sub = 'Classe : <b>' + escapeHtml(classe) + '</b> &nbsp;|&nbsp; Matière : <b>' + escapeHtml(mname) + '</b> (/' + maxPoints + ') &nbsp;|&nbsp; Année scolaire : ' + escapeHtml(String(getYear())) + ' &nbsp;|&nbsp; Effectif : ' + students.length;
+            var table = '<table><thead><tr><th>N°</th><th>NISU</th><th class="l">Nom</th><th class="l">Prénom</th><th>Note / ' + maxPoints + '</th><th>Observation</th></tr></thead><tbody>' + rows + '</tbody></table>';
+            var win = window.open('', '_blank');
+            if (!win) { alert('Navigatè a bloke fenèt la. Pèmèt pop-up.'); return; }
+            win.document.write(enssSheetDoc(title, sub, table, false));
+            win.document.close();
+        }
+
+        function enssCurrentSezi() {
+            var m = document.getElementById('classeNotesMatiere');
+            return { classe: currentClasseNotes, controle: currentClasseNotesControle, matiere: m ? m.value : '' };
         }
 
         async function printStudentControle(nisu, controle, classe) {
@@ -10293,11 +10379,7 @@ if(localYear) merged.anneeCourante=localYear;
             var moy = count > 0 ? Math.round(total / div * 10 * 100) / 100 : 0;
             var win = window.open('', '_blank');
             win.document.write("\n            <html><head><title>" + label + " - " + s.nom + " " + s.prenom +
-                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.3rem 0.4rem;text-align:center;}\n                th{background:#1e3a5f;color:#fff;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n                .signature{margin-top:1.5rem;display:flex;justify-content:space-between;}\n            </style>\n            </head><body>\n            <div class=\"header\">\n                <h1 style=\"font-size:1.3rem;\">" +
-                STATE.parametres.ecoleNom +
-                "</h1>\n                <p style=\"font-size:0.7rem;\">Adresse: " + STATE.parametres.ecoleAdresse +
-                " | T\xE9l: " + STATE.parametres.ecoleTel +
-                "</p>\n            </div>\n            <h2 style=\"font-size:1.1rem;\">" + label + " - " + s.nom +
+                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.3rem 0.4rem;text-align:center;}\n                th{background:#1e3a5f;color:#fff;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n                .signature{margin-top:1.5rem;display:flex;justify-content:space-between;}\n            </style>\n            </head><body>\n            \n            <h2 style=\"font-size:1.1rem;\">" + label + " - " + s.nom +
                 " " + s.prenom + "</h2>\n            <p style=\"font-size:0.75rem;\"><strong>NISU:</strong> " + s
                 .nisu + " | <strong>Classe:</strong> " + s.classe +
                 "</p>\n            <p style=\"font-size:0.75rem;\"><strong>TOTAL:</strong> " + totalDisplay + "/" + maxTotal +
@@ -10346,11 +10428,7 @@ if(localYear) merged.anneeCourante=localYear;
             var moy = count > 0 ? Math.round(total / div * 10 * 100) / 100 : 0;
             var html = "\n            <html><head><meta charset=\"UTF-8\"><title>" + label + " - " + s.nom + " " +
                 s.prenom +
-                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.3rem 0.4rem;text-align:center;}\n                th{background:#1e3a5f;color:#fff;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n            </style>\n            </head><body>\n            <div class=\"header\">\n                <h1 style=\"font-size:1.3rem;\">" +
-                STATE.parametres.ecoleNom +
-                "</h1>\n                <p style=\"font-size:0.7rem;\">Adresse: " + STATE.parametres.ecoleAdresse +
-                " | T\xE9l: " + STATE.parametres.ecoleTel +
-                "</p>\n            </div>\n            <h2 style=\"font-size:1.1rem;\">" + label + " - " + s.nom +
+                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.3rem 0.4rem;text-align:center;}\n                th{background:#1e3a5f;color:#fff;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n            </style>\n            </head><body>\n            \n            <h2 style=\"font-size:1.1rem;\">" + label + " - " + s.nom +
                 " " + s.prenom + "</h2>\n            <p style=\"font-size:0.75rem;\"><strong>NISU:</strong> " + s
                 .nisu + " | <strong>Classe:</strong> " + s.classe +
                 "</p>\n            <p style=\"font-size:0.75rem;\"><strong>TOTAL:</strong> " + totalDisplay + "/" + maxTotal +
@@ -10907,11 +10985,7 @@ if(localYear) merged.anneeCourante=localYear;
             var decision = s.decision || 'Non définie';
             var win = window.open('', '_blank');
             win.document.write("\n            <html><head><title>Rezilta - " + s.nom + " " + s.prenom +
-                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n                .info{display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;margin-bottom:0.5rem;font-size:0.7rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.2rem 0.3rem;text-align:center;}\n                th{background:#1e3a5f;color:#fff;font-size:0.65rem;}\n                .total-row{font-weight:bold;background:#2a5298;color:#fff;}\n                .total-row td{color:#fff;}\n                .decision-box{padding:0.5rem;text-align:center;font-size:0.9rem;font-weight:bold;margin:0.5rem 0;border-radius:8px;}\n                .admis{background:#d4edda;color:#155724;border:2px solid #28a745;}\n                .echoue{background:#f8d7da;color:#721c24;border:2px solid #dc3545;}\n                .remediation{background:#fff3cd;color:#856404;border:2px solid #f1c40f;}\n            </style>\n            </head><body>\n            <div class=\"header\">\n                <h1 style=\"font-size:1.2rem;\">" +
-                STATE.parametres.ecoleNom +
-                "</h1>\n                <p style=\"font-size:0.65rem;\">Adresse: " + STATE.parametres.ecoleAdresse +
-                " | T\xE9l: " + STATE.parametres.ecoleTel +
-                "</p>\n            </div>\n            <h2 style=\"font-size:1rem;\">\uD83D\uDCCA Rezilta El\xE8v</h2>\n            <div class=\"info\">\n                <div><strong>NISU:</strong> " +
+                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n                .info{display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;margin-bottom:0.5rem;font-size:0.7rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.2rem 0.3rem;text-align:center;}\n                th{background:#1e3a5f;color:#fff;font-size:0.65rem;}\n                .total-row{font-weight:bold;background:#2a5298;color:#fff;}\n                .total-row td{color:#fff;}\n                .decision-box{padding:0.5rem;text-align:center;font-size:0.9rem;font-weight:bold;margin:0.5rem 0;border-radius:8px;}\n                .admis{background:#d4edda;color:#155724;border:2px solid #28a745;}\n                .echoue{background:#f8d7da;color:#721c24;border:2px solid #dc3545;}\n                .remediation{background:#fff3cd;color:#856404;border:2px solid #f1c40f;}\n            </style>\n            </head><body>\n            \n            <h2 style=\"font-size:1rem;\">\uD83D\uDCCA Rezilta El\xE8v</h2>\n            <div class=\"info\">\n                <div><strong>NISU:</strong> " +
                 s.nisu + "</div>\n                <div><strong>Nom:</strong> " + s.nom + " " + s.prenom +
                 "</div>\n                <div><strong>Classe:</strong> " + s.classe +
                 "</div>\n                <div><strong>Sexe:</strong> " + s.sexe +
@@ -10957,11 +11031,7 @@ if(localYear) merged.anneeCourante=localYear;
             var decision = s.decision || 'Non définie';
             var html = "\n            <html><head><meta charset=\"UTF-8\"><title>Rezilta - " + s.nom + " " + s
                 .prenom +
-                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n                .info{display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;margin-bottom:0.5rem;font-size:0.7rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.2rem 0.3rem;text-align:center;}\n                th{background:#1e3a5f;color:#fff;font-size:0.65rem;}\n                .total-row{font-weight:bold;background:#2a5298;color:#fff;}\n                .total-row td{color:#fff;}\n                .decision-box{padding:0.5rem;text-align:center;font-size:0.9rem;font-weight:bold;margin:0.5rem 0;border-radius:8px;}\n                .admis{background:#d4edda;color:#155724;border:2px solid #28a745;}\n                .echoue{background:#f8d7da;color:#721c24;border:2px solid #dc3545;}\n                .remediation{background:#fff3cd;color:#856404;border:2px solid #f1c40f;}\n            </style>\n            </head><body>\n            <div class=\"header\">\n                <h1 style=\"font-size:1.2rem;\">" +
-                STATE.parametres.ecoleNom +
-                "</h1>\n                <p style=\"font-size:0.65rem;\">Adresse: " + STATE.parametres.ecoleAdresse +
-                " | T\xE9l: " + STATE.parametres.ecoleTel +
-                "</p>\n            </div>\n            <h2 style=\"font-size:1rem;\">\uD83D\uDCCA Rezilta El\xE8v</h2>\n            <div class=\"info\">\n                <div><strong>NISU:</strong> " +
+                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n                .info{display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;margin-bottom:0.5rem;font-size:0.7rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.2rem 0.3rem;text-align:center;}\n                th{background:#1e3a5f;color:#fff;font-size:0.65rem;}\n                .total-row{font-weight:bold;background:#2a5298;color:#fff;}\n                .total-row td{color:#fff;}\n                .decision-box{padding:0.5rem;text-align:center;font-size:0.9rem;font-weight:bold;margin:0.5rem 0;border-radius:8px;}\n                .admis{background:#d4edda;color:#155724;border:2px solid #28a745;}\n                .echoue{background:#f8d7da;color:#721c24;border:2px solid #dc3545;}\n                .remediation{background:#fff3cd;color:#856404;border:2px solid #f1c40f;}\n            </style>\n            </head><body>\n            \n            <h2 style=\"font-size:1rem;\">\uD83D\uDCCA Rezilta El\xE8v</h2>\n            <div class=\"info\">\n                <div><strong>NISU:</strong> " +
                 s.nisu + "</div>\n                <div><strong>Nom:</strong> " + s.nom + " " + s.prenom +
                 "</div>\n                <div><strong>Classe:</strong> " + s.classe +
                 "</div>\n                <div><strong>Sexe:</strong> " + s.sexe +
@@ -11541,26 +11611,7 @@ if(localYear) merged.anneeCourante=localYear;
             applyTranslations();
         }
 
-        function editEmploiCell(classe, heure, jour) {
-            var key = 'emploi_' + classe;
-            var saved = JSON.parse(localStorage.getItem(key) || '{}');
-            var cellKey = heure + '_' + jour;
-            var current = saved[cellKey] || '';
-            var matieres = STATE.matieres.map(function(m) { return m.code; });
-            var html = "\n            <div class=\"form-group\" style=\"margin-bottom:0.4rem;\"><label style=\"font-size:0.75rem;\">Mati\xE8re</label>\n                <select id=\"fEmploiMatiere\" style=\"padding:0.2rem 0.4rem;font-size:0.75rem;width:100%;\">\n                    <option value=\"\">\u2014</option>\n                    " +
-                matieres.map(function(m) { return "<option value=\"" + m + "\" " + (m === current ? 'selected' :
-                        '') + ">" + m + "</option>"; }).join('') +
-                "\n                </select>\n            </div>\n        ";
-            openModal("\uD83D\uDCC5 " + heure + " \u2014 " + jour, html, function() {
-                var val = document.getElementById('fEmploiMatiere').value;
-                if (val) saved[cellKey] = val;
-                else delete saved[cellKey];
-                localStorage.setItem(key, JSON.stringify(saved));
-                renderEmploi();
-                closeModal();
-                spawnHearts();
-            });
-        }
+        function editEmploiCell() { return false; }
 
         function saveEmploi() {
             if (!canModifyData('emploi')) return requireLogin('modifye done sa yo', 'emploi');
@@ -13413,11 +13464,7 @@ if(localYear) merged.anneeCourante=localYear;
             var balance = total - (f.avance || 0);
             var win = window.open('', '_blank');
             win.document.write("\n            <html><head><title>Quittance - " + s.nom + " " + s.prenom +
-                "</title>\n            <style>body{font-family:'Times New Roman',serif;padding:1.5rem;font-size:0.8rem;}table{width:100%;border-collapse:collapse;margin:0.5rem 0;}th,td{border:1px solid #333;padding:0.3rem;text-align:center;}th{background:#eee;}.header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}.signature{margin-top:1.5rem;display:flex;justify-content:space-between;}</style>\n            </head><body>\n            <div class=\"header\">\n                <h1 style=\"font-size:1.2rem;\">" +
-                STATE.parametres.ecoleNom +
-                "</h1>\n                <p style=\"font-size:0.65rem;\">Adresse : " + STATE.parametres.ecoleAdresse +
-                " | T\xE9l : " + STATE.parametres.ecoleTel +
-                "</p>\n            </div>\n            <h2 style=\"font-size:1rem;\">Quittance de Frais Scolaires</h2>\n            <p style=\"font-size:0.7rem;\"><strong>\xC9l\xE8ve :</strong> " +
+                "</title>\n            <style>body{font-family:'Times New Roman',serif;padding:1.5rem;font-size:0.8rem;}table{width:100%;border-collapse:collapse;margin:0.5rem 0;}th,td{border:1px solid #333;padding:0.3rem;text-align:center;}th{background:#eee;}.header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}.signature{margin-top:1.5rem;display:flex;justify-content:space-between;}</style>\n            </head><body>\n            \n            <h2 style=\"font-size:1rem;\">Quittance de Frais Scolaires</h2>\n            <p style=\"font-size:0.7rem;\"><strong>\xC9l\xE8ve :</strong> " +
                 s.nom + " " + s.prenom + " (NISU : " + s.nisu +
                 ")</p>\n            <p style=\"font-size:0.7rem;\"><strong>Classe :</strong> " + s.classe +
                 " | <strong>Ann\xE9e :</strong> " + getYear() +
@@ -15534,11 +15581,7 @@ if(localYear) merged.anneeCourante=localYear;
             var win = window.open('', '_blank');
             var title = 'DOSYE KONTAK - ' + p.nom;
             win.document.write("\n            <html><head><title>" + title +
-                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.2rem 0.3rem;text-align:center;font-size:0.7rem;}\n                th{background:#1e3a5f;color:#fff;}\n            </style>\n            </head><body>\n            <div class=\"header\">\n                <h1 style=\"font-size:1.2rem;\">" +
-                STATE.parametres.ecoleNom +
-                "</h1>\n                <p style=\"font-size:0.7rem;\">Adresse: " + STATE.parametres.ecoleAdresse +
-                " | T\xE9l: " + STATE.parametres.ecoleTel +
-                "</p>\n            </div>\n            <h2 style=\"font-size:1rem;\">\uD83D\uDCC7 Kontak - " + p.nom +
+                "</title>\n            <style>\n                body{font-family:sans-serif;padding:1.5rem;font-size:0.8rem;}\n                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:0.3rem;margin-bottom:0.5rem;}\n                table{width:100%;border-collapse:collapse;margin:0.5rem 0;}\n                th,td{border:1px solid #333;padding:0.2rem 0.3rem;text-align:center;font-size:0.7rem;}\n                th{background:#1e3a5f;color:#fff;}\n            </style>\n            </head><body>\n            \n            <h2 style=\"font-size:1rem;\">\uD83D\uDCC7 Kontak - " + p.nom +
                 "</h2>\n            <p style=\"font-size:0.75rem;\"><strong>T\xE9l\xE9phone:</strong> " + p
                 .telephone +
                 "</p>\n            <p style=\"font-size:0.75rem;\"><strong>Classe(s):</strong> " + Array.from(p
@@ -16904,6 +16947,9 @@ if(localYear) merged.anneeCourante=localYear;
         window.renderResumeMatieres = renderResumeMatieres;
         window.saveClasseControle = saveClasseControle;
         window.printClasseControle = printClasseControle;
+        window.enssPrintResumeSheet = enssPrintResumeSheet;
+        window.enssPrintSeziSheet = enssPrintSeziSheet;
+        window.enssCurrentSezi = enssCurrentSezi;
         window.printStudentControle = printStudentControle;
         window.saveAllMatieresResume = saveAllMatieresResume;
         window.printResumeMatieres = printResumeMatieres;
@@ -19746,9 +19792,6 @@ if(localYear) merged.anneeCourante=localYear;
       });
     });
     grid.innerHTML=html;
-    if(canEdit)grid.querySelectorAll('[data-emploi-edit="1"]').forEach(function(cell){
-      cell.addEventListener('click',function(){window.editEmploiCell(this.getAttribute('data-classe'),this.getAttribute('data-heure'),this.getAttribute('data-jour'));});
-    });
     var page=$('page-emploi');
     var save=page&&page.querySelector('button[onclick="saveEmploi()"]');
     if(save)save.style.display=canEdit?'inline-flex':'none';
@@ -19757,15 +19800,7 @@ if(localYear) merged.anneeCourante=localYear;
     if(!canEdit && page){var note=document.createElement('div');note.className='enss-emploi-readonly text-muted';note.style.cssText='font-size:.65rem;margin-top:.35rem;';note.textContent='👁️ Consultation seulement — modification avec otorizasyon.';grid.parentNode.appendChild(note);}
     if(typeof applyTranslations==='function')applyTranslations();
   };
-  window.editEmploiCell=function(classe,heure,jour){
-    if(!grant('scheduleEdit')){showAccessNotice('🔒 Otorizasyon obligatwa pou modifye anplwa di tan an.','emploi-edit');return false;}
-    var key='emploi_'+classe,saved=readSchedule(classe),cell=heure+'_'+jour,current=saved[cell]&&typeof saved[cell]==='object'?saved[cell]:{teacher:'',subject:typeof saved[cell]==='string'?saved[cell]:''};
-    var pairs=assignmentPairs(classe);
-    var tOpts='<option value="">— Enseignant —</option>'+pairs.reduce(function(acc,p){if(acc.indexOf(p.teacher+'|'+p.teacherId)<0)acc.push(p.teacher+'|'+p.teacherId);return acc;},[]).map(function(v){var z=v.split('|'),selv=String(current.teacherId||'')===z[1]?' selected':'';return '<option value="'+esc(z[1])+'"'+selv+'>'+esc(z[0])+'</option>';}).join('');
-    var mOpts='<option value="">— Matière —</option>'+pairs.map(function(p){var sev=String(current.subject||'')===p.subject?' selected':'';return '<option value="'+esc(p.subject)+'"'+sev+' data-teacher="'+esc(p.teacherId)+'">'+esc(p.subject)+' — '+esc(p.teacher)+'</option>';}).join('');
-    var hh='<div class="form-group"><label style="font-size:.7rem;">Enseignant</label><select id="fEmploiTeacher" style="padding:.2rem .4rem;font-size:.72rem;">'+tOpts+'</select></div><div class="form-group"><label style="font-size:.7rem;">Matière</label><select id="fEmploiMatiere" style="padding:.2rem .4rem;font-size:.72rem;">'+mOpts+'</select></div>';
-    openModal('📅 '+heure+' — '+jour,hh,function(){var ts=$('fEmploiTeacher'),ms=$('fEmploiMatiere'),teacherId=ts?ts.value:'',sub=ms?ms.value:'';if(!teacherId||!sub){showAccessNotice('Chwazi anseyan ak matyè a.','emploi-choice');return;}var tm=ts.options[ts.selectedIndex]?ts.options[ts.selectedIndex].textContent:'';saved[cell]={teacherId:teacherId,teacher:tm,subject:sub,updatedAt:new Date().toISOString()};localStorage.setItem(key,JSON.stringify(saved));closeModal();renderEmploi();if(typeof saveState==='function')saveState();});
-  };
+  window.editEmploiCell=function(){return false;};
   window.saveEmploi=function(){if(!grant('scheduleEdit')){showAccessNotice('🔒 Otorizasyon obligatwa pou anrejistre anplwa di tan an.','emploi-save');return false;}showAccessNotice('✅ Anplwa di tan anrejistre.','emploi-saved');if(typeof saveState==='function')saveState();};
 
   /* ---------- Contacts: accessible; edits only with contactEdit ---------- */
@@ -25000,7 +25035,7 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
 })();
 </script>
 <script>
-/* ENSS V175 — Orè : matyè + sou matyè + anseyan + statut anseyan, kare vèt, enprime PDF / Word. */
+/* ENSS V175 — Orè : matyè + sou matyè + anseyan + statut anseyan, kare vèt, enprime PDF / Word. Pa gen fenèt modal ankò. */
 (function(){
  'use strict';
  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -25014,18 +25049,38 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  function saveLater(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{if(typeof window.saveState==='function')window.saveState();}catch(e){}},600);}
  function setStat(key,val){var S=window.STATE;if(!S||!key)return;if(!S.enssTeacherStatus||typeof S.enssTeacherStatus!=='object')S.enssTeacherStatus={};if(val)S.enssTeacherStatus[key]=val;else delete S.enssTeacherStatus[key];saveLater();}
  function tKey(v){return v&&v.teacherId?String(v.teacherId):(v&&v.teacher?('n:'+N(v.teacher)):'');}
- var SUGG=[
-  [/^(mat|math)|mathem/,['Algèbre','Géométrie','Statistique','Calcul','Mesure','Problèmes']],
-  [/^(fra|fr$)|franc/,['Lecture','Grammaire','Conjugaison','Orthographe','Dictée','Rédaction','Vocabulaire','Poésie']],
-  [/^(cre|ccre|kre)|creole|kreyol/,['Lekti','Gramè','Konjigezon','Òtograf','Ekriti','Vokabilè']],
-  [/^(ang|an$)|anglais|english/,['Reading','Grammar','Vocabulary','Writing']],
-  [/^(esp|es$)|espagnol/,['Lectura','Gramática','Vocabulario']],
-  [/^(sci|st$|svt|eveil)|science|eveil/,['Biologie','Physique','Chimie','Hygiène','Environnement']],
-  [/^(ss|hist|geo|ssoc)|sociales|histoire|geographie/,['Histoire','Géographie','Éducation civique']],
-  [/^(eps|edu.*phys|sport)|physique et sport|sport/,['Gymnastique','Jeux','Athlétisme']],
-  [/^(art|dess|musi)|arts|musique|dessin/,['Dessin','Musique','Travaux manuels']]
- ];
- function suggestions(sub){if(!sub)return [];var k=N(sub.code+' '+sub.nom),c=N(sub.code);for(var i=0;i<SUGG.length;i++){if(SUGG[i][0].test(c)||SUGG[i][0].test(k))return SUGG[i][1];}return [];}
+ var LANG_FR=['Lecture individuelle','Écriture','Production écrite','Communication orale','Lecture','Grammaire','Conjugaison','Orthographe','Dictée','Rédaction','Vocabulaire','Poésie'];
+ var LANG_HT=['Lekti endividyèl','Ekriti','Pwodiksyon ekri','Kominikasyon oral','Lekti','Gramè','Konjigezon','Òtograf','Vokabilè'];
+ var SOUS={
+  'mat':['Numération','Opération','Calcul mental','Mesure','Algèbre','Géométrie','Statistique','Problèmes'],
+  'sc soc':['Histoire','Géographie','Connaissance générale','Éducation civique'],
+  'frc':LANG_FR,
+  'cre':LANG_HT,
+  'ang':LANG_FR.concat(LANG_HT).concat(['Reading','Grammar','Vocabulary','Writing']),
+  'esp':LANG_FR.concat(LANG_HT).concat(['Lectura','Gramática','Vocabulario']),
+  'sc exp':['Science naturelle','Corps humain','Botanique','Physiologie','Biologie','Physique','Chimie','Hygiène','Environnement'],
+  'etap':['Métiers de la mer',"Métiers de l'agriculture","Métiers de l'élevage",'Énergies renouvelables','Entrepreneuriat','Numérique'],
+  'eps':['Football','Basketball','Gymnastique','Jeux collectifs','Athlétisme'],
+  'eea':['Patrimoine national','Patrimoine mondial','Dessin','Musique','Travaux manuels']
+ };
+ function sousKey(sub){
+  if(!sub)return '';var c=N(sub.code||''),n=N(sub.nom||'');
+  if(SOUS[c])return c;
+  var k=c+' '+n;
+  if(/sociales|soc/.test(k))return 'sc soc';
+  if(/experiment|exp\b/.test(k))return 'sc exp';
+  if(/math|\bmat\b/.test(k))return 'mat';
+  if(/creole|kreyol|\bcre\b/.test(k))return 'cre';
+  if(/franc|\bfrc\b/.test(k))return 'frc';
+  if(/anglais|english|\bang\b/.test(k))return 'ang';
+  if(/espagnol|\besp\b/.test(k))return 'esp';
+  if(/etap/.test(k))return 'etap';
+  if(/\beps\b|physique et sport|sport/.test(k))return 'eps';
+  if(/\beea\b|artistique/.test(k))return 'eea';
+  return '';
+ }
+ function suggestions(sub){var k=sousKey(sub);return k?SOUS[k].filter(function(x,i,a){return a.indexOf(x)===i;}):[];}
+ window.enssSousSuggestions=suggestions;
  function classSubjects(classe){
   var S=window.STATE||{};
   if(/^PRESCOLAIRE/i.test(String(classe||'')))return (S.matieresPrescolaire||[]).map(function(m){return {code:String(m.code||m.nom||''),nom:String(m.nom||m.code||'')};}).filter(function(m){return m.code;});
@@ -25122,7 +25177,6 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
   sIn.addEventListener('input',function(){curSous=sIn.value.trim();mark();});
   sIn.addEventListener('change',function(){curSous=sIn.value.trim();persist();});
   sIn.addEventListener('blur',function(){var v=sIn.value.trim();if(v!==curSous){curSous=v;persist();}});
-  if(low&&!curKey&&teachers.length===1&&(curSub||curSous)){curKey=teachers[0].key;persist();}
   fill();
  }
  function decorateReadOnly(grid,classe){
@@ -25497,11 +25551,16 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  var DEF={sous:[['Notion principale','Nosyon prensipal'],['Application','Aplikasyon'],['Révision','Revizyon']],comp:[['Appliquer les connaissances acquises dans des situations de la vie courante','Aplike konesans yo te aprann nan sitiyasyon lavi chak jou'],['Résoudre des situations-problèmes liées au thème étudié','Rezoud sitiyasyon-pwoblèm ki gen rapò ak tèm nan']],obj:[['définir et donner des exemples de la notion étudiée','defini epi bay egzanp nosyon ki etidye a'],["appliquer la règle apprise dans un exercice",'aplike règ yo te aprann nan yon egzèsis'],['expliquer avec ses propres mots ce qu’il a appris','eksplike ak pwòp mo li sa li aprann']],titre:[['Introduction à la notion du jour','Entwodiksyon nosyon jodi a'],['Révision et application','Revizyon ak aplikasyon']]};
  function famOf(){var o=document.getElementById('prepDiscipline');var d=o?(o.value||''):'';var code=o&&o.selectedOptions&&o.selectedOptions[0]?(o.selectedOptions[0].getAttribute('data-code')||''):'';var s=N(d+' '+code);
   var k=Object.keys(FAM).find(function(x){return FAM[x].re.test(s);});return k?FAM[k]:null;}
+ function sousList(l,fam){
+  var o=document.getElementById('prepDiscipline');var nom=o?(o.value||''):'';var code=o&&o.selectedOptions&&o.selectedOptions[0]?(o.selectedOptions[0].getAttribute('data-code')||''):'';
+  var lst=[];try{if(typeof window.enssSousSuggestions==='function')lst=window.enssSousSuggestions({code:code||nom,nom:nom})||[];}catch(e){}
+  return lst.length?lst:pick((fam&&fam.sous)||DEF.sous,l);
+ }
  var OBJ_LEAD={fr:"À la fin de la leçon, l'élève sera capable de ",ht:'A la fen leson an, elèv la pral kapab '};
  function decoratePrep(){
   var page=document.getElementById('page-preparation');if(!page)return;var l=lang(),fam=famOf();
   function g(id){return document.getElementById(id);}
-  attach(g('prepSousBranche'),pick((fam&&fam.sous)||DEF.sous,l),'set',l);
+  attach(g('prepSousBranche'),sousList(l,fam),'set',l);
   attach(g('prepDuree'),pick(GEN.duree,l),'set',l);
   attach(g('prepTitre'),pick((fam&&fam.titre)||DEF.titre,l),'set',l);
   attach(g('prepCompetence'),pick((fam&&fam.comp)||DEF.comp,l),'append',l);
@@ -25585,6 +25644,126 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  if(typeof nav==='function'&&!nav.__v178)window.navigateTo=(function(o){var w=function(){var r=o.apply(this,arguments);setTimeout(function(){watch();all();},350);return r;};w.__v178=true;return w;})(nav);
  document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){watch();all();},1500);});
  if(document.readyState!=='loading')setTimeout(function(){watch();all();},1200);
+})();
+</script>
+<script>
+/* ENSS V179 — Prezans pa defo + sinkwonizasyon otomatik ak Cantine (tifi / tigason / total). */
+(function(){
+ 'use strict';
+ function S(){return window.STATE||null;}
+ function today(){return new Date().toISOString().slice(0,10);}
+ function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&!isNaN(Date.parse(v));}
+ function weekend(d){var w=new Date(d+'T12:00:00').getDay();return w===0||w===6;}
+ function canWrite(){try{return typeof window.canModifyData!=='function'||!!window.canModifyData('presences');}catch(e){return false;}}
+ function accessible(){
+  var all=Array.isArray(window.ALL_CLASSES)?window.ALL_CLASSES.slice():[];
+  try{if(typeof window.isTeacherRole==='function'&&window.isTeacherRole(window.getRole())){var u=window.getCurrentUserObj&&window.getCurrentUserObj();if(u&&u.accessClasses)all=all.filter(function(c){return u.accessClasses.indexOf(c)!==-1;});}}catch(e){}
+  return all;
+ }
+ function isFille(st){return String(st&&st.sexe||'').toUpperCase().indexOf('F')===0;}
+ function recFrom(classe,date,st,useDom){
+  var token=window.enssPresenceToken?window.enssPresenceToken(classe,st.nisu):null;
+  if(useDom&&token&&window.enssPresenceDom&&document.getElementById(window.enssPresenceDom(token,'P'))&&typeof window.enssPresenceRecordFromDom==='function')return window.enssPresenceRecordFromDom(token);
+  var pres=(S().presences&&S().presences[classe+'|'+date])||{};
+  return window.enssNormalizePresenceRecord?window.enssNormalizePresenceRecord(pres[st.nisu],pres[st.nisu+'_sove']):{present:(pres[st.nisu]||'P')!=='A'};
+ }
+ function counts(classe,date,useDom){
+  var f=0,g=0,students=(typeof window.getStudentsByClasse==='function'?window.getStudentsByClasse(classe):[])||[];
+  students.forEach(function(st){var r=recFrom(classe,date,st,useDom);if(r&&r.present){if(isFille(st))f++;else g++;}});
+  return {f:f,g:g,n:students.length};
+ }
+ function quickStore(){var s=S();s.cantine=s.cantine||{};s.cantine.quickPresences=s.cantine.quickPresences||{};return s.cantine.quickPresences;}
+ function apply(date){
+  var t=window.__ENSS_V108_TEST__;
+  try{if(t&&typeof t.applyQuick==='function'){t.applyQuick(date);return;}}catch(e){console.warn('V179 applyQuick',e);}
+  try{if(typeof window.saveState==='function')window.saveState();}catch(e){}
+ }
+ function overwrite(classe,date,useDom){
+  if(!S()||!validDate(date)||!canWrite())return;
+  var c=counts(classe,date,useDom);if(!c.n)return;
+  var st=quickStore(),q=st[date]||(st[date]={});
+  delete q.__manual;q[classe]={f:c.f,g:c.g};
+  apply(date);
+ }
+ function fillMissing(date,classes){
+  if(!S()||!validDate(date)||date>today()||weekend(date)||!canWrite())return;
+  var st=quickStore(),q=st[date],changed=false;
+  classes.forEach(function(cl){
+   var cur=q&&q[cl];if(cur&&((parseInt(cur.f,10)||0)+(parseInt(cur.g,10)||0))>0)return;
+   var c=counts(cl,date,false);if(!c.n||(c.f+c.g)===0)return;
+   q=q||(st[date]={});q[cl]={f:c.f,g:c.g};changed=true;
+  });
+  if(changed)apply(date);
+ }
+ function subjectMode(classe){try{return typeof window.isSecondaryClass==='function'&&window.isSecondaryClass(classe)&&typeof window.isTeacherRole==='function'&&window.isTeacherRole(window.getRole());}catch(e){return false;}}
+ function presDate(){var d=document.getElementById('presDate');return d&&d.value?d.value:today();}
+ function presClasse(){var s=document.getElementById('presClasseSelect');return s?s.value:'';}
+ var oAppel=window.renderPresenceAppel;
+ window.renderPresenceAppel=function(classe,date){
+  var r=typeof oAppel==='function'?oAppel.apply(this,arguments):undefined;
+  try{if(!subjectMode(classe))fillMissing(date,[classe]);}catch(e){}
+  return r;
+ };
+ var oAll=window.renderPresenceAllClasses;
+ window.renderPresenceAllClasses=function(date){
+  var r=typeof oAll==='function'?oAll.apply(this,arguments):undefined;
+  try{fillMissing(date,accessible());}catch(e){}
+  return r;
+ };
+ var oSave=window.savePresences;
+ window.savePresences=function(classe,date){
+  var sm=subjectMode(classe);
+  var r=typeof oSave==='function'?oSave.apply(this,arguments):undefined;
+  try{if(!sm)overwrite(classe,date,false);}catch(e){console.warn('V179 save',e);}
+  return r;
+ };
+ var oSetAll=window.setAllPresence;
+ window.setAllPresence=function(classe,date,value){
+  var r=typeof oSetAll==='function'?oSetAll.apply(this,arguments):undefined;
+  try{if(!subjectMode(classe))schedule(classe,date);}catch(e){}
+  return r;
+ };
+ var oCant=window.loadCantinePresences;
+ window.loadCantinePresences=function(){
+  try{var inp=document.getElementById('cantinePresDate');var d=(inp&&inp.value)||today();fillMissing(d,accessible());}catch(e){}
+  return typeof oCant==='function'?oCant.apply(this,arguments):undefined;
+ };
+ var tm=null;
+ function schedule(classe,date){
+  clearTimeout(tm);
+  tm=setTimeout(function(){try{overwrite(classe,date,true);}catch(e){console.warn('V179 live',e);}},500);
+ }
+ document.addEventListener('change',function(ev){
+  var el=ev.target;if(!el||!el.id||el.id.indexOf('pres_')!==0)return;
+  var host=document.getElementById('presAppel');if(!host||!host.contains(el))return;
+  var date=presDate(),sel=presClasse();
+  var m=/^pres_(.+?)__(.+)_[PARS]$/.exec(el.id);if(!m)return;
+  var classes=Array.isArray(window.ALL_CLASSES)?window.ALL_CLASSES:[];
+  var classe=sel||classes.find(function(c){return String(c).replace(/[^A-Za-z0-9]/g,'_')===m[1];});
+  if(!classe||subjectMode(classe))return;
+  schedule(classe,date);
+ },true);
+})();
+</script>
+<script>
+/* ENSS V180 — Boutons "Fèy blanch" / "Enprime lis ak nòt" nan Sezi Nòt pa matyè (klas). */
+(function(){
+ 'use strict';
+ function decorate(){
+  var box=document.getElementById('classeNotesContent');
+  if(box&&box.querySelector('.classe-note-input')&&!box.querySelector('#enssSeziPrintBar')){
+   var bar=document.createElement('div');bar.id='enssSeziPrintBar';bar.style.cssText='margin-top:.4rem;display:flex;gap:.3rem;flex-wrap:wrap';
+   bar.innerHTML='<button type="button" class="btn btn-primary" data-k="notes" style="padding:.15rem .5rem;font-size:.7rem">🖨 Enprime lis ak nòt</button><button type="button" class="btn btn-secondary" data-k="blank" style="padding:.15rem .5rem;font-size:.7rem">🖨 Fèy blanch</button>';
+   bar.onclick=function(e){var b=e.target.closest('button[data-k]');if(!b)return;var c=typeof window.enssCurrentSezi==='function'?window.enssCurrentSezi():null;if(!c||!c.classe||!c.matiere){alert('Chwazi yon klas ak yon matyè.');return;}window.enssPrintSeziSheet(c.classe,c.controle,c.matiere,b.getAttribute('data-k')==='blank');};
+   box.appendChild(bar);
+  }
+ }
+ var tm=null;function sch(){clearTimeout(tm);tm=setTimeout(decorate,120);}
+ function watch(){var el=document.getElementById('classeNotesContent');if(el&&!el.__v180){el.__v180=1;new MutationObserver(sch).observe(el,{childList:true});}sch();}
+ var nav=window.navigateTo;
+ if(typeof nav==='function'&&!nav.__v180)window.navigateTo=(function(o){var w=function(){var r=o.apply(this,arguments);setTimeout(watch,400);return r;};w.__v180=true;return w;})(nav);
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(watch,1200);});
+ if(document.readyState!=='loading')setTimeout(watch,900);
 })();
 </script>
 </body>
