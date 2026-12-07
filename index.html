@@ -16213,6 +16213,7 @@ if(localYear) merged.anneeCourante=localYear;
             STATE.currentPage = 'accueil';
             STATE.parametres.autoLogin = false;
             localStorage.removeItem('ENSS_LOGIN');
+            try { localStorage.removeItem('ENSS_SESSION_V183'); } catch (e) {}
             saveState();
             try { centralSignOut(); } catch (e) {}
             pageHistory = [];
@@ -16646,9 +16647,14 @@ if(localYear) merged.anneeCourante=localYear;
                 // te rete nan localStorage. Apre rafrechi oswa reouvèti, mande moun nan
                 // antre modpas pwofil li ankò. Sesyon Supabase rete jere pa Supabase Auth.
                 // Sa pa efase ni modifye kont, nòt, prezans, oswa lòt done lekòl la.
-                try { localStorage.removeItem('ENSS_LOGIN'); } catch (e) {}
-                STATE.utilisateur = null;
-                STATE.currentPage = 'accueil';
+                var __enssRestored = false;
+                try {
+                    var __s = JSON.parse(localStorage.getItem('ENSS_SESSION_V183') || 'null');
+                    if (__s && __s.profil && (Date.now() - Number(__s.t || 0)) < 43200000 && STATE.securite && (STATE.securite.users || []).some(function(u){ return u && u.profil === __s.profil; })) {
+                        STATE.utilisateur = __s.profil; STATE.currentPage = __s.page || 'accueil'; __enssRestored = true;
+                    }
+                } catch (e) {}
+                if (!__enssRestored) { try { localStorage.removeItem('ENSS_LOGIN'); localStorage.removeItem('ENSS_SESSION_V183'); } catch (e) {} STATE.utilisateur = null; STATE.currentPage = 'accueil'; }
                 directionAuthSession = false;
                 saveState();
 
@@ -19965,13 +19971,13 @@ if(localYear) merged.anneeCourante=localYear;
   /* ---------- Global export/print guard for non-authorized profiles ---------- */
   function hideUnauthorizedExports(){
     var ok=grant('exportDocuments');
-    if(ok)return;
+    if(ok){document.querySelectorAll('[data-enss-hid-exp="1"]').forEach(function(el){el.style.display='';if('disabled' in el)el.disabled=false;el.removeAttribute('data-enss-hid-exp');});return;}
     document.querySelectorAll('[data-enss-always-export="1"]').forEach(function(el){el.style.display='';if('disabled' in el)el.disabled=false;});
     document.querySelectorAll('button,a,input[type="button"],input[type="submit"]').forEach(function(el){
       var tx=norm((el.textContent||el.value||'')+' '+(el.getAttribute('title')||''));
       if(/\\bcsv\\b|pdf|word|imprim|print|telech|download|export/.test(tx)){
         if(el.closest&&el.closest('#modalGeneric')&&el.classList.contains('close-modal'))return;
-        el.style.display='none';
+        el.style.display='none';el.setAttribute('data-enss-hid-exp','1');
         if('disabled' in el)el.disabled=true;
       }
     });
@@ -23222,17 +23228,17 @@ body{background:var(--enss-bg)!important;color:var(--enss-ink)!important;}
  var FOOT='⚖️ Plateforme de l’EFACAP de Sainte-Suzanne et de l’École Nationale de Sainte-Suzanne (ENSS) © 2017–2026 · Développée par Directeur Joseph Mary Charles. Tous droits réservés';
  function build(){
   var menu=document.querySelector('.accueil-menu');if(!menu||document.getElementById('enssSidebar'))return;
-  var groups=[['Navigasyon',[['accueil','🏠','Akeyi'],['dashboard','📊','Tablo bò']]],['Klas & Pedagoji',[['classes','🎓','Klas ak elèv'],['quiz','🧠','Quiz'],['evaluation','📝','Evalyasyon']]],['Direksyon',[['direction','🏛️','Direksyon']]],['Resous',[['library','📚','Bibliyotèk'],['videoLibrary','🎬','Videyo kou']]],['EFACAP',[['efacap','🏫','EFACAP']]],['Administrasyon',[['parametres','⚙️','Paramèt']]]];
+  var groups=[['Navigasyon',[['accueil','🏠','Akeyi'],['dashboard','📊','Tablo bò']]],['Klas & Pedagoji',[['classes','🎓','Klas ak elèv'],['eleves','👩‍🎓','Elèv'],['resultats','📈','Rezilta / Nòt'],['matieres','📘','Matyè'],['preparation','🗒️','Preparasyon'],['devoirs','✏️','Devwa'],['quiz','🧠','Quiz'],['evaluation','📝','Evalyasyon']]],['Tan & Prezans',[['emploi','🗓️','Anplwa di tan'],['presences','✅','Prezans elèv'],['personnelPresences','🕒','Prezans pèsonèl'],['discipline','⚖️','Disiplin']]],['Direksyon & Jesyon',[['direction','🏛️','Direksyon'],['inscription','🧾','Enskripsyon'],['personnel','👥','Pèsonèl'],['finance','💰','Finans'],['cantine','🍲','Kantin'],['cantinePresences','🍽️','Prezans kantin'],['inventaire','📦','Envantè'],['comites','🤝','Komite'],['supervision','🔎','Sipèvizyon'],['contacts','📇','Kontak']]],['Resous',[['library','📚','Bibliyotèk'],['videoLibrary','🎬','Videyo kou']]],['EFACAP',[['efacap','🏫','EFACAP']]],['Administrasyon',[['parametres','⚙️','Paramèt']]]];
   var sb=document.createElement('aside');sb.id='enssSidebar';
   sb.innerHTML='<div id="enssSidebarHead"><strong>ENSS</strong><span>Platfòm jesyon lekòl</span></div><button id="enssSidebarClose">✕</button><nav id="enssSidebarNav"></nav><div id="enssSidebarFoot">'+FOOT+'</div>';
   var nav=sb.querySelector('#enssSidebarNav');
   groups.forEach(function(g){var lab=document.createElement('div');lab.className='enss-nav-group';lab.textContent=g[0];nav.appendChild(lab);
-   g[1].forEach(function(it){var o=menu.querySelector('.menu-item[data-page="'+it[0]+'"]');if(!o)return;var b=document.createElement('button');b.className='enss-nav-item';b.innerHTML='<span>'+it[1]+'</span><span>'+it[2]+'</span>';
-   b.onclick=function(){o.click();document.querySelectorAll('.enss-nav-item').forEach(function(x){x.classList.remove('active')});b.classList.add('active');close();};nav.appendChild(b);});});
+   g[1].forEach(function(it){var b=document.createElement('button');b.className='enss-nav-item';b.setAttribute('data-nav',it[0]);b.innerHTML='<span>'+it[1]+'</span><span>'+it[2]+'</span>';
+    b.onclick=function(){try{navigateTo(it[0]);}catch(e){console.warn(e);}document.querySelectorAll('.enss-nav-item').forEach(function(x){x.classList.remove('active')});b.classList.add('active');close();};nav.appendChild(b);});});
   var back=document.createElement('div');back.id='enssSidebarBackdrop';var tg=document.createElement('button');tg.id='enssSidebarToggle';tg.textContent='☰';
   function open(){sb.classList.add('open');back.classList.add('open');}
   function close(){sb.classList.remove('open');back.classList.remove('open');}
-  tg.onclick=open;sb.querySelector('#enssSidebarClose').onclick=close;back.onclick=close;
+  tg.onclick=function(){if(window.enssSidebarRefresh)enssSidebarRefresh();open();};sb.querySelector('#enssSidebarClose').onclick=close;back.onclick=close;
   document.body.appendChild(sb);document.body.appendChild(back);document.body.appendChild(tg);
   var f=nav.querySelector('.enss-nav-item');if(f)f.classList.add('active');
  }
@@ -24103,7 +24109,7 @@ function deferredRefresh(u){
 }
 function kickStudent(msg){
  try{window.STATE.utilisateur=null;window.STATE.currentPage='accueil';}catch(e){}
- try{localStorage.removeItem('ENSS_LOGIN');}catch(e){}clearSession();
+ try{localStorage.removeItem('ENSS_LOGIN');localStorage.removeItem('ENSS_SESSION_V183');}catch(e){}clearSession();
  try{if(typeof window.renderAccueilMenu==='function')window.renderAccueilMenu();}catch(e){}
  try{if(typeof window.renderAccueil==='function')window.renderAccueil();}catch(e){}
  try{if(typeof window.navigateTo==='function')window.navigateTo('accueil',false);}catch(e){}
@@ -25918,6 +25924,50 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  document.addEventListener('DOMContentLoaded',all);all();
 })();
 </script>
+<script id="enss-v182-access">
+/* V182: admin + Joseph Mary Charles wè tout bouton (PDF/Word/Imprimer…) ak tout meni; lòt profil yo swiv otorizasyon yo */
+(function(){
+ 'use strict';
+ if(window.__ENSS_V182)return;window.__ENSS_V182=1;
+ function priv(){try{return isLoggedIn()&&(isPrivilegedModifier()||isAdminUser());}catch(e){return false;}}
+ var oc=window.canPrintOrExport;
+ if(typeof oc==='function')window.canPrintOrExport=function(p){return priv()?true:oc.call(this,p);};
+ window.enssRestoreExports=function(){if(!priv())return;document.querySelectorAll('[data-enss-hid-exp="1"]').forEach(function(el){el.style.display='';if('disabled' in el)el.disabled=false;el.removeAttribute('data-enss-hid-exp');});};
+ var ALWAYS={accueil:1,dashboard:1,classes:1,direction:1,parametres:1};
+ window.enssSidebarRefresh=function(){var nav=document.getElementById('enssSidebarNav');if(!nav)return;var p=priv(),lab=null,n=0;
+  Array.prototype.forEach.call(nav.children,function(el){
+   if(el.classList.contains('enss-nav-group')){if(lab)lab.style.display=n?'':'none';lab=el;n=0;return;}
+   var pg=el.getAttribute('data-nav'),ok=p||!!ALWAYS[pg];if(!ok){try{ok=!!hasAccess(pg);}catch(e){}}
+   el.style.display=ok?'':'none';if(ok)n++;});
+  if(lab)lab.style.display=n?'':'none';};
+ var nt=window.navigateTo;
+ if(typeof nt==='function')window.navigateTo=function(){var r=nt.apply(this,arguments);try{enssSidebarRefresh();enssRestoreExports();}catch(e){}return r;};
+ var rf=window.renderFinance;
+ if(typeof rf==='function')window.renderFinance=function(){var r=rf.apply(this,arguments);try{enssRestoreExports();}catch(e){}return r;};
+ [500,1800,4000].forEach(function(ms){setTimeout(function(){try{enssSidebarRefresh();enssRestoreExports();}catch(e){}},ms);});
+})();
+</script>
+<style id="enss-v183-css">html,body{overscroll-behavior-y:contain;}</style>
+<script id="enss-v183-session">
+/* V183: Refresh pa dekonekte ankò. Se sèlman bouton Dekonekte (oswa 12 èdtan san aktivite) ki fèmen sesyon an */
+(function(){
+ 'use strict';
+ if(window.__ENSS_V183)return;window.__ENSS_V183=1;
+ var K='ENSS_SESSION_V183',last=0;
+ window.enssSessionSave=function(force){
+  try{if(!window.STATE||!STATE.utilisateur){return;}
+   var n=Date.now();if(!force&&n-last<15000)return;last=n;
+   localStorage.setItem(K,JSON.stringify({profil:STATE.utilisateur,page:(typeof currentPage==='string'?currentPage:'accueil'),t:n}));}catch(e){}
+ };
+ ['click','keyup','touchend'].forEach(function(ev){document.addEventListener(ev,function(){enssSessionSave();},true);});
+ document.addEventListener('visibilitychange',function(){enssSessionSave(true);});
+ window.addEventListener('pagehide',function(){enssSessionSave(true);});
+ var nt=window.navigateTo;if(typeof nt==='function')window.navigateTo=function(){var r=nt.apply(this,arguments);enssSessionSave(true);return r;};
+ var lo=window.logout;
+ if(typeof lo==='function')window.logout=function(){var r=lo.apply(this,arguments);try{if(!STATE.utilisateur){localStorage.removeItem(K);last=0;}}catch(e){}return r;};
+ setTimeout(function(){enssSessionSave(true);},1500);
+})();
+</script>
 <script id="enss-v180-final-guards">
 /* V180: lekti santral san repetisyon, bouton Konekte san doub-klik, konfigirasyon Supabase konsève */
 (function(){
@@ -25943,7 +25993,7 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
   };
  }
  /* Bouton Konekte: yon sèl koneksyon alafwa + debloke otomatik apre 25 s */
- function unlock(){var b=document.getElementById('inlineLoginButton');if(b){b.disabled=false;b.textContent='🔐 Konekte';}var p=document.getElementById('inlineLoginProgress');if(p&&p.style.display!=='none')setTimeout(function(){p.style.display='none';},1500);}
+ function unlock(){try{window.enssSessionSave&&enssSessionSave();window.enssSidebarRefresh&&enssSidebarRefresh();window.enssRestoreExports&&enssRestoreExports();}catch(e){}var b=document.getElementById('inlineLoginButton');if(b){b.disabled=false;b.textContent='🔐 Konekte';}var p=document.getElementById('inlineLoginProgress');if(p&&p.style.display!=='none')setTimeout(function(){p.style.display='none';},1500);}
  function lock(name,ms,pre){
   var f=window[name];if(typeof f!=='function'||f.__lock)return;var busy=null;
   var w=function(){
