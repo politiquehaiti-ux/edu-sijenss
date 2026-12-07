@@ -4,38 +4,44 @@
 <link rel="preconnect" href="https://qxwzrkpzlibuxorimwon.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://qxwzrkpzlibuxorimwon.supabase.co">
 <script>
-/* ENSS V170 — fluidité mobile */
+/* ENSS V180 — PERF CORE: yon sèl revèy pataje (ranplase tout setInterval ki ralanti), MutationObserver regwoupe, pwoteksyon kont elèv */
 (function(){
- var mob=false;try{mob=(window.matchMedia&&matchMedia('(max-width:1024px)').matches)||/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent||'');}catch(e){}
- if(!mob)return;
- var NI=window.setInterval;
+ if(window.__ENSS_PERF_CORE)return;window.__ENSS_PERF_CORE=1;
+ var NI=window.setInterval,NC=window.clearInterval,NM=window.MutationObserver;
+ var hub=[],hubOn=false,dirty=true,seq=0;
+ function mark(){dirty=true;}
+ ['click','input','change','keyup','touchend','hashchange','popstate','visibilitychange'].forEach(function(ev){document.addEventListener(ev,mark,true);});
+ function tick(){if(document.hidden||!dirty)return;dirty=false;hub.slice().forEach(function(h){if(h.dead)return;try{h.fn.apply(window,h.args);}catch(e){console.error(e);}});}
+ function start(){if(hubOn)return;hubOn=true;NI.call(window,tick,2500);}
  window.setInterval=function(fn,d){
-  if(typeof fn==='function'&&d<3000){var src='';try{src=Function.prototype.toString.call(fn);}catch(e){}
-   if(!/quizSession|evalSession|Timer|countdown|remaining|Remaining/i.test(src)){
-    var args=[].slice.call(arguments,2);
-    var w=function(){if(document.hidden)return;return fn.apply(this,args);};
-    return NI.call(window,w,Math.max(d*2.5,3000));
-   }}
-  return NI.apply(window,arguments);
+  if(typeof fn!=='function'||!(d<15000))return NI.apply(window,arguments);
+  var src='';try{src=Function.prototype.toString.call(fn);}catch(e){}
+  if(/quizSession|evalSession|Timer|countdown|remaining|Remaining/i.test(src))return NI.apply(window,arguments);
+  var h={fn:fn,args:[].slice.call(arguments,2),id:-(++seq)};hub.push(h);dirty=true;start();return h.id;
  };
- var NM=window.MutationObserver;if(!NM)return;
- window.MutationObserver=function(cb){
-  var pending=[],timer=null,self=this;
-  var mo=new NM(function(recs){
-   pending.push.apply(pending,recs);if(pending.length>400)pending=pending.slice(-400);
-   if(timer)return;
-   timer=setTimeout(function(){timer=null;var r=pending;pending=[];try{cb.call(self,r,self);}catch(e){console.error(e);}},140);
-  });
-  this.observe=function(n,o){return mo.observe(n,o);};
-  this.disconnect=function(){mo.disconnect();clearTimeout(timer);timer=null;pending=[];};
-  this.takeRecords=function(){var r=pending.concat(mo.takeRecords());pending=[];return r;};
- };
- window.MutationObserver.prototype=NM.prototype;
+ window.clearInterval=function(id){if(typeof id==='number'&&id<0){hub.forEach(function(h){if(h.id===id)h.dead=true;});hub=hub.filter(function(h){return !h.dead;});return;}return NC.call(window,id);};
+ if(NM){
+  window.MutationObserver=function(cb){
+   var pending=[],timer=null,self=this,waiting=false;
+   function run(){timer=null;if(document.hidden){waiting=true;return;}var r=pending;pending=[];try{cb.call(self,r,self);}catch(e){console.error(e);}}
+   document.addEventListener('visibilitychange',function(){if(!document.hidden&&waiting){waiting=false;run();}});
+   var mo=new NM(function(recs){pending.push.apply(pending,recs);if(pending.length>200)pending=pending.slice(-200);if(timer)return;timer=setTimeout(run,300);});
+   this.observe=function(n,o){return mo.observe(n,o);};
+   this.disconnect=function(){mo.disconnect();clearTimeout(timer);timer=null;pending=[];};
+   this.takeRecords=function(){var r=pending.concat(mo.takeRecords());pending=[];return r;};
+  };
+  window.MutationObserver.prototype=NM.prototype;
+ }
+ /* Kont elèv yo: rekreye sèlman si idantite elèv yo chanje */
+ window.enssStudentSigChanged=function(){try{var S=window.STATE;if(!S||!Array.isArray(S.students))return false;
+  var sig=S.students.length+'|'+S.students.map(function(s){return s?[s.nisu,s._enssStudentId,s.nom,s.prenom,s.classe,s.niveau].join('~'):'';}).join('|')+'#'+(S.securite&&S.securite.users?S.securite.users.length:0);
+  if(sig===window.__enssSSig)return false;window.__enssSSig=sig;return true;}catch(e){return true;}};
 })();
 </script>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com https://*.supabase.co https://raw.githubusercontent.com https://*.github.io https://github.com">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-<title>ENSS V166 — Antèt ofisyèl konplè — ENSS — SIJENSS</title>
+<title>ENSS V180 — Sync optimisé — ENSS — SIJENSS</title>
 <style>
         /* ===== RESET & BASE (PA TOUCHE) ===== */
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -3411,7 +3417,6 @@ Masquer les notes des élèves (affiche "***" à la place des valeurs numérique
 
         async function centralPullState(allowMerge, deferRender){
             if(ENSS_CENTRAL.syncing) return false;
-            ENSS_CENTRAL.syncing=true; /* V181: yon sèl operasyon santral alafwa (lekti + ekriti) depi premye segonn lan */
             try{
                 var client=ensureCentralClient(); if(!client) return false;
                 // Fail closed: never read school data without a valid Supabase identity and active school membership.
@@ -3422,10 +3427,8 @@ Masquer les notes des élèves (affiche "***" à la place des valeurs numérique
                     return false;
                 }
                 var c=getCentralConfig();
-                var __memFresh = ENSS_CENTRAL._memberOkAt && (Date.now() - ENSS_CENTRAL._memberOkAt < 300000) && ENSS_CENTRAL._memberUser === session.user.id && ENSS_CENTRAL._memberSchool === c.schoolId;
-                var membership = __memFresh ? { data: true, error: null } : await centralAwaitWithTimeout(client.rpc('is_school_member',{p_school_id:c.schoolId}),'Verifikasyon otorizasyon lekòl',15000);
+                var membership=await centralAwaitWithTimeout(enssMemberCached(client,c.schoolId),'Verifikasyon otorizasyon lekòl',15000);
                 if(membership.error) throw membership.error;
-                if(membership.data===true){ ENSS_CENTRAL._memberOkAt = Date.now(); ENSS_CENTRAL._memberUser = session.user.id; ENSS_CENTRAL._memberSchool = c.schoolId; }
                 if(membership.data!==true){
                     ENSS_CENTRAL.ready=false;
                     centralStatus('Aksè refize: kont Supabase sa a pa yon manm aktif lekòl ENSS. Done lokal yo pa efase.',false);
@@ -3561,15 +3564,6 @@ if(localYear) merged.anneeCourante=localYear;
                 // Pa janm li ENSS_CENTRAL.session.user dirèkteman apre demann async;
                 // itilize ID verifye a epi kanpe pwòp si sesyon an te fèmen antretan.
                 if(!syncUserId) throw new Error('Pa gen ID itilizatè nan sesyon Supabase la. Rekonekte anvan senkronizasyon.');
-                var __rc = await centralAwaitWithTimeout(client.from(ENSS_CENTRAL_TABLE).select('revision,updated_at').eq('school_id',c.schoolId).maybeSingle(),'Verifikasyon revizyon anvan ekriti',15000);
-                if(__rc.error) throw __rc.error;
-                if(__rc.data && current.data && current.data.revision!=null && __rc.data.revision!=null && String(__rc.data.revision)!==String(current.data.revision)){
-                    setCentralPending(true);
-                    centralStatus('Yon lòt aparèy fenk sove chanjman. Fizyon an ap rekòmanse pou pa ekrase anyen.', null);
-                    if(ENSS_CENTRAL.timer) clearTimeout(ENSS_CENTRAL.timer);
-                    ENSS_CENTRAL.timer=setTimeout(function(){ ENSS_CENTRAL.timer=null; centralPushState(force); },1500);
-                    return false;
-                }
                 var payload={school_id:c.schoolId,state:mergedState,schema_version:Math.max(ENSS_DATA_SCHEMA,Number(current.data&&current.data.schema_version||0)),updated_at:new Date().toISOString(),updated_by:syncUserId};
                 var r=await centralAwaitWithTimeout(client.from(ENSS_CENTRAL_TABLE).upsert(payload,{onConflict:'school_id'}).select('school_id,updated_at,revision').single(),'Ekriti done nan baz santral la',20000);
                 if(r.error) throw r.error;
@@ -3689,16 +3683,6 @@ if(localYear) merged.anneeCourante=localYear;
                 return ok;
             }catch(e){alert('Migration echwe: '+(e.message||e));return false;}
         }
-        var ENSS_PULL_INFLIGHT = null, ENSS_PULL_LAST = 0;
-        function centralWhenIdle() {
-            return new Promise(function(res) { var n = 0; (function chk() { if (!ENSS_CENTRAL.syncing || n++ > 50) return res(); setTimeout(chk, 400); })(); });
-        }
-        function centralPullThrottled(force) {
-            if (ENSS_PULL_INFLIGHT) return ENSS_PULL_INFLIGHT;
-            if (!force && Date.now() - ENSS_PULL_LAST < 30000) return Promise.resolve(true);
-            ENSS_PULL_INFLIGHT = centralWhenIdle().then(function() { return centralPullForAll(); }).catch(function() { return false; }).then(function(ok) { ENSS_PULL_INFLIGHT = null; ENSS_PULL_LAST = Date.now(); return ok; });
-            return ENSS_PULL_INFLIGHT;
-        }
         async function centralPullForAll(){
             var ok=await centralPullState(true);
             if(ok) spawnHearts();
@@ -3723,7 +3707,7 @@ if(localYear) merged.anneeCourante=localYear;
                         if(ENSS_CENTRAL_REALTIME_PULL_TIMER) clearTimeout(ENSS_CENTRAL_REALTIME_PULL_TIMER);
                         ENSS_CENTRAL_REALTIME_PULL_TIMER=setTimeout(function(){
                             ENSS_CENTRAL_REALTIME_PULL_TIMER=null;
-                            if(ENSS_CENTRAL.session) centralPullThrottled(true);
+                            if(ENSS_CENTRAL.session && !ENSS_CENTRAL.syncing) centralPullForAll(true);
                         },2500);
                     })
                     .subscribe(function(status){
@@ -3768,8 +3752,8 @@ if(localYear) merged.anneeCourante=localYear;
                 }
             },1200);
         });
-        document.addEventListener('visibilitychange',function(){ if(!document.hidden && ENSS_CENTRAL.session) centralPullThrottled(false); });
-        setInterval(function(){ if(ENSS_CENTRAL.session && !document.hidden) centralPullThrottled(false); },2700000); // V147: sekou 45 min; Realtime + visibilitychange rete prensipal yo.
+        document.addEventListener('visibilitychange',function(){ if(!document.hidden && ENSS_CENTRAL.session) centralPullForAll(); });
+        setInterval(function(){ if(ENSS_CENTRAL.session && !document.hidden && !ENSS_CENTRAL.syncing) centralPullForAll(); },2700000); // V147: sekou 45 min; Realtime + visibilitychange rete prensipal yo.
         function loadState() {
             ensureCustomClasses();
             try {
@@ -3893,41 +3877,15 @@ if(localYear) merged.anneeCourante=localYear;
             return false;
         }
 
-        var __enssStuSig = null;
-        function enssStudentIdentitySig() {
-            var st = STATE && STATE.students;
-            if (!Array.isArray(st)) return '';
-            var users = (STATE.securite && Array.isArray(STATE.securite.users)) ? STATE.securite.users : [];
-            var h = 5381, n = 0, i, s, str, j;
-            for (i = 0; i < st.length; i++) {
-                s = st[i]; if (!s) continue;
-                str = (s._enssStudentId || '') + '|' + (s.nisu || '') + '|' + (s.classe || '') + '|' + (s._YEAR || '') + '|' + (s.nom || '') + '|' + (s.prenom || '');
-                for (j = 0; j < str.length; j++) h = ((h << 5) + h + str.charCodeAt(j)) | 0;
-                n++;
-            }
-            var ue = 0;
-            for (i = 0; i < users.length; i++) if (users[i] && users[i].role === 'eleve') ue++;
-            return n + ':' + ue + ':' + users.length + ':' + h;
-        }
-        function enssSyncStudentAccountsIfChanged() {
-            var sig = enssStudentIdentitySig();
-            if (sig === __enssStuSig) return;
-            syncStudentAccounts();
-            __enssStuSig = enssStudentIdentitySig();
-        }
         function saveState() {
             try {
-                // Kont elèv yo rekreye sèlman lè idantite elèv yo (NISU, non, klas, ane) chanje.
-                try { enssSyncStudentAccountsIfChanged(); } catch (studentSyncError) { console.warn('Student profile sync:', studentSyncError); }
+                // Mete ajou lyen kont elèv yo anvan chak sove: NISU/modpas/non/class pwofil la swiv dosye elèv la.
+                try { if (window.enssStudentSigChanged && window.enssStudentSigChanged()) syncStudentAccounts(); } catch (studentSyncError) { console.warn('Student profile sync:', studentSyncError); }
+                var raw0 = JSON.stringify(STATE);
+                if (raw0 === window.__enssLastSaved) return;
                 markStateVersion();
                 var raw = JSON.stringify(STATE);
-                // Pa ekri ankò si kontni a idantik ak sa ki deja nan depo lokal la.
-                var __prevRaw = null;
-                try { __prevRaw = localStorage.getItem(ENSS_STATE_KEY); } catch (readPrevErr) {}
-                if (__prevRaw === raw) {
-                    if (ENSS_CENTRAL_PENDING) scheduleCentralPush();
-                    return;
-                }
+                window.__enssLastSaved = raw;
                 // Une copie de secours précède toujours l'écriture principale.
                 saveStateBackup(raw);
                 localStorage.setItem(ENSS_STATE_KEY, raw);
@@ -5821,7 +5779,7 @@ if(localYear) merged.anneeCourante=localYear;
             w.document.open();w.document.write(efacapOfficialDocument(v.title,v.content));w.document.close();w.focus();setTimeout(function(){w.print();},400);
         }
         function efacapWordTemplate(){
-            var v=efacapCurrentTemplate(),blob=new Blob(['\\ufeff'+efacapOfficialDocument(v.title,v.content)],{type:'application/msword'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+            var v=efacapCurrentTemplate(),blob=new Blob(['\ufeff'+efacapOfficialDocument(v.title,v.content)],{type:'application/msword'}),url=URL.createObjectURL(blob),a=document.createElement('a');
             a.href=url;a.download=(v.title||'Dokiman_EFACAP').replace(/[^a-z0-9_-]+/gi,'_')+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);
         }
 
@@ -11856,7 +11814,7 @@ if(localYear) merged.anneeCourante=localYear;
             if (!canPrintOrExport('devoirs')) return requireLogin('telechaje fiche devwa', 'devoirs');
             var rec = getCurrentDevoirHebdoRecord();
             if (!rec) { alert('Anrejistre fich la anvan telechaje li.'); return; }
-            var blob = new Blob(['\\ufeff'+buildDevoirHebdoPrintHtml(rec)], {type:'application/msword'});
+            var blob = new Blob(['\ufeff'+buildDevoirHebdoPrintHtml(rec)], {type:'application/msword'});
             var url = URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='fiche_devoirs_'+String(rec.classe||'classe').replace(/\\s+/g,'_')+'_'+String(rec.lundi||'').replace(/-/g,'')+'.doc'; a.click(); URL.revokeObjectURL(url);
         }
 
@@ -13195,7 +13153,7 @@ if(localYear) merged.anneeCourante=localYear;
         function exportBudgetENSSWord(){
             if(!canPrintOrExport('finance'))return requireLogin('exporter ce budget en Word','finance'); ensureBudgetENSS();
             var data=STATE.finance.budgetEcole||[], html='<html><head><meta charset="utf-8"><title>Budget ENSS 2026-2027</title><style>body{font-family:Arial,sans-serif;font-size:10pt}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:5px}th{background:#eee}</style></head><body>'+officialBudgetHtml(data,'word')+'</body></html>';
-            var blob=new Blob(['\\ufeff',html],{type:'application/msword'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Budget_ENSS_2026-2027.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+            var blob=new Blob(['\ufeff',html],{type:'application/msword'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Budget_ENSS_2026-2027.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
         }
         function exportBudgetENSSToCSV(){
             if(!canPrintOrExport('finance'))return requireLogin('exporter ce budget','finance'); ensureBudgetENSS(); var data=STATE.finance.budgetEcole||[];
@@ -13253,7 +13211,7 @@ if(localYear) merged.anneeCourante=localYear;
 
         function renderFraisDepenses(){
             var deps=ensureFraisDepensesState();
-            var totals={Inscription:0,'Scolarité':0,Cantine:'0','Gratuité':0};
+            var totals={Inscription:0,'Scolarité':0,Cantine:0,'Gratuité':0};
             deps.forEach(function(d){var r=d.rubrique||'Inscription'; if(totals[r]===undefined)totals[r]=0; totals[r]+=Number(d.montant||0);});
             var wrap=document.getElementById('fraisDepenseTotals');
             if(wrap){wrap.innerHTML=['Inscription','Scolarité','Cantine','Gratuité'].map(function(r){return '<div class="fee-expense-card"><div class="fee-expense-name">Dépenses '+r+'</div><div style="font-size:.92rem;font-weight:900;">'+Number(totals[r]||0).toLocaleString('fr-FR')+' HTG</div></div>';}).join('');}
@@ -20063,7 +20021,7 @@ if(localYear) merged.anneeCourante=localYear;
   };
   window.downloadRapportExecutionBudgetaireCSV=function(){
     if(!window.canPrintOrExport('finance')){showAccessNotice('🔒 Otorizasyon obligatwa pou telechaje rapò a.','rapport-csv');return false;}
-    var blob=new Blob(['\\ufeff',String(window.ENSS_RAPPORT_EXECUTION_BUDGETAIRE||'')],{type:'text/csv;charset=utf-8;'});
+    var blob=new Blob(['\ufeff',String(window.ENSS_RAPPORT_EXECUTION_BUDGETAIRE||'')],{type:'text/csv;charset=utf-8;'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='01A_RAPPORT_D_EXECUTION_BUDGETAIRE_ENNS.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
   };
 
@@ -24192,26 +24150,6 @@ function tune(){['accueilLoginUser','accueilLoginPass'].forEach(function(id){var
 tune();document.addEventListener('DOMContentLoaded',tune);
 })();
 </script>
-<script id="enss-v181-login-lock">
-/* ENSS V181 — Pwoteksyon kont klik repete sou KONEKSYON pou TOUT pwofil (elèv, anseyan, sekretè, admin). */
-(function(){
- 'use strict';
- var base=window.inlineLogin;
- if(typeof base!=='function'||base.__v181)return;
- var busy=false,lastEnd=0;
- function btn(){return document.getElementById('inlineLoginButton');}
- var guarded=async function(){
-  if(busy||(Date.now()-lastEnd)<700)return;
-  busy=true;
-  var b=btn();if(b){b.setAttribute('aria-busy','true');}
-  try{return await base.apply(this,arguments);}
-  catch(e){console.error('ENSS V181 login',e);throw e;}
-  finally{busy=false;lastEnd=Date.now();var bb=btn();if(bb)bb.removeAttribute('aria-busy');}
- };
- guarded.__v181=true;
- window.inlineLogin=guarded;
-})();
-</script>
 <script id="enss-v158-personnel-clean">
 /* V158: (1) Netwaye doublon Pèsonèl yo (kat dosye espesyal yo te rekreye ak ID o aza chak fwa) ;
          (2) Retire Pierre Yvane (« Pierre Ivan ») soti nan ane 2026-2027 ak ane apre yo, men kite l nan ane avan yo. */
@@ -25835,6 +25773,200 @@ var oldNav=window.navigateTo;if(typeof oldNav==='function')window.navigateTo=fun
  if(typeof nav==='function'&&!nav.__v180)window.navigateTo=(function(o){var w=function(){var r=o.apply(this,arguments);setTimeout(watch,400);return r;};w.__v180=true;return w;})(nav);
  document.addEventListener('DOMContentLoaded',function(){setTimeout(watch,1200);});
  if(document.readyState!=='loading')setTimeout(watch,900);
+})();
+</script>
+<script id="enss-v180-finance-report">
+/* V180: Rapò finansye inifye (Frè elèv + Depans pa rubrik + Bidjè detaye) — yon sèl sous done, enprime PDF / Word */
+(function(){
+ 'use strict';
+ if(window.__ENSS_V180_FIN)return;window.__ENSS_V180_FIN=1;
+ var R=[['inscription','Inscription'],['scolarite','Scolarité'],['cantine','Cantine'],['gratuite','Gratuité']];
+ function fmt(n){return Number(n||0).toLocaleString('fr-FR');}
+ function esc(s){return typeof escapeHtml==='function'?escapeHtml(String(s==null?'':s)):String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function build(){
+  var S=STATE||{},F=S.finance||{};if(typeof ensureBudgetENSS==='function')ensureBudgetENSS();
+  var t=getFraisTotals(getStudents());
+  var rows=R.map(function(r){var k=r[0],p=t.prevision[k],c=t.perception[k],d=t.depenses[k];return '<tr><td>'+r[1]+'</td><td class="n">'+fmt(p)+'</td><td class="n">'+fmt(c)+'</td><td class="n">'+fmt(p-c)+'</td><td class="n">'+fmt(d)+'</td><td class="n"><b>'+fmt(c-d)+'</b></td></tr>';}).join('');
+  rows+='<tr class="tt"><td>TOTAL</td><td class="n">'+fmt(t.prevision.total)+'</td><td class="n">'+fmt(t.perception.total)+'</td><td class="n">'+fmt(t.prevision.total-t.perception.total)+'</td><td class="n">'+fmt(t.depenses.total)+'</td><td class="n">'+fmt(t.perception.total-t.depenses.total)+'</td></tr>';
+  var deps=(F.fraisDepenses||[]).slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});
+  var drows=deps.length?deps.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.date)+'</td><td>'+esc(d.rubrique)+'</td><td class="l">'+esc(d.description)+'</td><td class="n">'+fmt(d.montant)+'</td></tr>';}).join(''):'<tr><td colspan="5">Aucune dépense enregistrée.</td></tr>';
+  var secs={};(F.budgetEcole||[]).forEach(function(r){var s=r.section||'Autres';secs[s]=secs[s]||{p:0,r:0};secs[s].p+=Number(r.prevision||0);secs[s].r+=Number(r.reel||0);});
+  var tp=0,tr=0,brows=Object.keys(secs).map(function(s){var o=secs[s];tp+=o.p;tr+=o.r;return '<tr><td class="l">'+esc(s)+'</td><td class="n">'+fmt(o.p)+'</td><td class="n">'+fmt(o.r)+'</td><td class="n">'+fmt(o.p-o.r)+'</td><td class="n">'+(o.p?(o.r*100/o.p).toFixed(1):'0.0')+' %</td></tr>';}).join('');
+  brows+='<tr class="tt"><td class="l">TOTAL BUDGET</td><td class="n">'+fmt(tp)+'</td><td class="n">'+fmt(tr)+'</td><td class="n">'+fmt(tp-tr)+'</td><td class="n">'+(tp?(tr*100/tp).toFixed(1):'0.0')+' %</td></tr>';
+  var P=S.parametres||{},sig=P.directorSignature||'',seal=P.schoolSeal||'';
+  var head=typeof buildOfficialHeaderHtml==='function'?buildOfficialHeaderHtml():'<h2>École Nationale de Sainte-Suzanne</h2>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Rapport financier ENSS</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;font-size:11px;color:#111}h2{text-align:center;font-size:15px;margin:10px 0 4px}h3{font-size:12px;margin:14px 0 4px;border-bottom:2px solid #1e3a5f;color:#1e3a5f}table{width:100%;border-collapse:collapse;margin:4px 0}th,td{border:1px solid #444;padding:4px;text-align:center}th{background:#e8edf5}td.n{text-align:right}td.l{text-align:left}tr.tt td{background:#f3f4f6;font-weight:bold}.sg{margin-top:28px;display:flex;justify-content:space-between}.sg div{min-width:200px;text-align:center}.sg img{max-height:50px}</style></head><body>'+head+
+  '<h2>RAPPORT FINANCIER — Année scolaire '+esc(S.anneeCourante||'')+'</h2><p style="text-align:center">Édité le '+new Date().toLocaleDateString('fr-FR')+' (montants en HTG)</p>'+
+  '<h3>1. Frais des élèves par rubrique : prévu, perçu, dépenses, solde</h3><table><thead><tr><th>Rubrique</th><th>Prévu</th><th>Perçu (entrées)</th><th>Reste à percevoir</th><th>Dépenses</th><th>Solde</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<h3>2. Détail des dépenses affectées aux rubriques</h3><table><thead><tr><th>No</th><th>Date</th><th>Rubrique</th><th>Description</th><th>Montant</th></tr></thead><tbody>'+drows+'</tbody></table>'+
+  '<h3>3. Budget détaillé — exécution par section</h3><table><thead><tr><th>Section</th><th>Prévision</th><th>Réel</th><th>Écart</th><th>Taux</th></tr></thead><tbody>'+brows+'</tbody></table>'+
+  '<div class="sg"><div>Comptable<div style="border-bottom:1px solid #333;height:40px"></div></div><div>La Direction'+(seal?'<br><img src="'+seal+'">':'')+(sig?'<br><img src="'+sig+'">':'<div style="border-bottom:1px solid #333;height:40px"></div>')+'</div></div></body></html>';
+ }
+ window.printFinanceReportV180=function(){
+  if(!canPrintOrExport('finance'))return requireLogin('imprimer le rapport financier','finance');
+  var w=window.open('','_blank');if(!w){alert('Autorisez les fenêtres pop-up pour imprimer.');return;}
+  w.document.open();w.document.write(build());w.document.close();setTimeout(function(){try{w.focus();w.print();}catch(e){}},300);
+ };
+ window.exportFinanceReportWordV180=function(){
+  if(!canPrintOrExport('finance'))return requireLogin('exporter le rapport financier','finance');
+  var b=new Blob(['\ufeff',build()],{type:'application/msword'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ENSS_Rapport_financier_'+(STATE.anneeCourante||'')+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+ };
+ function bar(){var h=document.getElementById('financeStats');if(!h||document.getElementById('enssFinReportBar'))return;
+  var d=document.createElement('div');d.id='enssFinReportBar';d.style.cssText='display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0;';
+  d.innerHTML='<button type="button" class="btn btn-primary" onclick="printFinanceReportV180()" style="font-size:.7rem">🖨 Rapport financier complet (PDF / imprimer)</button><button type="button" class="btn" onclick="exportFinanceReportWordV180()" style="font-size:.7rem">📄 Rapport financier (Word)</button>';
+  h.parentNode.insertBefore(d,h);}
+ var orig=window.renderFinance;
+ if(typeof orig==='function')window.renderFinance=function(){var r=orig.apply(this,arguments);try{bar();}catch(e){}return r;};
+})();
+</script>
+<script id="enss-v181-finance-prints">
+/* V181: enprime PDF/Word nan tout Finans (Journal, Frè Élèves, Budget & Plan, Budget détaillé, Rapport Budget + Rapprochement) */
+(function(){
+ 'use strict';
+ if(window.__ENSS_V181)return;window.__ENSS_V181=1;
+ function E(s){s=String(s==null?'':s);return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function N(n){return Number(n||0).toLocaleString('fr-FR');}
+ function $(id){return document.getElementById(id);}
+ function FIN(){STATE.finance=STATE.finance||{transactions:[],frais:{},budget:[]};return STATE.finance;}
+ var CSS='@page{size:A4 {O};margin:12mm}body{font-family:Arial,sans-serif;font-size:11px;color:#111}h2{text-align:center;font-size:15px;margin:10px 0 2px}h3{font-size:12px;margin:12px 0 4px;color:#1e3a5f;border-bottom:2px solid #1e3a5f}p.sub{text-align:center;margin:0 0 6px;color:#444}table{width:100%;border-collapse:collapse;margin:4px 0}th,td{border:1px solid #444;padding:3px 4px;text-align:center}th{background:#e8edf5}td.n{text-align:right}td.l{text-align:left}tr.st td{background:#f3f4f6;font-weight:bold}tr.gt td{background:#dbe4f3;font-weight:bold}tr.sec td{background:#1e3a5f;color:#fff;font-weight:bold;text-align:left}.sg{margin-top:26px;display:flex;justify-content:space-between}.sg div{min-width:200px;text-align:center}.sg img{max-height:50px}tr{page-break-inside:avoid}thead{display:table-header-group}';
+ function doc(title,sub,body,land){
+  var P=STATE.parametres||{},sig=P.directorSignature||'',seal=P.schoolSeal||'';
+  var head=typeof buildOfficialHeaderHtml==='function'?buildOfficialHeaderHtml():'<h2>École Nationale de Sainte-Suzanne</h2>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+E(title)+'</title><style>'+CSS.replace('{O}',land?'landscape':'portrait')+'</style></head><body>'+head+'<h2>'+E(title)+'</h2><p class="sub">'+E(sub||'')+' — Édité le '+new Date().toLocaleDateString('fr-FR')+' (montants en HTG)</p>'+body+
+  '<div class="sg"><div>Comptable / Ordonnateur<div style="border-bottom:1px solid #333;height:40px"></div></div><div>La Direction'+(seal?'<br><img src="'+seal+'">':'')+(sig?'<br><img src="'+sig+'">':'<div style="border-bottom:1px solid #333;height:40px"></div>')+'</div></div></body></html>';
+ }
+ function out(mode,fname,html,what){
+  if(!canPrintOrExport('finance'))return requireLogin(what,'finance');
+  if(mode==='word'){var b=new Blob(['\ufeff',html],{type:'application/msword'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return;}
+  var w=window.open('','_blank');if(!w){alert('Autorisez les fenêtres pop-up pour imprimer.');return;}
+  w.document.open();w.document.write(html);w.document.close();setTimeout(function(){try{w.focus();w.print();}catch(e){}},300);
+ }
+ function btns(fn,small){return '<button type="button" class="btn" onclick="'+fn+'(\'print\')" style="padding:.2rem .6rem;font-size:.72rem">🖨 PDF / Imprimer</button><button type="button" class="btn" onclick="'+fn+'(\'word\')" style="padding:.2rem .6rem;font-size:.72rem">📝 Word</button>';}
+ function bar(id,before,html){if($(id)||!before)return;var d=document.createElement('div');d.id=id;d.className='toolbar';d.style.cssText='display:flex;flex-wrap:wrap;gap:.4rem;align-items:flex-end;margin:.4rem 0;padding:.3rem .5rem;';d.innerHTML=html;before.parentNode.insertBefore(d,before);}
+ var SEL='padding:.2rem;font-size:.72rem';
+ /* ===== Rubrik yo (menm règ ak modil Frè yo) ===== */
+ function rubs(){var f=FIN();if(Array.isArray(f.feeCategories)&&f.feeCategories.length)return f.feeCategories;return [['inscription','Inscription'],['scolarite','Scolarité'],['cantine','Cantine'],['gratuite','Gratuité']].map(function(d){return{key:d[0],label:d[1],builtin:true};});}
+ function amt(s,f,c){if(c.builtin)return Number(f[c.key]||0);var x=f.extra&&f.extra[c.key];return x===undefined?Number(c.amount||0):Number(x||0);}
+ function paid(s,f,c){var p=!!(f.paid&&f.paid[c.key]);return(c.builtin&&c.key==='gratuite')?(p&&!!s.gratuite):p;}
+ /* ===== 1. Frè Élèves ===== */
+ window.enssPrintFraisList=function(mode){
+  var st=($('enssFraisStatus')||{}).value||'all',rk=($('enssFraisRub')||{}).value||'',cl=($('fraisClasseFilter')||{}).value||'';
+  var cs=rubs().filter(function(c){return !rk||c.key===rk;}),list=getStudents();
+  if(cl)list=list.filter(function(s){return s.classe===cl;});
+  var rows=[],T={d:0,p:0,r:0};
+  list.forEach(function(s){var f=ensureFraisStudent(s),d=0,p=0,cells=cs.map(function(c){var a=amt(s,f,c);if(!a)return '<td>—</td>';d+=a;if(paid(s,f,c)){p+=a;return '<td>✓ '+N(a)+'</td>';}return '<td style="color:#b91c1c">'+N(a)+'</td>';});
+   var r=d-p;if(d<=0)return;if(st==='paid'&&r>0)return;if(st==='unpaid'&&r<=0)return;
+   T.d+=d;T.p+=p;T.r+=r;rows.push('<tr><td>'+(rows.length+1)+'</td><td>'+E(s.nisu)+'</td><td class="l">'+E(s.nom)+' '+E(s.prenom)+'</td><td>'+E(s.classe)+'</td>'+cells.join('')+'<td class="n">'+N(d)+'</td><td class="n">'+N(p)+'</td><td class="n"><b>'+N(r)+'</b></td></tr>');});
+  var title=st==='paid'?'Liste des élèves ayant payé':st==='unpaid'?'Liste des élèves n\'ayant pas payé':'Liste des élèves — situation des frais';
+  var sub=(cl?'Classe : '+cl:'Toutes les classes')+' — Rubrique : '+(rk?(cs[0]?cs[0].label||cs[0].key:rk):'Toutes')+' — '+rows.length+' élève(s)';
+  var body='<table><thead><tr><th>No</th><th>NISU</th><th>Nom et prénom</th><th>Classe</th>'+cs.map(function(c){return '<th>'+E(c.label||c.key)+'</th>';}).join('')+'<th>Dû</th><th>Payé</th><th>Reste</th></tr></thead><tbody>'+(rows.join('')||'<tr><td colspan="'+(7+cs.length)+'">Aucun élève.</td></tr>')+'<tr class="gt"><td colspan="'+(4+cs.length)+'" class="l">TOTAL</td><td class="n">'+N(T.d)+'</td><td class="n">'+N(T.p)+'</td><td class="n">'+N(T.r)+'</td></tr></tbody></table>';
+  out(mode,'ENSS_Frais_'+st+(cl?'_'+cl.replace(/\W+/g,''):''),doc(title,sub,body,cs.length>3),'imprimer la liste des frais');
+ };
+ function fraisBar(){var t=$('fraisCategorySummary');if(!t)return;
+  var o='<option value="">Toutes les rubriques</option>'+rubs().map(function(c){return '<option value="'+E(c.key)+'">'+E(c.label||c.key)+'</option>';}).join('');
+  var cur=$('enssFraisRub'),old=cur?cur.value:'';
+  if(cur){cur.innerHTML=o;cur.value=old;return;}
+  bar('enssFraisBar',t,'<div><label style="font-size:.65rem;display:block">Liste</label><select id="enssFraisStatus" style="'+SEL+'"><option value="all">Tous les élèves</option><option value="paid">Élèves ayant payé</option><option value="unpaid">Élèves n\'ayant pas payé</option></select></div><div><label style="font-size:.65rem;display:block">Rubrique</label><select id="enssFraisRub" style="'+SEL+'">'+o+'</select></div><span style="font-size:.62rem;color:#475569">Classe : selon le filtre « Classe » ci-dessus</span>'+btns('enssPrintFraisList'));}
+ /* ===== 2. Journal ===== */
+ window.enssPrintJournal=function(mode){
+  var ty=($('enssJType')||{}).value||'all',d1=($('enssJFrom')||{}).value||'',d2=($('enssJTo')||{}).value||'',cat=($('financeCategoryFilter')||{}).value||'';
+  var tx=(FIN().transactions||[]).filter(function(t){var dt=String(t.date||'').slice(0,10);return(!cat||(t.categorie||'Autres')===cat)&&(ty==='all'||(ty==='entree'&&t.type==='entree')||(ty==='sortie'&&t.type==='sortie'))&&(!d1||dt>=d1)&&(!d2||dt<=d2);}).sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});
+  var ti=0,to=0,rows=tx.map(function(t,i){var e=t.type==='entree',m=Number(t.montant||0);if(e)ti+=m;else to+=m;return '<tr><td>'+(i+1)+'</td><td>'+E(t.date)+'</td><td class="l">'+E(t.description)+'</td><td>'+E(t.categorie||'Autres')+'</td><td class="n">'+(e?N(m):'')+'</td><td class="n">'+(e?'':N(m))+'</td></tr>';}).join('');
+  var body='<table><thead><tr><th>No</th><th>Date</th><th>Description</th><th>Catégorie</th><th>Entrées</th><th>Dépenses</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Aucune opération.</td></tr>')+'<tr class="gt"><td colspan="4" class="l">TOTAUX</td><td class="n">'+N(ti)+'</td><td class="n">'+N(to)+'</td></tr><tr class="st"><td colspan="4" class="l">SOLDE (entrées − dépenses)</td><td colspan="2" class="n">'+N(ti-to)+'</td></tr></tbody></table>';
+  var tt=ty==='entree'?'Journal — Entrées':ty==='sortie'?'Journal — Dépenses':'Journal des entrées et dépenses';
+  out(mode,'ENSS_Journal',doc(tt,'Période : '+(d1||'début')+' → '+(d2||'aujourd\'hui')+(cat?' — Catégorie : '+cat:''),body,false),'imprimer le journal');
+ };
+ function journalBar(){var t=$('financeTransactionTable');if(!t)return;
+  bar('enssJournalBar',t,'<div><label style="font-size:.65rem;display:block">Opérations</label><select id="enssJType" style="'+SEL+'"><option value="all">Entrées et dépenses</option><option value="entree">Entrées seulement</option><option value="sortie">Dépenses seulement</option></select></div><div><label style="font-size:.65rem;display:block">Du</label><input type="date" id="enssJFrom" style="'+SEL+'"></div><div><label style="font-size:.65rem;display:block">Au</label><input type="date" id="enssJTo" style="'+SEL+'"></div>'+btns('enssPrintJournal'));}
+ /* ===== Bidjè: tablo gwoupe pa seksyon ===== */
+ function grouped(data,cols){
+  var secs=[],map={};data.forEach(function(r){var s=r.section||'Autres';if(!map[s]){map[s]={cats:[],cm:{},p:0,r:0};secs.push(s);}var o=map[s],c=r.categorie||'—';if(!o.cm[c]){o.cm[c]=[];o.cats.push(c);}o.cm[c].push(r);});
+  var h='',gp=0,gr=0;
+  secs.forEach(function(s){var o=map[s];h+='<tr class="sec"><td colspan="8">'+E(s)+'</td></tr>';
+   o.cats.forEach(function(c){var cp=0,cr=0;o.cm[c].forEach(function(r){var p=Number(r.prevision||0),q=Number(r.reel||0);cp+=p;cr+=q;h+='<tr><td class="l">'+E(c)+'</td><td class="l">'+E(r.poste)+'</td><td>'+E(r.unite)+'</td><td class="n">'+N(r.qte)+'</td><td class="n">'+N(r.pu)+'</td><td class="n">'+N(p)+'</td><td class="n">'+N(q)+'</td><td class="n">'+N(p-q)+'</td></tr>';});
+    o.p+=cp;o.r+=cr;h+='<tr class="st"><td colspan="5" class="l">Sous-total — '+E(c)+'</td><td class="n">'+N(cp)+'</td><td class="n">'+N(cr)+'</td><td class="n">'+N(cp-cr)+'</td></tr>';});
+   gp+=o.p;gr+=o.r;h+='<tr class="gt"><td colspan="5" class="l">TOTAL — '+E(s)+'</td><td class="n">'+N(o.p)+'</td><td class="n">'+N(o.r)+'</td><td class="n">'+N(o.p-o.r)+'</td></tr>';});
+  h+='<tr class="gt"><td colspan="5" class="l">TOTAL GÉNÉRAL</td><td class="n">'+N(gp)+'</td><td class="n">'+N(gr)+'</td><td class="n">'+N(gp-gr)+'</td></tr>';
+  return {html:'<table><thead><tr><th>Catégorie</th><th>Désignation</th><th>Unité</th><th>Qté</th><th>P.U.</th><th>Prévision</th><th>Réel</th><th>Écart</th></tr></thead><tbody>'+h+'</tbody></table>',p:gp,r:gr};
+ }
+ function budData(pre){if(typeof ensureBudgetENSS==='function')ensureBudgetENSS();var all=FIN().budgetEcole||[];all.forEach(function(r){if(typeof budgetENSSCalc==='function')budgetENSSCalc(r);});
+  var c=($(pre+'CategoryFilter')||{}).value||'',s=($(pre+'SectionFilter')||{}).value||'',q=String(($(pre+'Search')||{}).value||'').toLowerCase();
+  return all.filter(function(r){return(!c||r.categorie===c)&&(!s||r.section===s)&&(!q||String(r.poste||'').toLowerCase().indexOf(q)>=0||String(r.categorie||'').toLowerCase().indexOf(q)>=0);});}
+ window.printBudgetENSS=function(){window.enssBudgetDoc('print','budgetENSS');};
+ window.exportBudgetENSSWord=function(){window.enssBudgetDoc('word','budgetENSS');};
+ window.enssBudgetDoc=function(mode,pre){var g=grouped(budData(pre));out(mode,'ENSS_Budget_detaille',doc('BUDGET DÉTAILLÉ — Exercice '+(STATE.anneeCourante||'2026–2027'),'Regroupé par section et catégorie',g.html,true),'imprimer le budget détaillé');};
+ /* ===== Rapò Bidjè + Rapprochement ===== */
+ function rapprochement(g){
+  var tx=FIN().transactions||[],ti=0,to=0;tx.forEach(function(t){var m=Number(t.montant||0);if(t.type==='entree')ti+=m;else if(t.type==='sortie')to+=m;});
+  var fr=0;try{var T=getFraisTotals(getStudents());fr=T.perception.total;}catch(e){}
+  var r=function(a,b,c){return '<tr><td class="l">'+a+'</td><td class="n">'+b+'</td><td class="l">'+(c||'')+'</td></tr>';};
+  return '<h3>Rapprochement avec la caisse</h3><table><thead><tr><th>Élément</th><th>Montant (HTG)</th><th>Observation</th></tr></thead><tbody>'+
+   r('Total des entrées enregistrées (journal)',N(ti),'dont frais élèves perçus : '+N(fr))+r('Total des dépenses enregistrées (journal)',N(to),'')+r('<b>Solde de caisse théorique</b>','<b>'+N(ti-to)+'</b>','Entrées − dépenses')+
+   r('Budget : total prévisionnel',N(g.p),'')+r('Budget : total réel saisi',N(g.r),'')+r('Écart dépenses du journal − réel budget',N(to-g.r),to===g.r?'Concordant':'À justifier')+
+   r('Solde de caisse constaté (comptage)','&nbsp;','À remplir à la main')+r('Écart caisse (constaté − théorique)','&nbsp;','À remplir à la main')+'</tbody></table>';}
+ window.enssRapportDoc=function(mode){var g=grouped(budData('rapportBudget'));out(mode,'ENSS_Rapport_budget',doc('RAPPORT D\'EXÉCUTION BUDGÉTAIRE — '+(STATE.anneeCourante||'2026–2027'),'Prévision, réel, écart et rapprochement',g.html+rapprochement(g),true),'imprimer le rapport budget');};
+ window.printRapportExecutionBudgetaire=function(){window.enssRapportDoc('print');};
+ window.exportRapportExecutionBudgetaireWord=function(){window.enssRapportDoc('word');};
+ /* ===== Budget & Plan ===== */
+ window.enssBudgetPlanDoc=function(mode){var b=FIN().budget||[],p=0,r=0,rows=b.map(function(x){var a=Number(x.prevision||0),c=Number(x.reel||0);p+=a;r+=c;return '<tr><td class="l">'+E(x.categorie)+'</td><td class="l">'+E(x.poste)+'</td><td class="n">'+N(a)+'</td><td class="n">'+N(c)+'</td><td class="n">'+N(a-c)+'</td></tr>';}).join('');
+  var body='<table><thead><tr><th>Catégorie</th><th>Poste</th><th>Prévision</th><th>Réel</th><th>Écart</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">Aucune ligne.</td></tr>')+'<tr class="gt"><td colspan="2" class="l">TOTAL</td><td class="n">'+N(p)+'</td><td class="n">'+N(r)+'</td><td class="n">'+N(p-r)+'</td></tr></tbody></table>';
+  out(mode,'ENSS_Budget_plan',doc('BUDGET & PLAN','Prévisions et réalisations',body,false),'imprimer le budget');};
+ window.printBudget=function(){window.enssBudgetPlanDoc('print');};
+ function planWord(){var pb=document.querySelector('button[onclick="printBudget()"]');if(pb&&!$('enssPlanWordBtn')){var w=document.createElement('button');w.id='enssPlanWordBtn';w.type='button';w.className='btn';w.style.cssText='padding:.2rem .6rem;font-size:.75rem';w.textContent='📝 Word';w.onclick=function(){window.enssBudgetPlanDoc('word');};pb.parentNode.insertBefore(w,pb.nextSibling);}}
+ function all(){try{fraisBar();journalBar();planWord();}catch(e){console.warn('ENSS V181',e);}}
+ var o=window.renderFinance;if(typeof o==='function')window.renderFinance=function(){var r=o.apply(this,arguments);all();return r;};
+ document.addEventListener('DOMContentLoaded',all);all();
+})();
+</script>
+<script id="enss-v180-final-guards">
+/* V180: lekti santral san repetisyon, bouton Konekte san doub-klik, konfigirasyon Supabase konsève */
+(function(){
+ 'use strict';
+ if(window.__ENSS_V180)return;window.__ENSS_V180=1;
+ var memo={t:0,ok:false};
+ window.enssMemberCached=function(client,schoolId){
+  if(memo.ok&&memo.id===schoolId&&Date.now()-memo.t<600000)return Promise.resolve({data:true,error:null});
+  return Promise.resolve(client.rpc('is_school_member',{p_school_id:schoolId})).then(function(r){if(r&&!r.error&&r.data===true){memo={t:Date.now(),ok:true,id:schoolId};}else memo.ok=false;return r;});
+ };
+ /* 1 sèl lekti alafwa: tout apèl ki rive pandan yon lekti ap fèt pataje menm pwomès la */
+ var inflight=null,origPull=window.centralPullState;
+ if(typeof origPull==='function'&&!origPull.__v180){
+  window.centralPullState=function(a,d){if(inflight)return inflight;inflight=Promise.resolve(origPull.call(this,a,d)).finally(function(){inflight=null;});return inflight;};
+  window.centralPullState.__v180=1;
+ }
+ /* Retou sou onglet / revèy: pa re-lekti si dènye lekti a gen mwens pase 10 minit (Realtime rete imedya) */
+ var lastPull=Date.now(),origAll=window.centralPullForAll;
+ if(typeof origAll==='function'){
+  window.centralPullForAll=function(force){
+   if(force!==true&&Date.now()-lastPull<600000&&!window.ENSS_CENTRAL_PENDING)return Promise.resolve(true);
+   lastPull=Date.now();return origAll.call(this);
+  };
+ }
+ /* Bouton Konekte: yon sèl koneksyon alafwa + debloke otomatik apre 25 s */
+ function unlock(){var b=document.getElementById('inlineLoginButton');if(b){b.disabled=false;b.textContent='🔐 Konekte';}var p=document.getElementById('inlineLoginProgress');if(p&&p.style.display!=='none')setTimeout(function(){p.style.display='none';},1500);}
+ function lock(name,ms,pre){
+  var f=window[name];if(typeof f!=='function'||f.__lock)return;var busy=null;
+  var w=function(){
+   if(busy)return busy;var self=this,args=arguments;
+   var b=document.getElementById('inlineLoginButton');if(b&&name==='inlineLogin'){b.disabled=true;}
+   var timer=setTimeout(function(){busy=null;unlock();},ms);
+   busy=Promise.resolve().then(function(){return pre?pre():null;}).then(function(){return f.apply(self,args);})
+    .catch(function(e){console.warn('ENSS '+name,e);return false;})
+    .finally(function(){clearTimeout(timer);busy=null;if(name==='inlineLogin')unlock();});
+   return busy;};
+  w.__lock=1;window[name]=w;
+ }
+ /* Nouvo aparèy: si pwofil la pa ankò lokalman epi gen sesyon Supabase, rale done santral yo yon sèl fwa anvan verifikasyon */
+ function pullIfUnknown(){
+  try{var ue=document.getElementById('accueilLoginUser');var n=ue?String(ue.value||'').trim().toLowerCase():'';if(!n||!window.STATE)return null;
+   var users=(STATE.securite&&STATE.securite.users)||[];
+   var known=users.some(function(u){return u&&String(u.profil||'').trim().toLowerCase()===n;});
+   if(known||!navigator.onLine||!window.ENSS_CENTRAL||!ENSS_CENTRAL.session)return null;
+   return Promise.race([window.centralPullState(true,true),new Promise(function(r){setTimeout(r,12000);})]);
+  }catch(e){return null;}
+ }
+ function install(){lock('inlineLogin',25000,pullIfUnknown);lock('centralSignIn',30000,null);}
+ install();document.addEventListener('DOMContentLoaded',install);window.addEventListener('load',install);
 })();
 </script>
 </body>
